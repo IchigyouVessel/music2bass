@@ -92,6 +92,7 @@ def main() -> int:
         result = requests.get(f"{base_url}/api/jobs/{job_id}/result", timeout=30).json()
         outdir = output / cfg["folder"]
         receipts: dict = {}
+        remote_files = {item["key"]: item["filename"] for item in result["artifacts"]}
         for key, filename in cfg["artifacts"].items():
             downloaded = requests.get(
                 f"{base_url}/api/jobs/{job_id}/artifacts/{key}?download=1", timeout=60
@@ -101,6 +102,7 @@ def main() -> int:
             (outdir / filename).write_bytes(content)
             receipts[filename] = {
                 "artifact_key": key,
+                "download_filename": remote_files.get(key),
                 "size_bytes": len(content),
                 "sha256": hashlib.sha256(content).hexdigest(),
             }
@@ -177,4 +179,3 @@ def main() -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
-

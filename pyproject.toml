@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "music2bass"
-version = "0.1.0"
+version = "0.1.1"
 description = "Music2Bass: local stem separation, rule-based bass remix, four-string tab preview and Guitar Pro export."
 requires-python = ">=3.11,<3.12"
 dependencies = [

@@ -12,6 +12,7 @@ import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Optional
+from urllib.parse import quote
 
 from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
@@ -396,6 +397,17 @@ def _parse_range_header(header: str, size: int) -> tuple[int, int]:
     return start, min(end, size - 1)
 
 
+def _content_disposition(disposition: str, artifact: dict[str, Any]) -> str:
+    """RFC 6266/RFC 5987 header supporting both copied Unicode and ASCII-only filenames."""
+    filename = str(artifact.get("filename") or artifact.get("name") or "download")
+    ascii_name = re.sub(r"[^A-Za-z0-9._-]+", "_", filename.encode("ascii", "ignore").decode("ascii")).strip("._")
+    if not ascii_name:
+        ascii_name = f"music2bass_{artifact.get('name', 'download')}.{artifact.get('format', 'bin')}"
+    if ascii_name == filename:
+        return f'{disposition}; filename="{ascii_name}"'
+    return f"{disposition}; filename=\"{ascii_name}\"; filename*=UTF-8''{quote(filename, safe='')}"
+
+
 def create_app(settings: Optional[Settings] = None) -> FastAPI:
     settings = settings or Settings.from_env()
     init_db(settings)
@@ -410,7 +422,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
 
     app = FastAPI(
         title="Music2Bass",
-        version="0.1.0",
+        version="0.1.1",
         description="Local dual-mode stem separation and rule-based Bass Version remix with four-string tab preview.",
         lifespan=lifespan,
     )
@@ -478,7 +490,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             "status": "ok" if (core_ready and stems_ready) else "degraded",
             "api": "ok",
             "service": "Music2Bass",
-            "version": "0.1.0",
+            "version": "0.1.1",
             "ready": {"core": core_ready, "stems": bool(stems_ready), "bass_remix": bool(core_ready)},
             "dependencies": deps,
             "limits": {
@@ -717,7 +729,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
         headers: dict[str, str] = {
             "Accept-Ranges": "bytes",
             "Content-Type": content_type,
-            "Content-Disposition": f'{disposition_type}; filename="{artifact["filename"]}"',
+            "Content-Disposition": _content_disposition(disposition_type, artifact),
             "Cache-Control": "private, max-age=0, must-revalidate",
             "ETag": etag,
         }

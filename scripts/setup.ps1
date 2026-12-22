@@ -55,12 +55,15 @@ if (-not (Test-Path "node_modules\@coderline\alphatab\dist\alphaTab.min.js")) {
     throw "node_modules 中缺少 @coderline/alphatab 1.9.0；请不要使用 -SkipNode 运行首次安装。"
 }
 Write-Host "[4/5] 将 alphaTab 浏览器运行包复制为本地静态资源 frontend/vendor/alphatab ..." -ForegroundColor Cyan
-New-Item -ItemType Directory -Force -Path "frontend\vendor\alphatab\font" | Out-Null
+New-Item -ItemType Directory -Force -Path "frontend\vendor\alphatab\font","frontend\vendor\alphatab\soundfont" | Out-Null
 Copy-Item "node_modules\@coderline\alphatab\dist\alphaTab.min.js" "frontend\vendor\alphatab\alphaTab.min.js" -Force
 Copy-Item "node_modules\@coderline\alphatab\dist\alphaTab.worker.min.mjs" "frontend\vendor\alphatab\alphaTab.worker.min.mjs" -Force
 Copy-Item "node_modules\@coderline\alphatab\dist\font\Bravura.woff2" "frontend\vendor\alphatab\font\Bravura.woff2" -Force
 Copy-Item "node_modules\@coderline\alphatab\dist\font\Bravura.woff" "frontend\vendor\alphatab\font\Bravura.woff" -Force
 Copy-Item "node_modules\@coderline\alphatab\dist\font\Bravura-OFL.txt" "frontend\vendor\alphatab\font\Bravura-OFL.txt" -Force
+Copy-Item "node_modules\@coderline\alphatab\dist\soundfont\sonivox.sf2" "frontend\vendor\alphatab\soundfont\sonivox.sf2" -Force
+Copy-Item "node_modules\@coderline\alphatab\dist\soundfont\LICENSE" "frontend\vendor\alphatab\soundfont\LICENSE" -Force
+Copy-Item "node_modules\@coderline\alphatab\dist\soundfont\README.md" "frontend\vendor\alphatab\soundfont\README.md" -Force
 if (Test-Path "node_modules\@coderline\alphatab\LICENSE") {
     Copy-Item "node_modules\@coderline\alphatab\LICENSE" "frontend\vendor\alphatab\LICENSE-alphaTab.txt" -Force
 }
@@ -87,4 +90,3 @@ Write-Host "  .\scripts\start.ps1            # 启动 API + 独立 worker，打�
 Write-Host "  .\scripts\test.ps1             # 运行快速单元/API 测试"
 Write-Host "  .\scripts\test.ps1 -RealModels # 运行真实 Demucs + Basic Pitch 双模式 E2E"
 Write-Host "  .\scripts\test.ps1 -Browser    # 运行 Playwright 浏览器 E2E（需 Chrome 或 -InstallBrowser）"
-

@@ -1,6 +1,6 @@
 {
   "mode": "bass_remix",
-  "job_id": "c385ee4b-61b6-4764-895d-515cbc9e172c",
+  "job_id": "3782ba2e-5fc4-4d3c-a65b-0df0c2c9af92",
   "original_filename": "demo_band.wav",
   "bpm": 100,
   "time_signature": "4/4",
@@ -26,54 +26,54 @@
     }
   ],
   "timings_sec": {
-    "separating": 9.303,
-    "analyzing": 2.705,
+    "separating": 10.485,
+    "analyzing": 3.199,
     "generating_bass": 0.0,
-    "synth_render": 0.078,
-    "mixing": 0.269,
+    "synth_render": 0.09,
+    "mixing": 0.447,
     "scoring": 0.001,
-    "exporting": 0.405,
-    "total_before_terminal": 13.156
+    "exporting": 0.428,
+    "total_before_terminal": 15.181
   },
   "stage_history": [
     {
       "stage": "queued",
-      "at": "2026-12-22T13:01:55.118Z"
+      "at": "2026-12-22T14:05:10.808Z"
     },
     {
       "stage": "separating",
       "progress": 5,
-      "at": "2026-12-22T13:01:55.568Z"
+      "at": "2026-12-22T14:05:11.156Z"
     },
     {
       "stage": "analyzing",
       "progress": 56,
-      "at": "2026-12-22T13:02:04.895Z"
+      "at": "2026-12-22T14:05:21.670Z"
     },
     {
       "stage": "generating_bass",
       "progress": 68,
-      "at": "2026-12-22T13:02:07.653Z"
+      "at": "2026-12-22T14:05:24.931Z"
     },
     {
       "stage": "mixing",
       "progress": 78,
-      "at": "2026-12-22T13:02:07.670Z"
+      "at": "2026-12-22T14:05:24.951Z"
     },
     {
       "stage": "scoring",
       "progress": 90,
-      "at": "2026-12-22T13:02:08.175Z"
+      "at": "2026-12-22T14:05:25.702Z"
     },
     {
       "stage": "exporting",
       "progress": 95,
-      "at": "2026-12-22T13:02:08.193Z"
+      "at": "2026-12-22T14:05:25.726Z"
     },
     {
       "stage": "succeeded",
       "progress": 100,
-      "at": "2026-12-22T13:02:08.719Z"
+      "at": "2026-12-22T14:05:26.330Z"
     }
   ],
   "separation": {
@@ -81,54 +81,63 @@
     "device": "cpu",
     "demucs_version": "4.1.0",
     "torch_version": "2.5.1+cpu",
-    "inference_seconds": 9.011,
+    "inference_seconds": 10.068,
     "uniform_stem_gain": 1.0
   },
   "files": {
     "bass_version.wav": {
       "artifact_key": "bass_version",
+      "download_filename": "demo_band_bass_version.wav",
       "size_bytes": 3625064,
-      "sha256": "eecad5b03b258d8e3e64ca820db574d739e1d47eb948106b222068a28be455f2"
+      "sha256": "e1cd7e4c54451b0cb5f2974c71ff49a438d603cc36994184d775dac96ea9d507"
     },
     "generated_bass.wav": {
       "artifact_key": "generated_bass",
+      "download_filename": "demo_band_bass.wav",
       "size_bytes": 3625064,
-      "sha256": "3062f9fedb2e019363bcde100605a3c2d7f502577105c5be7837c99a1a920399"
+      "sha256": "38bfe6b0fa528a4841b6c774295eae7e97e0d1e80a13dc4f8b50d220c8ff8bb3"
     },
     "accompaniment.wav": {
       "artifact_key": "accompaniment",
+      "download_filename": "demo_band_accompaniment.wav",
       "size_bytes": 3625064,
-      "sha256": "76316946e3a6673718aae6e0d4191ebaca4a92f08631eacbc2dbfd48842ff828"
+      "sha256": "dc9d81dbd660a2d95353efe0086a8a0390d0771c5fdba15a3964fab2ca6b6592"
     },
     "bass.gp": {
       "artifact_key": "bass_gp",
+      "download_filename": "demo_band_bass.gp",
       "size_bytes": 3550,
       "sha256": "9bb73743922627d80fcc36f8c0167d957594a0f8c19fbb9056616a26666eafe2"
     },
     "notes.json": {
       "artifact_key": "notes_json",
+      "download_filename": "demo_band_notes.json",
       "size_bytes": 7850,
       "sha256": "be10fcd30fa03e64e153aa52d874b30b0c15076d214732d01c25952fda73572a"
     },
     "harmony.json": {
       "artifact_key": "harmony_json",
+      "download_filename": "demo_band_harmony.json",
       "size_bytes": 5801,
       "sha256": "491c4745ee02ea191ee87a6c6a071966d4265af2202f743ef7b452116b25a008"
     },
     "score.json": {
       "artifact_key": "score_json",
+      "download_filename": "demo_band_score.json",
       "size_bytes": 48672,
       "sha256": "6b1f082f1181adb843a67881f5474a4bd9931a6984ee85a2ded2690da5081842"
     },
     "mix_report.json": {
       "artifact_key": "mix_report_json",
-      "size_bytes": 2616,
-      "sha256": "6a4a7e29123b36f27984939cc9c565f2598571c8e5931e60b0bd321e5443dc47"
+      "download_filename": "demo_band_mix_report.json",
+      "size_bytes": 2617,
+      "sha256": "515a52dcbe1a0bc81912885f986238fcb660ef6088b8b1e7f67846838d9346a1"
     },
     "gp_validation.json": {
       "artifact_key": "gp_validation_json",
+      "download_filename": "demo_band_gp_validation.json",
       "size_bytes": 30865,
-      "sha256": "8526298bb388966e91c2c41fe768e144c56435c8428c96466f747fa12dbf0e71"
+      "sha256": "9136bc3bab4b1fb0a1c5d6029af7c3e10ea42dd47468c836d4e98ac5523dacab"
     }
   },
   "harmony": {
@@ -309,26 +318,26 @@
       "piano",
       "vocals"
     ],
-    "accompaniment_raw_peak": 0.736908,
-    "accompaniment_raw_rms": 0.107495,
+    "accompaniment_raw_peak": 0.723969,
+    "accompaniment_raw_rms": 0.106768,
     "synth_normalized_peak": 0.65,
     "synth_normalized_rms": 0.293139,
     "bass_rms_ratio_target": 0.32,
-    "bass_gain_before_master": 0.117345,
+    "bass_gain_before_master": 0.116551,
     "bass_peak_cap_applied": false,
     "overall_mix_gain": 1.0,
-    "bass_gain_final": 0.11734471,
-    "phase_correlation_before": -0.022037,
-    "phase_correlation_after": -0.022037,
+    "bass_gain_final": 0.11655146,
+    "phase_correlation_before": -0.021212,
+    "phase_correlation_after": -0.021212,
     "phase_polarity_inverted": false,
-    "mix_peak_before_master_gain": 0.770116,
-    "bass_version_peak": 0.770116,
-    "bass_version_peak_dbfs": -2.269,
+    "mix_peak_before_master_gain": 0.757939,
+    "bass_version_peak": 0.757939,
+    "bass_version_peak_dbfs": -2.407,
     "peak_limit": 0.94,
-    "headroom_db": 2.269,
-    "accompaniment_rms": 0.107495,
-    "generated_bass_rms": 0.034398,
-    "bass_version_rms": 0.11215,
+    "headroom_db": 2.407,
+    "accompaniment_rms": 0.106768,
+    "generated_bass_rms": 0.034166,
+    "bass_version_rms": 0.111418,
     "bass_to_accompaniment_rms_ratio": 0.32,
     "bass_to_accompaniment_db": -9.897,
     "mix_equals_accompaniment_plus_generated_bass_max_error": 2.9802322387695312e-08,
@@ -361,8 +370,8 @@
         "subtype": "PCM_16",
         "channels": 2,
         "samplerate": 44100,
-        "peak": 0.076294,
-        "rms": 0.034398,
+        "peak": 0.075775,
+        "rms": 0.034166,
         "hard_clipping": false,
         "non_silent": true
       },
@@ -372,8 +381,8 @@
         "subtype": "PCM_16",
         "channels": 2,
         "samplerate": 44100,
-        "peak": 0.736908,
-        "rms": 0.107495,
+        "peak": 0.723969,
+        "rms": 0.106768,
         "hard_clipping": false,
         "non_silent": true
       },
@@ -383,8 +392,8 @@
         "subtype": "PCM_16",
         "channels": 2,
         "samplerate": 44100,
-        "peak": 0.770111,
-        "rms": 0.112149,
+        "peak": 0.757965,
+        "rms": 0.111417,
         "hard_clipping": false,
         "non_silent": true
       }
@@ -402,6 +411,12 @@
       33,
       38,
       43
+    ],
+    "tuning_high_to_low": [
+      43,
+      38,
+      33,
+      28
     ],
     "show_tablature": true,
     "show_standard_notation": true,

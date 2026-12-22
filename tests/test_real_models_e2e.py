@@ -110,6 +110,12 @@ def test_real_models_complete_both_modes_through_api_and_separate_worker_persist
             "original", "stem_vocals", "stem_drums", "stem_bass", "stem_guitar", "stem_piano", "stem_other"
         ]
         art_a = {a["key"]: a for a in result_a["artifacts"]}
+        assert art_a["original"]["filename"] == "demo_band_original.wav"
+        for stem in STEM_ORDER:
+            assert art_a[f"stem_{stem}"]["filename"] == f"demo_band_{stem}.wav"
+        assert art_a["stems_zip"]["filename"] == "demo_band_stems.zip"
+        assert art_a["bass_gp"]["filename"] == "demo_band_bass.gp"
+        assert art_a["notes_json"]["filename"] == "demo_band_notes.json"
         for key in ("stem_vocals", "stem_drums", "stem_bass", "stem_guitar", "stem_piano", "stem_other"):
             content = _fetch_audio(client, job_a["id"], key)
             info, audio = _sf_info_from_bytes(content)
@@ -221,6 +227,11 @@ def test_real_models_complete_both_modes_through_api_and_separate_worker_persist
         assert [c["symbol"] for c in result_b["harmony"]["chords"][:8]] == ["C", "Am", "F", "G", "C", "Am", "F", "G"]
         assert all(c["quality"] in ("major", "minor") for c in result_b["harmony"]["chords"])
         art_b = {a["key"]: a for a in result_b["artifacts"]}
+        assert art_b["original"]["filename"] == "demo_band_original.wav"
+        assert art_b["bass_version"]["filename"] == "demo_band_bass_version.wav"
+        assert art_b["generated_bass"]["filename"] == "demo_band_bass.wav"
+        assert art_b["accompaniment"]["filename"] == "demo_band_accompaniment.wav"
+        assert art_b["bass_gp"]["filename"] == "demo_band_bass.gp"
         wav_infos = {}
         wav_arrays = {}
         for key in ("bass_version", "generated_bass", "accompaniment"):

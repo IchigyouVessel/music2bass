@@ -57,6 +57,7 @@ if not exist ".venv\Scripts\python.exe" set "NEED_SETUP=1"
 if not exist "node_modules\@coderline\alphatab\package.json" set "NEED_SETUP=1"
 if not exist "frontend\vendor\alphatab\alphaTab.min.js" set "NEED_SETUP=1"
 if not exist "frontend\vendor\alphatab\font\Bravura.woff2" set "NEED_SETUP=1"
+if not exist "frontend\vendor\alphatab\soundfont\sonivox.sf2" set "NEED_SETUP=1"
 if "!NEED_SETUP!"=="0" (
     ".venv\Scripts\python.exe" -c "from music2bass.config import Settings, find_demucs_weight; s=Settings.from_env(); raise SystemExit(0 if (s.basic_pitch_model_path.is_file() and find_demucs_weight(s.demucs_cache_dir) is not None) else 1)" >nul 2>&1
     if errorlevel 1 set "NEED_SETUP=1"

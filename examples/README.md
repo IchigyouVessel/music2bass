@@ -8,6 +8,8 @@
 
 `demo_band.wav` 是 `scripts/generate_sample.py` 生成的原创合成乐队样带（20.55 秒，100 BPM，4/4，C–Am–F–G 两遍），不包含第三方录音。
 
+> 从 v0.1.1 起，网站在线下载时文件名自动为「上传文件名去扩展名 + 乐器/用途后缀」（如 `demo_band_vocals.wav`、`demo_band_bass.wav`、`demo_band_bass_version.wav`、`demo_band_bass.gp`），各目录的 `metadata.json` 记录了服务返回的 `download_filename`。本目录中的示例文件仍以稳定的静态名称保存（`bass_version.wav`、`generated_bass.wav` 等），便于直接引用。
+
 ## 模式 A：分离音轨（`stems/`）
 
 - [bass.gp](stems/bass.gp)：基于 Demucs `bass` stem 的 Basic Pitch 转录事件、四弦标准定弦的单轨贝斯谱（GPIF 8.1.3 容器，alphaTab 1.9.0 回读校验 488 条断言）。
@@ -23,4 +25,3 @@
 - [harmony.json](bass_remix/harmony.json)、[notes.json](bass_remix/notes.json)、[score.json](bass_remix/score.json)、[mix_report.json](bass_remix/mix_report.json)、[gp_validation.json](bass_remix/gp_validation.json)、[metadata.json](bass_remix/metadata.json)。
 
 **提醒**：Bass Version 是规则型自动编配初稿（强拍/和弦变化根音 + 持续和弦中拍五度），不是人工品质成品；详见 [README](../README.md) 的已知限制。本环境未安装 Guitar Pro 8，`.gp` 仅经 alphaTab 1.9.0 回读和独立 ZIP/GPIF 容器校验，未在 GP8 桌面程序实测打开。
-

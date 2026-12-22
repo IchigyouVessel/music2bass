@@ -204,14 +204,63 @@ def test_browser_end_to_end_both_modes_upload_wait_audio_ab_tab_download_rescore
             assert svg_a >= 2, svg_a
             assert page.locator("#score-error").is_hidden()
             assert "四线谱已渲染" in page.locator("#score-render-status").inner_text()
+            # ----- tab performance preview (alphaTab built-in synthesizer + vendored local SoundFont) -----
+            page.wait_for_function(
+                "!document.getElementById('tab-play-btn').disabled && document.getElementById('tab-player-status').textContent.includes('本地音色已就绪')",
+                timeout=30000,
+            )
+            assert page.locator("#tab-play-label").inner_text() == "播放谱面"
+            assert page.locator("#tab-stop-btn").is_enabled() and page.locator("#tab-speed").is_enabled() and page.locator("#tab-loop").is_enabled()
+            page.locator("#tab-play-btn").click()
+            page.wait_for_function(
+                "document.getElementById('tab-play-btn').classList.contains('is-playing') && document.getElementById('tab-player-status').textContent.includes('正在演奏')",
+                timeout=10000,
+            )
+            page.wait_for_timeout(1700)
+            tab_playing_a = page.evaluate(
+                """() => ({progress:Number(document.getElementById('tab-progress').value), current:document.getElementById('tab-current-time').textContent,
+                    total:document.getElementById('tab-total-time').textContent, label:document.getElementById('tab-play-label').textContent,
+                    pressed:document.getElementById('tab-play-btn').getAttribute('aria-pressed'), status:document.getElementById('tab-player-status').textContent,
+                    playerClass:document.getElementById('tab-play-btn').className})"""
+            )
+            assert tab_playing_a["progress"] > 0 and tab_playing_a["current"] != "0:00", tab_playing_a
+            assert tab_playing_a["label"] == "暂停演奏" and tab_playing_a["pressed"] == "true"
+            assert "is-playing" in tab_playing_a["playerClass"] and "正在演奏" in tab_playing_a["status"]
+            page.locator("#tab-speed").select_option("1.5")
+            page.wait_for_timeout(350)
+            assert "1.5×" in page.locator("#tab-player-status").inner_text()
+            page.locator("#tab-play-btn").click()
+            page.wait_for_function("!document.getElementById('tab-play-btn').classList.contains('is-playing')", timeout=8000)
+            tab_paused_a = page.evaluate(
+                """() => ({progress:Number(document.getElementById('tab-progress').value), current:document.getElementById('tab-current-time').textContent,
+                    label:document.getElementById('tab-play-label').textContent, pressed:document.getElementById('tab-play-btn').getAttribute('aria-pressed'),
+                    status:document.getElementById('tab-player-status').textContent})"""
+            )
+            assert tab_paused_a["label"] == "播放谱面" and tab_paused_a["pressed"] == "false" and "已暂停" in tab_paused_a["status"]
+            assert tab_paused_a["progress"] > 0
+            # Seek with the native range input while paused; time label should jump to roughly the midpoint.
+            page.evaluate(
+                """() => { const p=document.getElementById('tab-progress'); p.value='500'; p.dispatchEvent(new Event('input',{bubbles:true})); }"""
+            )
+            page.wait_for_timeout(200)
+            tab_seek_a = page.evaluate("() => ({current:document.getElementById('tab-current-time').textContent, status:document.getElementById('tab-player-status').textContent})")
+            assert tab_seek_a["current"] != "0:00" and tab_seek_a["current"] != "0:01", tab_seek_a
             page.locator(".score-card").screenshot(path=str(workspace_root / "test-results" / "e2e_01_mode_a_score.png"))
+            page.locator("#tab-stop-btn").click()
+            page.wait_for_timeout(220)
+            tab_stopped_a = page.evaluate(
+                """() => ({current:document.getElementById('tab-current-time').textContent, progress:Number(document.getElementById('tab-progress').value),
+                    label:document.getElementById('tab-play-label').textContent, status:document.getElementById('tab-player-status').textContent})"""
+            )
+            assert tab_stopped_a["current"] == "0:00" and tab_stopped_a["progress"] == 0 and tab_stopped_a["label"] == "播放谱面"
+            assert "停止" in tab_stopped_a["status"]
             stems_text = page.locator("#download-groups").inner_text()
-            for label in ("stems.zip", "bass.gp", "stem_vocals.wav", "stem_drums.wav", "stem_bass.wav", "stem_guitar.wav", "stem_piano.wav", "stem_other.wav"):
+            for label in ("demo_band_stems.zip", "demo_band_bass.gp", "demo_band_vocals.wav", "demo_band_drums.wav", "demo_band_bass.wav", "demo_band_guitar.wav", "demo_band_piano.wav", "demo_band_other.wav"):
                 assert label in page.locator("#download-groups").inner_html() or label in stems_text, label
 
             # Real downloads via <a download> (headless Chromium). Decode the bytes to prove they are not placeholders.
             downloaded = {}
-            for filename, expected_prefix in (("stems.zip", b"PK"), ("bass.gp", b"PK")):
+            for filename, expected_prefix in (("demo_band_stems.zip", b"PK"), ("demo_band_bass.gp", b"PK")):
                 with page.expect_download(timeout=30000) as download_info:
                     page.locator(f'a.format-chip[download="{filename}"]').click()
                 download = download_info.value
@@ -221,9 +270,9 @@ def test_browser_end_to_end_both_modes_upload_wait_audio_ab_tab_download_rescore
                 data = target.read_bytes()
                 assert data.startswith(expected_prefix) and len(data) > 500
                 downloaded[filename] = len(data)
-            with zipfile.ZipFile(downloads_dir / "a_stems.zip") as archive:
+            with zipfile.ZipFile(downloads_dir / "a_demo_band_stems.zip") as archive:
                 assert sorted(archive.namelist()) == sorted(f"stems/{name}.wav" for name in ("vocals", "drums", "bass", "guitar", "piano", "other"))
-            with zipfile.ZipFile(downloads_dir / "a_bass.gp") as archive:
+            with zipfile.ZipFile(downloads_dir / "a_demo_band_bass.gp") as archive:
                 assert "Content/score.gpif" in archive.namelist()
                 xml = ET.fromstring(archive.read("Content/score.gpif"))
                 assert xml.tag == "GPIF" and xml.findtext("GPVersion").startswith("8.")
@@ -241,6 +290,13 @@ def test_browser_end_to_end_both_modes_upload_wait_audio_ab_tab_download_rescore
                 "audio_elements": audio_a_count,
                 "native_play": play_result,
                 "score_svg_elements": svg_a,
+                "tab_playback": {
+                    "playing": tab_playing_a,
+                    "paused": tab_paused_a,
+                    "seeked": tab_seek_a,
+                    "stopped": tab_stopped_a,
+                    "ui": "alphaTab built-in synthesizer, local sonivox.sf2, native play/seek/stop controls",
+                },
                 "downloads": downloaded,
                 "warnings": [w["code"] for w in result_a["warnings"]],
             }
@@ -342,12 +398,36 @@ def test_browser_end_to_end_both_modes_upload_wait_audio_ab_tab_download_rescore
             svg_b = page.locator("#score-viewer svg").count()
             assert svg_b >= 2 and page.locator("#score-error").is_hidden()
             assert "四线谱已渲染" in page.locator("#score-render-status").inner_text()
-            page.wait_for_timeout(200)
+            page.wait_for_function(
+                "!document.getElementById('tab-play-btn').disabled && document.getElementById('tab-player-status').textContent.includes('本地音色已就绪')",
+                timeout=30000,
+            )
+            page.locator("#tab-play-btn").click()
+            page.wait_for_function("document.getElementById('tab-play-btn').classList.contains('is-playing')", timeout=10000)
+            page.wait_for_timeout(1500)
+            tab_playing_b = page.evaluate(
+                """() => ({progress:Number(document.getElementById('tab-progress').value), current:document.getElementById('tab-current-time').textContent,
+                    total:document.getElementById('tab-total-time').textContent, label:document.getElementById('tab-play-label').textContent,
+                    pressed:document.getElementById('tab-play-btn').getAttribute('aria-pressed'), status:document.getElementById('tab-player-status').textContent,
+                    hasCursor:!!document.querySelector('#score-viewer .at-cursor-bar, #score-viewer .at-cursor-beat, #score-viewer .at-cursors')})"""
+            )
+            assert tab_playing_b["progress"] > 0 and tab_playing_b["current"] != "0:00", tab_playing_b
+            assert tab_playing_b["label"] == "暂停演奏" and tab_playing_b["pressed"] == "true" and "正在演奏" in tab_playing_b["status"]
             page.locator(".score-card").screenshot(path=str(workspace_root / "test-results" / "e2e_04_mode_b_score.png"))
+            page.locator("#tab-play-btn").click()
+            page.wait_for_function("!document.getElementById('tab-play-btn').classList.contains('is-playing')", timeout=8000)
+            tab_paused_b = page.evaluate(
+                """() => ({current:document.getElementById('tab-current-time').textContent, label:document.getElementById('tab-play-label').textContent,
+                    pressed:document.getElementById('tab-play-btn').getAttribute('aria-pressed'), status:document.getElementById('tab-player-status').textContent})"""
+            )
+            assert tab_paused_b["label"] == "播放谱面" and tab_paused_b["pressed"] == "false" and "已暂停" in tab_paused_b["status"]
 
             # Mode B downloads: all required entries + direct PCM checks of downloaded WAV bytes.
             downloaded_b = {}
-            for filename in ("bass_version.wav", "generated_bass.wav", "accompaniment.wav"):
+            mode_b_downloads = ("demo_band_bass_version.wav", "demo_band_bass.wav", "demo_band_accompaniment.wav")
+            download_groups_text = page.locator("#download-groups").inner_text()
+            for filename in mode_b_downloads:
+                assert filename in download_groups_text, filename
                 with page.expect_download(timeout=30000) as download_info:
                     page.locator(f'a.format-chip[download="{filename}"]').click()
                 download = download_info.value
@@ -377,6 +457,10 @@ def test_browser_end_to_end_both_modes_upload_wait_audio_ab_tab_download_rescore
             )
             page.wait_for_function("document.getElementById('score-render-status').textContent.includes('四线谱已渲染')", timeout=30000)
             page.wait_for_function("document.querySelectorAll('#score-viewer svg').length > 0", timeout=15000)
+            page.wait_for_function(
+                "!document.getElementById('tab-play-btn').disabled && document.getElementById('tab-player-status').textContent.includes('本地音色已就绪')",
+                timeout=30000,
+            )
             rescore_stats = page.locator("#result-stats").inner_text()
             assert "120" in rescore_stats and "3/4" in rescore_stats
             assert "r2" in page.locator("#result-revision-note").inner_text()
@@ -389,11 +473,11 @@ def test_browser_end_to_end_both_modes_upload_wait_audio_ab_tab_download_rescore
             assert abs(audio_untouched["aTime"] - 4.0) < 0.1 and abs(audio_untouched["bTime"] - 4.0) < 0.1
             assert audio_untouched["aPaused"] is True and audio_untouched["bPaused"] is True and audio_untouched["count"] == 4
             with page.expect_download(timeout=30000) as download_info:
-                page.locator('a.format-chip[download="bass.gp"]').click()
+                page.locator('a.format-chip[download="demo_band_bass.gp"]').click()
             download = download_info.value
-            gp_rescored = downloads_dir / "b_rescored_bass.gp"
+            gp_rescored = downloads_dir / "b_rescored_demo_band_bass.gp"
             download.save_as(str(gp_rescored))
-            assert download.suggested_filename == "bass.gp"
+            assert download.suggested_filename == "demo_band_bass.gp"
             with zipfile.ZipFile(gp_rescored) as archive:
                 assert archive.testzip() is None
                 xml_text = archive.read("Content/score.gpif").decode("utf-8")
@@ -403,7 +487,7 @@ def test_browser_end_to_end_both_modes_upload_wait_audio_ab_tab_download_rescore
                 assert "<Value>120 2</Value>" in xml_text
                 assert xml.findtext(".//Property[@name='Tuning']/Pitches") == "28 33 38 43"
                 assert len(xml.findall("./Tracks/Track")) == 1
-            downloaded_b["bass.gp_rescored"] = {"bytes": gp_rescored.stat().st_size, "tempo": 120, "time_signature": "3/4"}
+            downloaded_b["demo_band_bass.gp_rescored"] = {"bytes": gp_rescored.stat().st_size, "tempo": 120, "time_signature": "3/4"}
 
             result_b_final = requests.get(f"{base_url}/api/jobs/{job_b_id}/result", timeout=15).json()
             job_b_final = requests.get(f"{base_url}/api/jobs/{job_b_id}", timeout=15).json()
@@ -422,6 +506,9 @@ def test_browser_end_to_end_both_modes_upload_wait_audio_ab_tab_download_rescore
             restored.wait_for_function("!document.getElementById('result-section').hidden", timeout=30000)
             restored.locator(".score-card").scroll_into_view_if_needed()
             restored.wait_for_function("document.getElementById('score-render-status').textContent.includes('四线谱已渲染') && document.querySelectorAll('#score-viewer svg').length > 0", timeout=30000)
+            restored.wait_for_function("!document.getElementById('tab-play-btn').disabled", timeout=30000)
+            restored_tab_ready = restored.locator("#tab-play-btn").is_enabled()
+            assert restored_tab_ready is True
             assert "MODE B" in restored.locator("#result-mode-badge").inner_text()
             assert "r2" in restored.locator("#result-revision-note").inner_text()
             assert "120" in restored.locator("#result-stats").inner_text() and "3/4" in restored.locator("#result-stats").inner_text()
@@ -438,6 +525,12 @@ def test_browser_end_to_end_both_modes_upload_wait_audio_ab_tab_download_rescore
                 "audio_elements": audio_b_count,
                 "score_svg_elements": svg_b,
                 "score_status": page.locator("#score-render-status").inner_text(),
+                "tab_playback": {
+                    "playing": tab_playing_b,
+                    "paused": tab_paused_b,
+                    "rescored_score_player_ready": page.locator("#tab-play-btn").is_enabled(),
+                    "restored_page_player_ready": restored_tab_ready,
+                },
                 "ab_play_switch": {"before": before_play, "after": after_play},
                 "ab_pause_switch": after_pause,
                 "downloads": downloaded_b,

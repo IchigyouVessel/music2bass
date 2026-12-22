@@ -1,12 +1,12 @@
 {
   "mode": "stems",
-  "job_id": "11d8863b-80f3-496a-aa87-eeb3364b2a01",
+  "job_id": "1099ce94-af3f-490e-b743-c9d56dad4b17",
   "original_filename": "demo_band.wav",
   "bpm": 100,
   "time_signature": "4/4",
-  "note_count": 38,
-  "logical_note_count": 38,
-  "notated_segment_count": 43,
+  "note_count": 36,
+  "logical_note_count": 36,
+  "notated_segment_count": 44,
   "bar_count": 9,
   "key_estimate": null,
   "harmony_confidence": null,
@@ -17,10 +17,10 @@
   "warnings": [
     {
       "code": "TRANSCRIPTION_FILTERED",
-      "message": "转录过滤：极短/噪声触发 28 个、低置信 10 个、低力度 0 个、超四弦范围 0 个；各阈值可配置，明细已记录。",
+      "message": "转录过滤：极短/噪声触发 15 个、低置信 6 个、低力度 0 个、超四弦范围 0 个；各阈值可配置，明细已记录。",
       "details": {
-        "removed_short": 28,
-        "removed_low_confidence": 10,
+        "removed_short": 15,
+        "removed_low_confidence": 6,
         "removed_low_velocity": 0,
         "removed_out_of_range": 0,
         "thresholds": {
@@ -36,114 +36,97 @@
     },
     {
       "code": "POLYPHONIC_NOTES_REMOVED",
-      "message": "在 6 处同拍/近同拍检测到多音，共舍弃 6 个事件；每处只保留一个最适合低音线的事件（优先低音区、置信度、时值）。",
+      "message": "在 3 处同拍/近同拍检测到多音，共舍弃 3 个事件；每处只保留一个最适合低音线的事件（优先低音区、置信度、时值）。",
       "details": {
-        "count": 6,
+        "count": 3,
         "discarded": [
-          {
-            "start_sec": 1.4512,
-            "end_sec": 1.5673,
-            "midi": 48,
-            "note": "C3",
-            "confidence": 0.4124,
-            "kept_note": "C2"
-          },
           {
             "start_sec": 2.66,
             "end_sec": 2.7528,
             "midi": 48,
             "note": "C3",
-            "confidence": 0.3727,
+            "confidence": 0.3959,
             "kept_note": "C2"
           },
           {
-            "start_sec": 8.6894,
+            "start_sec": 8.6662,
             "end_sec": 8.8287,
             "midi": 43,
             "note": "G2",
-            "confidence": 0.3605,
+            "confidence": 0.3167,
             "kept_note": "G1"
           },
           {
-            "start_sec": 9.8968,
-            "end_sec": 10.0026,
-            "midi": 43,
-            "note": "G2",
-            "confidence": 0.3654,
-            "kept_note": "G1"
-          },
-          {
-            "start_sec": 18.5527,
-            "end_sec": 18.692,
-            "midi": 43,
-            "note": "G2",
-            "confidence": 0.2216,
-            "kept_note": "G1"
-          },
-          {
-            "start_sec": 19.4815,
-            "end_sec": 19.586,
-            "midi": 43,
-            "note": "G2",
-            "confidence": 0.2006,
-            "kept_note": "G1"
+            "start_sec": 11.0475,
+            "end_sec": 11.1752,
+            "midi": 48,
+            "note": "C3",
+            "confidence": 0.2296,
+            "kept_note": "C2"
           }
         ]
       }
     },
     {
       "code": "OVERLAPPING_NOTES_RESOLVED",
-      "message": "重叠检测：收短 6 个前音尾，移除 1 个收短后过短的音，目标保持单音贝斯线；明细已记录。",
+      "message": "重叠检测：收短 7 个前音尾，移除 1 个收短后过短的音，目标保持单音贝斯线；明细已记录。",
       "details": {
         "trimmed": [
+          {
+            "start_sec": 2.6367,
+            "midi": 36,
+            "old_end_sec": 2.985,
+            "new_end_sec": 2.9452,
+            "next_start_sec": 2.9502
+          },
           {
             "start_sec": 5.0645,
             "midi": 33,
             "old_end_sec": 5.378,
-            "new_end_sec": 5.2685,
-            "next_start_sec": 5.2735
+            "new_end_sec": 5.1988,
+            "next_start_sec": 5.2038
           },
           {
-            "start_sec": 7.4691,
+            "start_sec": 7.4923,
             "midi": 29,
             "old_end_sec": 7.7593,
-            "new_end_sec": 7.7311,
-            "next_start_sec": 7.7361
+            "new_end_sec": 7.7195,
+            "next_start_sec": 7.7245
           },
           {
-            "start_sec": 8.9796,
+            "start_sec": 9.8736,
             "midi": 31,
-            "old_end_sec": 9.862,
-            "new_end_sec": 9.1256,
-            "next_start_sec": 9.1306
-          },
-          {
-            "start_sec": 9.862,
-            "midi": 31,
-            "old_end_sec": 10.3045,
+            "old_end_sec": 10.2929,
             "new_end_sec": 10.1137,
             "next_start_sec": 10.1187
           },
           {
-            "start_sec": 14.6608,
-            "midi": 33,
-            "old_end_sec": 14.9626,
-            "new_end_sec": 14.8996,
-            "next_start_sec": 14.9046
+            "start_sec": 12.2446,
+            "midi": 36,
+            "old_end_sec": 12.5581,
+            "new_end_sec": 12.4602,
+            "next_start_sec": 12.4652
           },
           {
-            "start_sec": 18.5527,
+            "start_sec": 17.0885,
+            "midi": 29,
+            "old_end_sec": 17.3672,
+            "new_end_sec": 17.2809,
+            "next_start_sec": 17.2859
+          },
+          {
+            "start_sec": 18.2857,
             "midi": 31,
-            "old_end_sec": 19.4815,
-            "new_end_sec": 19.1746,
-            "next_start_sec": 19.1796
+            "old_end_sec": 18.5991,
+            "new_end_sec": 18.5361,
+            "next_start_sec": 18.5411
           }
         ],
         "removed": [
           {
-            "start_sec": 11.0591,
-            "midi": 48,
-            "note": "C3",
+            "start_sec": 18.5411,
+            "midi": 43,
+            "note": "G2",
             "reason": "too_short_after_overlap_trim"
           }
         ]
@@ -156,44 +139,70 @@
         "default_bpm": 100,
         "default_time_signature": "4/4"
       }
+    },
+    {
+      "code": "QUANTIZATION_COLLISION_RESOLVED",
+      "message": "量化到十六分网格后有 3 个同拍起始音，已按置信度与音区择优保留并记录被合并的音。",
+      "details": {
+        "dropped": [
+          {
+            "start_sec": 1.5,
+            "midi": 36,
+            "note": "C2",
+            "original_index": 2
+          },
+          {
+            "start_sec": 3.0,
+            "midi": 33,
+            "note": "A1",
+            "original_index": 5
+          },
+          {
+            "start_sec": 5.4,
+            "midi": 29,
+            "note": "F1",
+            "original_index": 11
+          }
+        ]
+      }
     }
   ],
   "timings_sec": {
-    "separating": 18.732,
-    "transcribing": 3.438,
+    "separating": 20.835,
+    "transcribing": 3.942,
     "scoring": 0.001,
-    "exporting": 0.389,
-    "total_before_terminal": 24.057
+    "exporting": 0.504,
+    "total_before_terminal": 26.772
   },
   "stage_history": [
     {
       "stage": "queued",
-      "at": "2026-12-22T13:01:29.270Z"
+      "at": "2026-12-22T14:04:42.636Z"
     },
     {
       "stage": "separating",
       "progress": 5,
-      "at": "2026-12-22T13:01:29.975Z"
+      "at": "2026-12-22T14:04:42.847Z"
     },
     {
       "stage": "transcribing",
       "progress": 60,
-      "at": "2026-12-22T13:01:48.728Z"
+      "at": "2026-12-22T14:05:03.712Z"
     },
     {
       "stage": "scoring",
       "progress": 90,
-      "at": "2026-12-22T13:01:52.214Z"
+      "at": "2026-12-22T14:05:07.715Z"
     },
     {
       "stage": "exporting",
       "progress": 95,
-      "at": "2026-12-22T13:01:52.232Z"
+      "at": "2026-12-22T14:05:07.747Z"
     },
     {
       "stage": "succeeded",
       "progress": 100,
-      "at": "2026-12-22T13:01:54.026Z"
+      "at": "2026-12-22T14:05:09.611Z"
     }
   ],
   "separation": {
@@ -201,51 +210,56 @@
     "device": "cpu",
     "demucs_version": "4.1.0",
     "torch_version": "2.5.1+cpu",
-    "inference_seconds": 13.915,
+    "inference_seconds": 15.623,
     "uniform_stem_gain": 1.0
   },
   "files": {
     "stems.zip": {
       "artifact_key": "stems_zip",
-      "size_bytes": 11106111,
-      "sha256": "05a6d648545624d40e404248ec03697d5d651a4ffbed37dff6aa1889b32a7427"
+      "download_filename": "demo_band_stems.zip",
+      "size_bytes": 11615590,
+      "sha256": "532a790dee0bd92f184cf8bd50590e1aa5c5fbee077860a88de7c32f42333ad8"
     },
     "bass.gp": {
       "artifact_key": "bass_gp",
-      "size_bytes": 4017,
-      "sha256": "f0dff0451989a723a2960531af64242b82a2f10228e7af7594f8582f93a17a06"
+      "download_filename": "demo_band_bass.gp",
+      "size_bytes": 4028,
+      "sha256": "cc4e1c81d9a6fb2a68f90802b07ed4ba216c886092b71b40423faa32cd2a8c1f"
     },
     "notes.json": {
       "artifact_key": "notes_json",
-      "size_bytes": 23619,
-      "sha256": "388be76aaa0230db6fe97e334a47a8e3c0611a52021b6ca48080b20256399cf1"
+      "download_filename": "demo_band_notes.json",
+      "size_bytes": 18577,
+      "sha256": "03235e579538271e5f5d100f025102788682f4568acb46f063dee7ea8e626dfa"
     },
     "score.json": {
       "artifact_key": "score_json",
-      "size_bytes": 66652,
-      "sha256": "84d5836e1866825c612ee93de05784384c4613060ad0d77d3fde4cc601b70b39"
+      "download_filename": "demo_band_score.json",
+      "size_bytes": 68773,
+      "sha256": "c7a59248d1717b0fe88ef05a6859ce591d88d93a598627b6018f34c53aa71592"
     },
     "gp_validation.json": {
       "artifact_key": "gp_validation_json",
-      "size_bytes": 57471,
-      "sha256": "98453673e681ae00146fa9814f5b28b9481133ddb68fdcbfa97bc90594c778ec"
+      "download_filename": "demo_band_gp_validation.json",
+      "size_bytes": 57479,
+      "sha256": "7194cb1bb4585c7f81a5d6962e644c688d0bf96edf8c46c668228eae5c2d98c8"
     }
   },
   "transcription": {
     "model": "Basic Pitch (Spotify, ICASSP 2022 ONNX nmp.onnx)",
-    "inference_seconds": 2.32,
+    "inference_seconds": 2.537,
     "filters": {
-      "raw_note_events": 83,
-      "post_filter_candidates_before_monophony": 83,
-      "removed_short": 28,
-      "removed_low_confidence": 10,
+      "raw_note_events": 64,
+      "post_filter_candidates_before_monophony": 64,
+      "removed_short": 15,
+      "removed_low_confidence": 6,
       "removed_low_velocity": 0,
       "removed_out_of_range": 0,
-      "polyphonic_clusters": 6,
-      "removed_polyphonic": 6,
-      "overlap_trimmed": 6,
+      "polyphonic_clusters": 3,
+      "removed_polyphonic": 3,
+      "overlap_trimmed": 7,
       "removed_overlap": 1,
-      "notes_out": 38,
+      "notes_out": 39,
       "thresholds": {
         "onset_threshold": 0.5,
         "frame_threshold": 0.3,
@@ -260,110 +274,32 @@
       "details": {
         "removed_short": [
           {
-            "start_sec": 19.4815,
-            "end_sec": 19.5047,
-            "midi": 31,
-            "duration_sec": 0.0232
+            "start_sec": 15.8102,
+            "end_sec": 15.8682,
+            "midi": 29,
+            "duration_sec": 0.058
           },
           {
-            "start_sec": 18.2276,
-            "end_sec": 18.274,
-            "midi": 31,
-            "duration_sec": 0.0464
-          },
-          {
-            "start_sec": 17.3207,
-            "end_sec": 17.3672,
-            "midi": 31,
-            "duration_sec": 0.0464
-          },
-          {
-            "start_sec": 12.5581,
-            "end_sec": 12.5697,
-            "midi": 45,
-            "duration_sec": 0.0116
-          },
-          {
-            "start_sec": 12.5233,
-            "end_sec": 12.5697,
-            "midi": 33,
-            "duration_sec": 0.0464
-          },
-          {
-            "start_sec": 11.0591,
-            "end_sec": 11.1056,
-            "midi": 36,
-            "duration_sec": 0.0464
-          },
-          {
-            "start_sec": 11.0359,
-            "end_sec": 11.0591,
-            "midi": 36,
-            "duration_sec": 0.0232
-          },
-          {
-            "start_sec": 8.9448,
-            "end_sec": 8.9564,
-            "midi": 43,
-            "duration_sec": 0.0116
-          },
-          {
-            "start_sec": 8.643,
-            "end_sec": 8.6894,
-            "midi": 31,
-            "duration_sec": 0.0464
-          },
-          {
-            "start_sec": 7.7593,
-            "end_sec": 7.7709,
-            "midi": 43,
-            "duration_sec": 0.0116
-          },
-          {
-            "start_sec": 7.4575,
-            "end_sec": 7.4691,
-            "midi": 41,
-            "duration_sec": 0.0116
+            "start_sec": 6.2036,
+            "end_sec": 6.2616,
+            "midi": 29,
+            "duration_sec": 0.058
           },
           {
             "start_sec": 5.0645,
             "end_sec": 5.0761,
-            "midi": 45,
-            "duration_sec": 0.0116
-          },
-          {
-            "start_sec": 4.1473,
-            "end_sec": 4.1589,
             "midi": 52,
             "duration_sec": 0.0116
           },
           {
-            "start_sec": 3.8558,
-            "end_sec": 3.8674,
+            "start_sec": 5.0645,
+            "end_sec": 5.1226,
             "midi": 45,
-            "duration_sec": 0.0116
+            "duration_sec": 0.058
           },
           {
-            "start_sec": 2.9618,
-            "end_sec": 2.9734,
-            "midi": 52,
-            "duration_sec": 0.0116
-          },
-          {
-            "start_sec": 2.9618,
-            "end_sec": 3.0083,
-            "midi": 45,
-            "duration_sec": 0.0464
-          },
-          {
-            "start_sec": 1.7531,
-            "end_sec": 1.7647,
-            "midi": 55,
-            "duration_sec": 0.0116
-          },
-          {
-            "start_sec": 1.7531,
-            "end_sec": 1.7647,
+            "start_sec": 1.4512,
+            "end_sec": 1.4629,
             "midi": 48,
             "duration_sec": 0.0116
           },
@@ -374,110 +310,90 @@
             "duration_sec": 0.0116
           },
           {
-            "start_sec": 2.9038,
-            "end_sec": 2.9618,
-            "midi": 33,
-            "duration_sec": 0.058
-          },
-          {
             "start_sec": 0.4992,
-            "end_sec": 0.5457,
+            "end_sec": 0.5341,
             "midi": 36,
-            "duration_sec": 0.0464
+            "duration_sec": 0.0348
           },
           {
-            "start_sec": 12.4884,
-            "end_sec": 12.5116,
+            "start_sec": 2.9038,
+            "end_sec": 2.9386,
             "midi": 33,
+            "duration_sec": 0.0348
+          },
+          {
+            "start_sec": 10.0839,
+            "end_sec": 10.1071,
+            "midi": 36,
             "duration_sec": 0.0232
           },
           {
-            "start_sec": 7.7013,
-            "end_sec": 7.7245,
+            "start_sec": 7.678,
+            "end_sec": 7.7129,
             "midi": 31,
+            "duration_sec": 0.0348
+          },
+          {
+            "start_sec": 6.0759,
+            "end_sec": 6.0991,
+            "midi": 41,
             "duration_sec": 0.0232
           },
           {
-            "start_sec": 5.2503,
-            "end_sec": 5.2619,
-            "midi": 29,
-            "duration_sec": 0.0116
-          },
-          {
-            "start_sec": 6.041,
-            "end_sec": 6.0875,
-            "midi": 41,
-            "duration_sec": 0.0464
-          },
-          {
-            "start_sec": 17.1582,
+            "start_sec": 17.1466,
             "end_sec": 17.1814,
             "midi": 48,
-            "duration_sec": 0.0232
+            "duration_sec": 0.0348
           },
           {
-            "start_sec": 6.6448,
-            "end_sec": 6.7028,
-            "midi": 41,
-            "duration_sec": 0.058
+            "start_sec": 18.3321,
+            "end_sec": 18.3669,
+            "midi": 43,
+            "duration_sec": 0.0348
           },
           {
-            "start_sec": 9.5834,
-            "end_sec": 9.6066,
+            "start_sec": 9.0609,
+            "end_sec": 9.0841,
             "midi": 43,
             "duration_sec": 0.0232
+          },
+          {
+            "start_sec": 17.1814,
+            "end_sec": 17.193,
+            "midi": 41,
+            "duration_sec": 0.0116
           }
         ],
         "removed_low_confidence": [
           {
             "start_sec": 19.6905,
             "midi": 38,
-            "confidence": 0.1501
-          },
-          {
-            "start_sec": 19.6905,
-            "midi": 30,
-            "confidence": 0.1027
-          },
-          {
-            "start_sec": 18.0418,
-            "midi": 38,
-            "confidence": 0.0987
-          },
-          {
-            "start_sec": 17.3556,
-            "midi": 43,
-            "confidence": 0.173
+            "confidence": 0.1104
           },
           {
             "start_sec": 14.7653,
             "midi": 29,
-            "confidence": 0.1412
+            "confidence": 0.188
           },
           {
-            "start_sec": 13.4637,
+            "start_sec": 12.5581,
             "midi": 45,
-            "confidence": 0.1844
+            "confidence": 0.1874
           },
           {
-            "start_sec": 11.4887,
-            "midi": 31,
-            "confidence": 0.1475
+            "start_sec": 12.2446,
+            "midi": 48,
+            "confidence": 0.1926
           },
           {
             "start_sec": 11.3494,
             "midi": 55,
-            "confidence": 0.1712
+            "confidence": 0.152
           },
           {
-            "start_sec": 10.0142,
-            "midi": 36,
-            "confidence": 0.196
-          },
-          {
-            "start_sec": 17.2975,
-            "midi": 31,
-            "confidence": 0.175
+            "start_sec": 10.1303,
+            "midi": 48,
+            "confidence": 0.1946
           }
         ],
         "removed_low_velocity": [],
@@ -497,6 +413,12 @@
       33,
       38,
       43
+    ],
+    "tuning_high_to_low": [
+      43,
+      38,
+      33,
+      28
     ],
     "show_tablature": true,
     "show_standard_notation": true,

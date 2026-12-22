@@ -43,6 +43,7 @@
     scoreApi: null,
     scoreObject: null,
     scoreRenderSeq: 0,
+    tab: { ready: false, playing: false, completed: false, durationMs: 0 },
     rescoreBusy: false,
     toastTimer: null,
     lastWidth: window.innerWidth,
@@ -63,6 +64,8 @@
       'result-file', 'result-stats', 'result-notice', 'result-warnings', 'listen-desc',
       'audio-container', 'rescore-form', 'rescore-bpm', 'rescore-ts', 'rescore-fret', 'rescore-btn',
       'rescore-btn-label', 'rescore-error', 'score-render-status', 'score-loading', 'score-error',
+      'tab-play-btn', 'tab-play-icon', 'tab-play-label', 'tab-stop-btn', 'tab-progress',
+      'tab-current-time', 'tab-player-status', 'tab-total-time', 'tab-speed', 'tab-loop',
       'score-viewer', 'download-groups', 'download-desc', 'debug-details', 'debug-downloads', 'toast',
     ].forEach((id) => { els[id.replace(/-([a-z])/g, (_, c) => c.toUpperCase())] = document.getElementById(id); });
   }
@@ -775,6 +778,84 @@
     if (className) els.scoreRenderStatus.classList.add(className);
   }
 
+  function formatTabTime(ms) {
+    const total = Math.max(0, Math.round((Number(ms) || 0) / 1000));
+    return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+  }
+
+  function setTabPlayerStatus(text, className) {
+    els.tabPlayerStatus.textContent = text;
+    els.tabPlayerStatus.classList.remove('is-ready', 'is-playing', 'is-complete', 'is-error');
+    if (className) els.tabPlayerStatus.classList.add(className);
+  }
+
+  function updateTabPlayButton() {
+    const tab = state.tab;
+    const label = tab.playing ? '暂停演奏' : (tab.completed ? '重新演奏' : (tab.ready ? '播放谱面' : '正在准备音色…'));
+    els.tabPlayBtn.classList.toggle('is-playing', tab.playing);
+    els.tabPlayBtn.setAttribute('aria-pressed', tab.playing ? 'true' : 'false');
+    els.tabPlayBtn.setAttribute('aria-label', tab.playing ? '暂停四线谱演奏预览' : '播放四线谱演奏预览');
+    els.tabPlayIcon.textContent = tab.playing ? '❚❚' : (tab.completed ? '↻' : '▶');
+    els.tabPlayLabel.textContent = label;
+  }
+
+  function setTabTransportEnabled(enabled) {
+    els.tabPlayBtn.disabled = !enabled;
+    els.tabStopBtn.disabled = !enabled;
+    els.tabProgress.disabled = !enabled;
+    els.tabSpeed.disabled = !enabled;
+    els.tabLoop.disabled = !enabled;
+  }
+
+  function resetTabPlayerUi(statusText) {
+    state.tab = { ready: false, playing: false, completed: false, durationMs: 0 };
+    if (!els.tabPlayBtn) return;
+    els.tabSpeed.value = '1';
+    els.tabLoop.checked = false;
+    els.tabProgress.value = '0';
+    els.tabCurrentTime.textContent = '0:00';
+    els.tabTotalTime.textContent = '0:00';
+    setTabTransportEnabled(false);
+    updateTabPlayButton();
+    setTabPlayerStatus(statusText || '正在准备本地音色…', '');
+  }
+
+  function tabPlayerError(message) {
+    state.tab.playing = false;
+    updateTabPlayButton();
+    setTabPlayerStatus(message || '演奏音色不可用', 'is-error');
+  }
+
+  function toggleTabPlayback() {
+    const api = state.scoreApi;
+    if (!api || !state.tab.ready) return;
+    if (state.tab.playing) {
+      try { api.pause(); } catch (error) { tabPlayerError(`暂停失败：${error.message || error}`); }
+      return;
+    }
+    try {
+      if (state.tab.completed && state.tab.durationMs > 0) api.timePosition = 0;
+      const started = api.play();
+      if (started === false) setTabPlayerStatus('音色或音频输出尚未就绪，请稍候再试。', 'is-error');
+    } catch (error) {
+      tabPlayerError(`播放失败：${error.message || error}`);
+    }
+  }
+
+  function stopTabPlayback() {
+    const api = state.scoreApi;
+    if (!api || !state.tab.ready) return;
+    try {
+      state.tab.completed = false;
+      api.stop();
+      els.tabProgress.value = '0';
+      els.tabCurrentTime.textContent = '0:00';
+      setTabPlayerStatus('已停止，点击播放从头开始', '');
+    } catch (error) {
+      tabPlayerError(`停止失败：${error.message || error}`);
+    }
+  }
+
   function disposeScore() {
     state.scoreRenderSeq += 1;
     if (state.scoreApi) {
@@ -783,6 +864,7 @@
     }
     state.scoreObject = null;
     if (els.scoreViewer) els.scoreViewer.replaceChildren();
+    resetTabPlayerUi('正在准备本地音色…');
   }
 
   function showScoreError(message) {
@@ -796,6 +878,7 @@
     }, '重新加载谱面');
     els.scoreError.append(copy, retry);
     setScoreStatus('渲染失败', 'is-error');
+    tabPlayerError('谱面未就绪，演奏预览不可用');
   }
 
   async function loadScorePreview(result) {
@@ -857,15 +940,91 @@
           stretchForce: 1.0,
         },
         player: {
-          enablePlayer: false,
-          enableCursor: false,
-          enableAnimatedBeatCursor: false,
-          enableElementHighlighting: false,
-          enableSeekToClick: false,
+          playerMode: window.alphaTab.PlayerMode.EnabledSynthesizer,
+          outputMode: window.alphaTab.PlayerOutputMode.WebAudioScriptProcessor,
+          soundFont: '/static/vendor/alphatab/soundfont/sonivox.sf2',
+          enableCursor: true,
+          enableAnimatedBeatCursor: true,
+          enableElementHighlighting: true,
+          enableSeekToClick: true,
+          enablePlaybackRangeSelection: false,
+          scrollElement: els.scoreViewer,
+          scrollMode: window.alphaTab.ScrollMode.Continuous,
         },
       };
       const api = new window.alphaTab.AlphaTabApi(els.scoreViewer, settings);
       state.scoreApi = api;
+      api.playerReady.on(() => {
+        if (seq !== state.scoreRenderSeq) return;
+        state.tab.ready = true;
+        state.tab.completed = false;
+        els.tabSpeed.value = '1';
+        els.tabSpeed.disabled = false;
+        els.tabLoop.disabled = false;
+        els.tabLoop.checked = false;
+        els.tabProgress.disabled = false;
+        els.tabStopBtn.disabled = false;
+        els.tabPlayBtn.disabled = false;
+        try { api.playbackSpeed = 1; api.isLooping = false; } catch (_) { /* noop */ }
+        updateTabPlayButton();
+        setTabPlayerStatus('本地音色已就绪，点击播放开始演奏', 'is-ready');
+      });
+      api.playerStateChanged.on((args) => {
+        if (seq !== state.scoreRenderSeq) return;
+        state.tab.playing = Number(args.state) === 1;
+        if (state.tab.playing) state.tab.completed = false;
+        updateTabPlayButton();
+        if (state.tab.playing) {
+          const speedText = els.tabSpeed.options[els.tabSpeed.selectedIndex]?.textContent || '1.0×';
+          setTabPlayerStatus(`正在演奏 · ${speedText} 速度`, 'is-playing');
+        } else if (state.tab.ready && !state.tab.completed) {
+          setTabPlayerStatus(args.stopped ? '已停止，点击播放重新开始' : '已暂停，可继续播放', '');
+        }
+      });
+      api.playerPositionChanged.on((args) => {
+        if (seq !== state.scoreRenderSeq) return;
+        const endMs = Number(args.endTime) || 0;
+        if (endMs > 0) {
+          state.tab.durationMs = endMs;
+          els.tabTotalTime.textContent = formatTabTime(endMs);
+        }
+        const currentMs = Math.max(0, Math.min(state.tab.durationMs || endMs, Number(args.currentTime) || 0));
+        els.tabCurrentTime.textContent = formatTabTime(currentMs);
+        if (state.tab.durationMs > 0) {
+          els.tabProgress.value = String(Math.round((currentMs / state.tab.durationMs) * 1000));
+        }
+      });
+      api.playerFinished.on(() => {
+        if (seq !== state.scoreRenderSeq) return;
+        state.tab.completed = true;
+        state.tab.playing = api.playerState === 1;
+        updateTabPlayButton();
+        if (state.tab.playing) setTabPlayerStatus('循环演奏中…', 'is-playing');
+        else setTabPlayerStatus('演奏完成，点击“重新演奏”可再听一遍', 'is-complete');
+      });
+      api.soundFontLoad.on((args) => {
+        if (seq !== state.scoreRenderSeq) return;
+        const totalBytes = Number(args.total) || 0;
+        const loadedBytes = Number(args.loaded) || 0;
+        if (totalBytes > 0 && loadedBytes < totalBytes && !state.tab.ready) {
+          setTabPlayerStatus(`正在加载本地音色 ${Math.round((loadedBytes / totalBytes) * 100)}%…`, '');
+        }
+      });
+      api.error.on((error) => {
+        if (seq !== state.scoreRenderSeq) return;
+        tabPlayerError(`演奏音色加载失败：${error && error.message ? error.message : error}`);
+      });
+      if (api.player) {
+        const onSynthFailure = (error) => {
+          if (seq === state.scoreRenderSeq) tabPlayerError(`演奏音色加载失败：${error && error.message ? error.message : error}`);
+        };
+        if (api.player.soundFontLoadFailed && api.player.soundFontLoadFailed.on) {
+          api.player.soundFontLoadFailed.on(onSynthFailure);
+        }
+        if (api.player.midiLoadFailed && api.player.midiLoadFailed.on) {
+          api.player.midiLoadFailed.on(onSynthFailure);
+        }
+      }
       await new Promise((resolve, reject) => {
         let settled = false;
         const timer = setTimeout(() => {
@@ -889,9 +1048,17 @@
         }
       });
       if (seq !== state.scoreRenderSeq) return;
-      await new Promise((resolve) => setTimeout(resolve, 80));
+      // With the player enabled alphaTab finishes layout slightly before the SVG/cursor DOM is
+      // mounted (and before playerReady). Poll briefly instead of relying on a single fixed delay.
+      let visible = null;
+      const visibleDeadline = Date.now() + 8000;
+      while (Date.now() < visibleDeadline) {
+        if (seq !== state.scoreRenderSeq) return;
+        visible = els.scoreViewer.querySelector('svg, canvas');
+        if (visible) break;
+        await new Promise((resolve) => setTimeout(resolve, 60));
+      }
       if (seq !== state.scoreRenderSeq) return;
-      const visible = els.scoreViewer.querySelector('svg, canvas');
       if (!visible) throw new Error('alphaTab 已完成排版，但页面没有生成可见的谱面画布或 SVG。');
       els.scoreLoading.hidden = true;
       const noteCount = staff.bars.reduce((total, bar) => total + (bar.voices[0]?.beats || []).filter((beat) => !beat.isRest).length, 0);
@@ -1130,6 +1297,42 @@
       els.dropZone.focus();
     });
     els.rescoreForm.addEventListener('submit', submitRescore);
+    els.tabPlayBtn.addEventListener('click', toggleTabPlayback);
+    els.tabStopBtn.addEventListener('click', stopTabPlayback);
+    els.tabProgress.addEventListener('input', () => {
+      const api = state.scoreApi;
+      if (!api || !state.tab.ready || state.tab.durationMs <= 0) return;
+      const targetMs = (Number(els.tabProgress.value) / 1000) * state.tab.durationMs;
+      try {
+        api.timePosition = targetMs;
+        els.tabCurrentTime.textContent = formatTabTime(targetMs);
+        if (state.tab.completed && targetMs < state.tab.durationMs - 80) {
+          state.tab.completed = false;
+          updateTabPlayButton();
+          setTabPlayerStatus('已定位到新的演奏位置', '');
+        }
+      } catch (_) { /* position events will resync the slider */ }
+    });
+    els.tabSpeed.addEventListener('change', () => {
+      const api = state.scoreApi;
+      const speed = Number(els.tabSpeed.value) || 1;
+      if (api && state.tab.ready) {
+        try {
+          api.playbackSpeed = speed;
+          if (state.tab.playing) {
+            const speedText = els.tabSpeed.options[els.tabSpeed.selectedIndex]?.textContent || `${speed}×`;
+            setTabPlayerStatus(`正在演奏 · ${speedText} 速度`, 'is-playing');
+          }
+        } catch (error) {
+          tabPlayerError(`切换速度失败：${error.message || error}`);
+        }
+      }
+    });
+    els.tabLoop.addEventListener('change', () => {
+      if (state.scoreApi && state.tab.ready) {
+        try { state.scoreApi.isLooping = els.tabLoop.checked; } catch (_) { /* noop */ }
+      }
+    });
     let resizeTimer = null;
     window.addEventListener('resize', () => {
       if (Math.abs(window.innerWidth - state.lastWidth) < 50) return;

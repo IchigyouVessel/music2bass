@@ -44,7 +44,7 @@
         </p>
         <ul class="hero-chips" aria-label="功能要点">
           <li><span aria-hidden="true">◉</span> 原生 HTML5 播放器</li>
-          <li><span aria-hidden="true">♩</span> 四线 Tab 实时预览</li>
+          <li><span aria-hidden="true">♩</span> 四线 Tab 演奏预览</li>
           <li><span aria-hidden="true">⇩</span> 真实 <code>.gp</code> 导出</li>
           <li><span aria-hidden="true">⌂</span> 全部在本机处理</li>
         </ul>
@@ -333,6 +333,36 @@
               </div>
               <span class="render-status" id="score-render-status" aria-live="polite">等待加载谱面</span>
             </div>
+            <div class="tab-player" id="tab-player" aria-label="四线谱演奏预览">
+              <div class="tab-player-main">
+                <button class="tab-play-button" id="tab-play-btn" type="button" disabled aria-label="播放四线谱演奏预览" aria-pressed="false">
+                  <span class="tab-play-icon" id="tab-play-icon" aria-hidden="true">▶</span>
+                  <span id="tab-play-label">正在准备音色…</span>
+                </button>
+                <button class="tab-stop-button" id="tab-stop-btn" type="button" disabled aria-label="停止并回到开头" title="停止并回到开头">⏮</button>
+                <div class="tab-progress-group">
+                  <input class="tab-progress" id="tab-progress" type="range" min="0" max="1000" step="1" value="0" disabled aria-label="四线谱演奏进度">
+                  <div class="tab-time-row">
+                    <span id="tab-current-time">0:00</span>
+                    <span class="tab-player-status" id="tab-player-status" role="status" aria-live="polite">正在准备本地音色…</span>
+                    <span id="tab-total-time">0:00</span>
+                  </div>
+                </div>
+                <label class="tab-speed-label">速度
+                  <select id="tab-speed" disabled aria-label="四线谱演奏速度">
+                    <option value="0.5">0.5×</option>
+                    <option value="0.75">0.75×</option>
+                    <option value="1" selected>1.0×</option>
+                    <option value="1.25">1.25×</option>
+                    <option value="1.5">1.5×</option>
+                  </select>
+                </label>
+                <label class="tab-loop-label">
+                  <input id="tab-loop" type="checkbox" disabled> 循环
+                </label>
+              </div>
+              <p class="tab-player-hint">播放预览使用本地 SoundFont 合成真实谱面事件，可听四线谱并跟随光标；点击谱面可跳转进度。</p>
+            </div>
             <div class="score-stage">
               <div class="score-loading" id="score-loading" hidden>
                 <span class="spinner" aria-hidden="true"></span>
@@ -382,4 +412,3 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
 </html>
-

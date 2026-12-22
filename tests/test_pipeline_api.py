@@ -25,7 +25,7 @@ from music2bass.database import (
     list_artifacts,
 )
 from music2bass.gp_export import inspect_gpif_container
-from music2bass.pipeline import process_job
+from music2bass.pipeline import artifact_download_filename, process_job
 from tests.helpers import (
     FAKE_DURATION,
     SR,
@@ -66,10 +66,17 @@ def test_fake_mode_a_pipeline_state_sequence_artifacts_and_gp_readback(base_sett
         "queued", "separating", "transcribing", "scoring", "exporting", "succeeded"
     ]
     artifact_names = [a["name"] for a in list_artifacts(base_settings, job_id)]
+    artifact_files = {a["name"]: a["filename"] for a in list_artifacts(base_settings, job_id)}
     for name in ("original", "stems_zip", "bass_gp", "notes_json", "score_json", "gp_validation_json"):
         assert name in artifact_names
     for stem in STEM_ORDER:
         assert f"stem_{stem}" in artifact_names
+        assert artifact_files[f"stem_{stem}"] == f"pipeline-test_{stem}.wav"
+    assert artifact_files["original"] == "pipeline-test_original.wav"
+    assert artifact_files["stems_zip"] == "pipeline-test_stems.zip"
+    assert artifact_files["bass_gp"] == "pipeline-test_bass.gp"
+    assert artifact_files["notes_json"] == "pipeline-test_notes.json"
+    assert artifact_files["gp_validation_json"] == "pipeline-test_gp_validation.json"
     job_dir = base_settings.job_dir(job_id)
     for stem in STEM_ORDER:
         info = wav_info(job_dir / "stems" / f"{stem}.wav")
@@ -116,6 +123,11 @@ def test_fake_mode_b_pipeline_state_sequence_artifacts_mix_and_harmony(base_sett
     }
     assert artifacts == expected
     assert not any(name.startswith("stem_") for name in artifacts)
+    artifact_files = {a["name"]: a["filename"] for a in list_artifacts(base_settings, job_id)}
+    assert artifact_files["bass_version"] == "pipeline-test_bass_version.wav"
+    assert artifact_files["generated_bass"] == "pipeline-test_bass.wav"
+    assert artifact_files["accompaniment"] == "pipeline-test_accompaniment.wav"
+    assert artifact_files["bass_gp"] == "pipeline-test_bass.gp"
     frames = int(round(FAKE_DURATION * SR))
     for name in ("generated_bass.wav", "accompaniment.wav", "bass_version.wav"):
         info = wav_info(job_dir / name)
@@ -252,6 +264,7 @@ def test_valid_upload_returns_202_queued_job_and_original_artifact(tmp_path):
         assert "My demo" not in " ".join(p.name for p in job_dir.rglob("*"))
         art = next(a for a in list_artifacts(settings, job["id"]) if a["name"] == "original")
         assert art["relative_path"] == "original.wav" and art["size_bytes"] > 0
+        assert art["filename"] == "My demo (v1)_original.wav"
         g = client.get(f"/api/jobs/{job['id']}/result")
         assert g.status_code == 409 and _detail(g)["code"] == "JOB_NOT_SUCCEEDED"
         nf = client.get("/api/jobs/00000000-0000-0000-0000-000000000000")
@@ -313,7 +326,7 @@ def test_artifact_whitelist_range_requests_restart_persistence_and_rescore(base_
         # The GP is served as a real attachment only from its whitelisted artifact key.
         gp = client.get(f"/api/jobs/{job_id}/artifacts/bass_gp")
         assert gp.status_code == 200 and gp.content[:2] == b"PK"
-        assert "attachment" in gp.headers["content-disposition"] and "bass.gp" in gp.headers["content-disposition"]
+        assert "attachment" in gp.headers["content-disposition"] and "pipeline-test_bass.gp" in gp.headers["content-disposition"]
 
         # ---- rescore: from notes.json only; audio/notes untouched, GP actually changes ----
         events_before = dict(job["stage_history"][-1])
@@ -404,3 +417,65 @@ def test_startup_marks_previously_running_jobs_failed_as_interrupted(base_settin
         rescore = client.post(f"/api/jobs/{job_id}/rescore", json={"bpm": 100, "time_signature": "4/4"})
         assert rescore.status_code == 409
         assert rescore.json()["detail"]["code"] == "JOB_NOT_SUCCEEDED"
+
+
+def test_download_names_are_uploaded_stem_plus_instrument_with_unicode_headers(tmp_path, monkeypatch):
+    install_fake_pipeline(monkeypatch)
+    settings = Settings.from_env(data_dir=tmp_path / "names-data")
+    wav = _write_test_wav(tmp_path / "clip.wav", 2.4)
+    display_name = "巡演 样带 (demo).wav"
+    base = "巡演 样带 (demo)"
+    with TestClient(create_app(settings)) as client:
+        # ----- mode A: every stem carries the uploaded stem plus its instrument name -----
+        response = _upload(client, "stems", wav, display_name)
+        assert response.status_code == 202
+        job_a = response.json()["id"]
+        claimed = claim_next_job(settings)
+        assert claimed["id"] == job_a
+        assert process_job(settings, job_a) is True
+        result_a = client.get(f"/api/jobs/{job_a}/result").json()
+        files_a = {item["key"]: item["filename"] for item in result_a["artifacts"]}
+        assert files_a["original"] == f"{base}_original.wav"
+        for stem in STEM_ORDER:
+            assert files_a[f"stem_{stem}"] == f"{base}_{stem}.wav"
+        assert files_a["stems_zip"] == f"{base}_stems.zip"
+        assert files_a["bass_gp"] == f"{base}_bass.gp"
+        assert files_a["notes_json"] == f"{base}_notes.json"
+        assert files_a["score_json"] == f"{base}_score.json"
+        assert files_a["gp_validation_json"] == f"{base}_gp_validation.json"
+        gp = client.get(f"/api/jobs/{job_a}/artifacts/bass_gp")
+        disposition = gp.headers["content-disposition"]
+        assert disposition.startswith("attachment; filename=")
+        assert "filename*=UTF-8''" in disposition
+        from urllib.parse import quote
+        assert quote(f"{base}_bass.gp", safe="") in disposition
+        # Filenames in JSON are the same names used by browser <a download>; the job dir stays UUID-only.
+        assert "巡演" not in settings.job_dir(job_a).name
+
+        # ----- mode B: new bass solo is `<upload>_bass.wav`; full remix/accompaniment keep role suffix -----
+        response_b = _upload(client, "bass_remix", wav, display_name)
+        assert response_b.status_code == 202
+        job_b = response_b.json()["id"]
+        claimed = claim_next_job(settings)
+        assert claimed["id"] == job_b
+        assert process_job(settings, job_b) is True
+        result_b = client.get(f"/api/jobs/{job_b}/result").json()
+        files_b = {item["key"]: item["filename"] for item in result_b["artifacts"]}
+        assert files_b["bass_version"] == f"{base}_bass_version.wav"
+        assert files_b["generated_bass"] == f"{base}_bass.wav"
+        assert files_b["accompaniment"] == f"{base}_accompaniment.wav"
+        assert files_b["bass_gp"] == f"{base}_bass.gp"
+        assert files_b["harmony_json"] == f"{base}_harmony.json"
+        assert files_b["mix_report_json"] == f"{base}_mix_report.json"
+        assert "bass.wav" in client.get(f"/api/jobs/{job_b}/artifacts/generated_bass?download=1").headers["content-disposition"]
+        assert quote(f"{base}_bass.wav", safe="") in client.get(f"/api/jobs/{job_b}/artifacts/generated_bass?download=1").headers["content-disposition"]
+
+    # Helper rules: extension replaced, forbidden Windows path characters sanitised, stems keep full instrument names.
+    assert artifact_download_filename("My Band - Demo.flac", "stem_vocals") == "My Band - Demo_vocals.wav"
+    assert artifact_download_filename("My Band - Demo.wav", "generated_bass") == "My Band - Demo_bass.wav"
+    assert artifact_download_filename("My Band - Demo.wav", "bass_gp") == "My Band - Demo_bass.gp"
+    cleaned = artifact_download_filename('bad:name?*|"<x>.wav', "stem_guitar")
+    assert cleaned.endswith("_guitar.wav")
+    assert not any(ch in cleaned for ch in '<>:"/\\|?*')
+    long_name = artifact_download_filename("x" * 300 + ".wav", "bass_gp")
+    assert len(long_name) <= 120 and long_name.endswith("_bass.gp")

@@ -1,12 +1,12 @@
 {
-  "started_at_unix": 1797944129.5366495,
+  "started_at_unix": 1797948762.5214808,
   "sample": "samples/demo_band.wav",
   "python": "3.11.15 (main, Mar  3 2026, 14:55:34) [MSC v.1944 64 bit (AMD64)]",
   "platform": "win32",
   "data_dir": "D:\\CZY\\develop\\music2bass\\pytest-of-Ichigyou\\pytest-1\\test_real_models_complete_both0\\real-data",
   "modes": {
     "stems": {
-      "job_id": "c10ce9f7-fefa-4900-830e-e8aa7a5d1e42",
+      "job_id": "a96de8a2-ba88-4c77-b218-ded5eaada5dc",
       "result_status": "succeeded",
       "stage_history": [
         "queued",
@@ -17,18 +17,18 @@
         "succeeded"
       ],
       "timings_sec": {
-        "separating": 38.002,
-        "transcribing": 5.89,
+        "separating": 42.829,
+        "transcribing": 7.002,
         "scoring": 0.001,
-        "exporting": 0.438,
-        "total_before_terminal": 45.807
+        "exporting": 0.454,
+        "total_before_terminal": 51.809
       },
       "bpm": 100,
       "time_signature": "4/4",
-      "note_count": 33,
-      "source_notes_count": 36,
-      "logical_note_count": 33,
-      "notated_segment_count": 41,
+      "note_count": 34,
+      "source_notes_count": 37,
+      "logical_note_count": 34,
+      "notated_segment_count": 42,
       "warnings": [
         "TRANSCRIPTION_FILTERED",
         "POLYPHONIC_NOTES_REMOVED",
@@ -39,59 +39,59 @@
       "separation": {
         "model": "htdemucs_6s",
         "device": "cpu",
-        "inference_seconds": 24.929,
+        "inference_seconds": 27.91,
         "stems": {
           "vocals": {
-            "rms": 0.000988,
-            "peak": 0.001486,
+            "rms": 0.000977,
+            "peak": 0.001613,
             "silent": false
           },
           "drums": {
-            "rms": 0.075686,
-            "peak": 0.644849,
+            "rms": 0.075739,
+            "peak": 0.64573,
             "silent": false
           },
           "bass": {
-            "rms": 0.088558,
-            "peak": 0.249093,
+            "rms": 0.088481,
+            "peak": 0.254281,
             "silent": false
           },
           "guitar": {
-            "rms": 0.001727,
-            "peak": 0.030179,
+            "rms": 0.001653,
+            "peak": 0.029999,
             "silent": false
           },
           "piano": {
-            "rms": 0.011275,
-            "peak": 0.069955,
+            "rms": 0.010618,
+            "peak": 0.068244,
             "silent": false
           },
           "other": {
-            "rms": 0.071753,
-            "peak": 0.392903,
+            "rms": 0.072243,
+            "peak": 0.39778,
             "silent": false
           }
         }
       },
       "transcription": {
         "model": "Basic Pitch (Spotify, ICASSP 2022 ONNX nmp.onnx)",
-        "inference_seconds": 2.794,
+        "inference_seconds": 3.259,
         "filters": {
-          "raw_note_events": 68,
-          "post_filter_candidates_before_monophony": 68,
-          "removed_short": 24,
-          "removed_low_confidence": 5,
+          "raw_note_events": 66,
+          "post_filter_candidates_before_monophony": 66,
+          "removed_short": 19,
+          "removed_low_confidence": 6,
           "removed_low_velocity": 0,
           "removed_out_of_range": 0,
-          "polyphonic_clusters": 3,
-          "removed_polyphonic": 3,
-          "overlap_trimmed": 4,
+          "polyphonic_clusters": 4,
+          "removed_polyphonic": 4,
+          "overlap_trimmed": 3,
           "removed_overlap": 0,
-          "notes_out": 36
+          "notes_out": 37
         }
       },
       "gp": {
-        "checks_count": 460,
+        "checks_count": 472,
         "gp_version": "8.1.3",
         "tuning_high_to_low": [
           43,
@@ -105,61 +105,61 @@
           38,
           43
         ],
-        "note_attack_count": 33
+        "note_attack_count": 34
       },
       "artifact_files": {
         "original": {
           "size_bytes": 3625098,
-          "filename": "original.wav"
+          "filename": "demo_band_original.wav"
         },
         "stem_vocals": {
           "size_bytes": 3625064,
-          "filename": "stem_vocals.wav"
+          "filename": "demo_band_vocals.wav"
         },
         "stem_drums": {
           "size_bytes": 3625064,
-          "filename": "stem_drums.wav"
+          "filename": "demo_band_drums.wav"
         },
         "stem_bass": {
           "size_bytes": 3625064,
-          "filename": "stem_bass.wav"
+          "filename": "demo_band_bass.wav"
         },
         "stem_guitar": {
           "size_bytes": 3625064,
-          "filename": "stem_guitar.wav"
+          "filename": "demo_band_guitar.wav"
         },
         "stem_piano": {
           "size_bytes": 3625064,
-          "filename": "stem_piano.wav"
+          "filename": "demo_band_piano.wav"
         },
         "stem_other": {
           "size_bytes": 3625064,
-          "filename": "stem_other.wav"
+          "filename": "demo_band_other.wav"
         },
         "stems_zip": {
-          "size_bytes": 11687080,
-          "filename": "stems.zip"
+          "size_bytes": 11551787,
+          "filename": "demo_band_stems.zip"
         },
         "bass_gp": {
-          "size_bytes": 3957,
-          "filename": "bass.gp"
+          "size_bytes": 3982,
+          "filename": "demo_band_bass.gp"
         },
         "notes_json": {
-          "size_bytes": 19685,
-          "filename": "notes.json"
+          "size_bytes": 18642,
+          "filename": "demo_band_notes.json"
         },
         "score_json": {
-          "size_bytes": 64181,
-          "filename": "score.json"
+          "size_bytes": 65623,
+          "filename": "demo_band_score.json"
         },
         "gp_validation_json": {
-          "size_bytes": 54263,
-          "filename": "gp_validation.json"
+          "size_bytes": 55629,
+          "filename": "demo_band_gp_validation.json"
         }
       }
     },
     "bass_remix": {
-      "job_id": "f47e9542-4b40-4b4d-a18c-9c2d27498dbe",
+      "job_id": "9a1f8510-21ac-45b2-aa45-ec4d41b5fd52",
       "result_status": "succeeded",
       "stage_history": [
         "queued",
@@ -172,14 +172,14 @@
         "succeeded"
       ],
       "timings_sec": {
-        "separating": 17.778,
-        "analyzing": 5.984,
+        "separating": 20.838,
+        "analyzing": 5.429,
         "generating_bass": 0.0,
-        "synth_render": 0.081,
-        "mixing": 0.362,
-        "scoring": 0.001,
-        "exporting": 0.412,
-        "total_before_terminal": 25.02
+        "synth_render": 0.068,
+        "mixing": 0.331,
+        "scoring": 0.0,
+        "exporting": 0.349,
+        "total_before_terminal": 27.438
       },
       "bpm": 100,
       "time_signature": "4/4",
@@ -246,11 +246,11 @@
         "CONSTANT_TEMPO_TIME_ASSUMED"
       ],
       "mixing": {
-        "bass_version_peak": 0.773348,
+        "bass_version_peak": 0.765317,
         "overall_mix_gain": 1.0,
-        "bass_gain_final": 0.11722597,
+        "bass_gain_final": 0.11666934,
         "bass_to_accompaniment_db": -9.897,
-        "phase_correlation_before": -0.022288,
+        "phase_correlation_before": -0.021132,
         "phase_polarity_inverted": false,
         "non_bass_stems": [
           "drums",
@@ -268,24 +268,24 @@
           "samplerate": 44100,
           "channels": 2,
           "subtype": "PCM_16",
-          "peak": 0.773346,
-          "rms": 0.112028
+          "peak": 0.765289,
+          "rms": 0.111533
         },
         "generated_bass": {
           "frames": 906255,
           "samplerate": 44100,
           "channels": 2,
           "subtype": "PCM_16",
-          "peak": 0.076202,
-          "rms": 0.034363
+          "peak": 0.075836,
+          "rms": 0.0342
         },
         "accompaniment": {
           "frames": 906255,
           "samplerate": 44100,
           "channels": 2,
           "subtype": "PCM_16",
-          "peak": 0.740173,
-          "rms": 0.107386
+          "peak": 0.7323,
+          "rms": 0.106876
         }
       },
       "gp": {
@@ -309,43 +309,43 @@
       "artifact_files": {
         "original": {
           "size_bytes": 3625098,
-          "filename": "original.wav"
+          "filename": "demo_band_original.wav"
         },
         "bass_version": {
           "size_bytes": 3625064,
-          "filename": "bass_version.wav"
+          "filename": "demo_band_bass_version.wav"
         },
         "generated_bass": {
           "size_bytes": 3625064,
-          "filename": "generated_bass.wav"
+          "filename": "demo_band_bass.wav"
         },
         "accompaniment": {
           "size_bytes": 3625064,
-          "filename": "accompaniment.wav"
+          "filename": "demo_band_accompaniment.wav"
         },
         "bass_gp": {
           "size_bytes": 3550,
-          "filename": "bass.gp"
+          "filename": "demo_band_bass.gp"
         },
         "notes_json": {
           "size_bytes": 7850,
-          "filename": "notes.json"
+          "filename": "demo_band_notes.json"
         },
         "harmony_json": {
           "size_bytes": 5801,
-          "filename": "harmony.json"
+          "filename": "demo_band_harmony.json"
         },
         "score_json": {
           "size_bytes": 48672,
-          "filename": "score.json"
+          "filename": "demo_band_score.json"
         },
         "mix_report_json": {
-          "size_bytes": 2617,
-          "filename": "mix_report.json"
+          "size_bytes": 2609,
+          "filename": "demo_band_mix_report.json"
         },
         "gp_validation_json": {
           "size_bytes": 30865,
-          "filename": "gp_validation.json"
+          "filename": "demo_band_gp_validation.json"
         }
       }
     }
@@ -382,8 +382,8 @@
       }
     }
   },
-  "total_wall_sec_including_worker_spawns_and_persistence": 79.26,
-  "completed_at_unix": 1797944208.798138,
+  "total_wall_sec_including_worker_spawns_and_persistence": 88.64,
+  "completed_at_unix": 1797948851.1561582,
   "guitar_pro_8_desktop_tested": false,
   "guitar_pro_8_note": "Guitar Pro 8 is not installed in this environment; .gp was validated by alphaTab 1.9.0 read-back and ZIP/GPIF XML inspection only."
 }

@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import threading
 import time
 import traceback
@@ -213,13 +214,68 @@ ARTIFACT_SPECS: dict[str, dict[str, str]] = {
 }
 
 
+ARTIFACT_DOWNLOAD_SUFFIXES: dict[str, tuple[str, str]] = {
+    "original": ("original", ".wav"),
+    "stems_zip": ("stems", ".zip"),
+    "bass_version": ("bass_version", ".wav"),
+    "generated_bass": ("bass", ".wav"),
+    "accompaniment": ("accompaniment", ".wav"),
+    "bass_gp": ("bass", ".gp"),
+    "notes_json": ("notes", ".json"),
+    "harmony_json": ("harmony", ".json"),
+    "score_json": ("score", ".json"),
+    "mix_report_json": ("mix_report", ".json"),
+    "gp_validation_json": ("gp_validation", ".json"),
+}
+
+
+def _safe_download_component(value: str, *, max_length: int = 120) -> str:
+    """Keep Unicode words/spaces but remove path and Windows-reserved filename characters."""
+    text = str(value or "").replace("\\", "/").split("/")[-1]
+    text = re.sub(r'[\x00-\x1f\x7f<>:"/\\|?*]+', "_", text)
+    text = re.sub(r"\s+", " ", text).strip(" .")
+    if len(text) > max_length:
+        text = text[:max_length].rstrip(" .")
+    return text or "music2bass"
+
+
+def upload_download_stem(original_filename: str) -> str:
+    name = str(original_filename or "music2bass").replace("\\", "/").split("/")[-1]
+    p = Path(name)
+    stem = p.stem if p.suffix and p.stem else name
+    return _safe_download_component(stem, max_length=110)
+
+
+def artifact_download_filename(original_filename: str, artifact_name: str, fallback: str | None = None) -> str:
+    """Download name = uploaded filename stem + instrument/role suffix.
+
+    Examples: demo_band.wav -> demo_band_vocals.wav / demo_band_bass.gp / demo_band_bass.wav
+    (the mode B generated bass uses suffix `bass`; mode A's original bass stem is also `_bass.wav`).
+    """
+    base = upload_download_stem(original_filename)
+    if artifact_name.startswith("stem_"):
+        suffix = _safe_download_component(artifact_name[len("stem_"):], max_length=40)
+        ext = ".wav"
+    elif artifact_name in ARTIFACT_DOWNLOAD_SUFFIXES:
+        suffix, ext = ARTIFACT_DOWNLOAD_SUFFIXES[artifact_name]
+    else:
+        return fallback or _safe_download_component(artifact_name, max_length=160)
+    return f"{base}_{suffix}{ext}"
+
+
 def register_spec_artifact(settings: Settings, job_id: str, name: str, **overrides: str) -> dict[str, Any]:
     spec = dict(ARTIFACT_SPECS[name])
     spec.update(overrides)
+    if "filename" not in overrides:
+        job = get_job(settings, job_id)
+        original_filename = job["original_filename"] if job else "music2bass"
+        spec["filename"] = artifact_download_filename(original_filename, name, spec.get("filename"))
     return upsert_artifact(settings, job_id, name=name, **spec)
 
 
 def register_stem_artifacts(settings: Settings, job_id: str, stem_names: list[str]) -> None:
+    job = get_job(settings, job_id)
+    original_filename = job["original_filename"] if job else "music2bass"
     for name in stem_names:
         label = f"{STEM_LABELS.get(name, name)} · {name} (WAV)"
         upsert_artifact(
@@ -232,7 +288,7 @@ def register_stem_artifacts(settings: Settings, job_id: str, stem_names: list[st
             group="stems",
             content_type="audio/wav",
             relative_path=f"stems/{name}.wav",
-            filename=f"stem_{name}.wav",
+            filename=artifact_download_filename(original_filename, f"stem_{name}", f"stem_{name}.wav"),
             description=f"htdemucs_6s 分离出的独立 {STEM_LABELS.get(name, name)} 音轨，PCM16 / 44.1 kHz / 立体声",
         )
 
