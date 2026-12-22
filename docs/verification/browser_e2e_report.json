@@ -1,0 +1,129 @@
+{
+  "base_url": "http://127.0.0.1:9810",
+  "sample": "samples/demo_band.wav",
+  "data_dir": "D:\\CZY\\develop\\music2bass\\pytest-of-Ichigyou\\pytest-2\\test_browser_end_to_end_both_m0\\e2e-data",
+  "browser_executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "external_requests": [],
+  "console_errors": [],
+  "page_errors": [],
+  "mode_a": {
+    "job_id": "d92a2de9-6c0f-4fb1-96dd-5d8c4183a38f",
+    "timings_sec": 28.7,
+    "stage_history": [
+      "queued",
+      "separating",
+      "transcribing",
+      "scoring",
+      "exporting",
+      "succeeded"
+    ],
+    "note_count": 37,
+    "audio_elements": 7,
+    "native_play": {
+      "currentTime": 1.514112,
+      "paused": false,
+      "duration": 20.55,
+      "readyState": 4
+    },
+    "score_svg_elements": 5,
+    "downloads": {
+      "stems.zip": 11135363,
+      "bass.gp": 4027
+    },
+    "warnings": [
+      "TRANSCRIPTION_FILTERED",
+      "POLYPHONIC_NOTES_REMOVED",
+      "OVERLAPPING_NOTES_RESOLVED",
+      "RESCORE_DEFAULT_GRID"
+    ]
+  },
+  "mode_b": {
+    "job_id": "dad55e4c-d821-4f80-9c61-5c5f89ba827f",
+    "timings_sec": 17.24,
+    "stage_history": [
+      "queued",
+      "separating",
+      "analyzing",
+      "generating_bass",
+      "mixing",
+      "scoring",
+      "exporting",
+      "succeeded"
+    ],
+    "note_count": 17,
+    "audio_elements": 4,
+    "score_svg_elements": 4,
+    "score_status": "四线谱已渲染 · 14 小节 · 54 个记谱发声音",
+    "ab_play_switch": {
+      "before": {
+        "time": 3.370327,
+        "paused": false
+      },
+      "after": {
+        "aTime": 3.439499,
+        "aPaused": true,
+        "bTime": 3.839062,
+        "bPaused": false,
+        "bEnded": false,
+        "status": "当前：B · Bass Version 改写版 · 从 0:03 继续播放 · 已切换 并同步位置",
+        "pressedA": "false",
+        "pressedB": "true",
+        "panelA": true,
+        "panelB": false
+      }
+    },
+    "ab_pause_switch": {
+      "aTime": 6.25,
+      "aPaused": true,
+      "bTime": 6.25,
+      "bPaused": true,
+      "status": "当前：A · 原曲 · 暂停于 0:06 · 已切换 并同步位置"
+    },
+    "downloads": {
+      "bass_version.wav": {
+        "bytes": 3625064,
+        "frames": 906255,
+        "peak": 0.761444
+      },
+      "generated_bass.wav": {
+        "bytes": 3625064,
+        "frames": 906255,
+        "peak": 0.075775
+      },
+      "accompaniment.wav": {
+        "bytes": 3625064,
+        "frames": 906255,
+        "peak": 0.71701
+      },
+      "bass.gp_rescored": {
+        "bytes": 4166,
+        "tempo": 120,
+        "time_signature": "3/4"
+      }
+    },
+    "rescore": {
+      "bpm": 120,
+      "time_signature": "3/4",
+      "score_revision": 2,
+      "note_count": 17,
+      "audio_dom_untouched": {
+        "aMarker": "untouched",
+        "bMarker": "untouched",
+        "aTime": 4,
+        "bTime": 4,
+        "aPaused": true,
+        "bPaused": true,
+        "count": 4
+      },
+      "rescored_gp_has_tempo_120_and_time_3_4": true
+    },
+    "restored_after_new_page": true,
+    "warnings": [
+      "CONSTANT_TEMPO_TIME_ASSUMED"
+    ]
+  },
+  "api_log_tail": "t=1797944299510 HTTP/1.1\" 200 OK\nINFO:     127.0.0.1:9796 - \"GET /api/jobs/dad55e4c-d821-4f80-9c61-5c5f89ba827f/artifacts/original HTTP/1.1\" 206 Partial Content\nINFO:     127.0.0.1:4824 - \"GET /api/jobs/dad55e4c-d821-4f80-9c61-5c5f89ba827f/artifacts/bass_version HTTP/1.1\" 206 Partial Content\nINFO:     127.0.0.1:1636 - \"GET /api/jobs/dad55e4c-d821-4f80-9c61-5c5f89ba827f/artifacts/generated_bass HTTP/1.1\" 206 Partial Content\nINFO:     127.0.0.1:13108 - \"GET /api/jobs/dad55e4c-d821-4f80-9c61-5c5f89ba827f/artifacts/accompaniment HTTP/1.1\" 206 Partial Content\nINFO:     127.0.0.1:12145 - \"GET /api/jobs/dad55e4c-d821-4f80-9c61-5c5f89ba827f/artifacts/generated_bass HTTP/1.1\" 206 Partial Content\nINFO:     127.0.0.1:11627 - \"GET /api/jobs/dad55e4c-d821-4f80-9c61-5c5f89ba827f/artifacts/accompaniment HTTP/1.1\" 206 Partial Content\nINFO:     127.0.0.1:4062 - \"GET /health HTTP/1.1\" 200 OK\nException in callback _ProactorBasePipeTransport._call_connection_lost(None)\nhandle: <Handle _ProactorBasePipeTransport._call_connection_lost(None)>\nTraceback (most recent call last):\n  File \"C:\\Users\\Ichigyou\\AppData\\Roaming\\uv\\python\\cpython-3.11-windows-x86_64-none\\Lib\\asyncio\\events.py\", line 84, in _run\n    self._context.run(self._callback, *self._args)\n  File \"C:\\Users\\Ichigyou\\AppData\\Roaming\\uv\\python\\cpython-3.11-windows-x86_64-none\\Lib\\asyncio\\proactor_events.py\", line 165, in _call_connection_lost\n    self._sock.shutdown(socket.SHUT_RDWR)\nConnectionResetError: [WinError 10054] 远程主机强迫关闭了一个现有的连接。\n",
+  "worker_log_tail": "2026-12-22 20:57:08,891 INFO [pid=22628] music2bass.worker: Worker started: pid=22628 data_dir=D:\\CZY\\develop\\music2bass\\pytest-of-Ichigyou\\pytest-2\\test_browser_end_to_end_both_m0\\e2e-data once=False poll=0.25s single-worker\n2026-12-22 20:57:21,672 INFO [pid=22628] music2bass.worker: Claimed job d92a2de9-6c0f-4fb1-96dd-5d8c4183a38f mode=stems\n2026-12-22 20:57:41,456 WARNING [pid=22628] root: Coremltools is not installed. If you plan to use a CoreML Saved Model, reinstall basic-pitch with `pip install 'basic-pitch[coreml]'`\n2026-12-22 20:57:41,457 WARNING [pid=22628] root: tflite-runtime is not installed. If you plan to use a TFLite Model, reinstall basic-pitch with `pip install 'basic-pitch tflite-runtime'` or `pip install 'basic-pitch[tf]'\n2026-12-22 20:57:41,503 WARNING [pid=22628] root: Tensorflow is not installed. If you plan to use a TF Saved Model, reinstall basic-pitch with `pip install 'basic-pitch[tf]'`\n2026-12-22 20:57:48,003 INFO [pid=22628] music2bass.worker: Finished job d92a2de9-6c0f-4fb1-96dd-5d8c4183a38f ok=True\n2026-12-22 20:57:54,897 INFO [pid=22628] music2bass.worker: Claimed job dad55e4c-d821-4f80-9c61-5c5f89ba827f mode=bass_remix\n2026-12-22 20:58:11,092 INFO [pid=22628] music2bass.worker: Finished job dad55e4c-d821-4f80-9c61-5c5f89ba827f ok=True\n",
+  "total_wall_sec": 74.14,
+  "frontend_framework_or_build": "none; backend-served frontend/index.html + styles.css + app.js + vendored alphaTab"
+}

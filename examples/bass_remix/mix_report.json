@@ -1,0 +1,92 @@
+{
+  "sample_rate": 44100,
+  "frames": 906255,
+  "duration_sec": 20.55,
+  "non_bass_stems": [
+    "drums",
+    "guitar",
+    "other",
+    "piano",
+    "vocals"
+  ],
+  "accompaniment_raw_peak": 0.736908,
+  "accompaniment_raw_rms": 0.107495,
+  "synth_normalized_peak": 0.65,
+  "synth_normalized_rms": 0.293139,
+  "bass_rms_ratio_target": 0.32,
+  "bass_gain_before_master": 0.117345,
+  "bass_peak_cap_applied": false,
+  "overall_mix_gain": 1.0,
+  "bass_gain_final": 0.11734471,
+  "phase_correlation_before": -0.022037,
+  "phase_correlation_after": -0.022037,
+  "phase_polarity_inverted": false,
+  "mix_peak_before_master_gain": 0.770116,
+  "bass_version_peak": 0.770116,
+  "bass_version_peak_dbfs": -2.269,
+  "peak_limit": 0.94,
+  "headroom_db": 2.269,
+  "accompaniment_rms": 0.107495,
+  "generated_bass_rms": 0.034398,
+  "bass_version_rms": 0.11215,
+  "bass_to_accompaniment_rms_ratio": 0.32,
+  "bass_to_accompaniment_db": -9.897,
+  "mix_equals_accompaniment_plus_generated_bass_max_error": 2.9802322387695312e-08,
+  "original_bass_included": false,
+  "all_non_bass_stems_present": true,
+  "stem_relative_gain_policy": "unity gain for every non-bass Demucs stem; only uniform master gain applied",
+  "event_onset_support": {
+    "events_checked": 17,
+    "missing_event_onsets": [],
+    "min_onset_rms_to_prior_rms": 1.1438,
+    "all_events_have_onset_energy": true
+  },
+  "generated_bass_sample_rate": 44100,
+  "accompaniment_is_stereo": true,
+  "bass_version_is_stereo": true,
+  "file_validation": {
+    "generated_bass": {
+      "frames": 906255,
+      "duration_sec": 20.55,
+      "subtype": "PCM_16",
+      "channels": 2,
+      "samplerate": 44100,
+      "peak": 0.076294,
+      "rms": 0.034398,
+      "hard_clipping": false,
+      "non_silent": true
+    },
+    "accompaniment": {
+      "frames": 906255,
+      "duration_sec": 20.55,
+      "subtype": "PCM_16",
+      "channels": 2,
+      "samplerate": 44100,
+      "peak": 0.736908,
+      "rms": 0.107495,
+      "hard_clipping": false,
+      "non_silent": true
+    },
+    "bass_version": {
+      "frames": 906255,
+      "duration_sec": 20.55,
+      "subtype": "PCM_16",
+      "channels": 2,
+      "samplerate": 44100,
+      "peak": 0.770111,
+      "rms": 0.112149,
+      "hard_clipping": false,
+      "non_silent": true
+    }
+  },
+  "pcm_identity_after_write_max_error": 3.052e-05,
+  "pcm_identity_after_write_threshold": 0.00012207,
+  "non_bass_stems_used": [
+    "vocals",
+    "drums",
+    "guitar",
+    "piano",
+    "other"
+  ],
+  "original_bass_stem_excluded": "bass"
+}

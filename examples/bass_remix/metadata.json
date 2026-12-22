@@ -1,0 +1,414 @@
+{
+  "mode": "bass_remix",
+  "job_id": "c385ee4b-61b6-4764-895d-515cbc9e172c",
+  "original_filename": "demo_band.wav",
+  "bpm": 100,
+  "time_signature": "4/4",
+  "note_count": 17,
+  "logical_note_count": 17,
+  "notated_segment_count": 25,
+  "bar_count": 9,
+  "key_estimate": "C major",
+  "harmony_confidence": 0.72231,
+  "key_confidence": 1.0,
+  "conservative_mode": false,
+  "auto_arrangement_notice": "自动编配初稿，可试听后下载。这是规则型低音编配初稿，不是专业编曲或生成式音乐模型；仅自动改写低音层，保留原曲人声、主旋律、和弦伴奏与鼓，不保证达到人工成品品质。",
+  "score_notice": "本谱面基于 BasslineGenerator 新生成的贝斯线事件，不是原曲贝斯转录；事件直接用于合成与排谱。",
+  "warnings": [
+    {
+      "code": "CONSTANT_TEMPO_TIME_ASSUMED",
+      "message": "自动和声分析假设全曲为单一恒定 BPM 与单一 4/4 拍号，未检测变速或变拍；如分析不准，可仅重新排谱或换用更清晰的伴奏。",
+      "details": {
+        "bpm": 100,
+        "bpm_raw_fit": 99.997,
+        "time_signature": "4/4"
+      }
+    }
+  ],
+  "timings_sec": {
+    "separating": 9.303,
+    "analyzing": 2.705,
+    "generating_bass": 0.0,
+    "synth_render": 0.078,
+    "mixing": 0.269,
+    "scoring": 0.001,
+    "exporting": 0.405,
+    "total_before_terminal": 13.156
+  },
+  "stage_history": [
+    {
+      "stage": "queued",
+      "at": "2026-12-22T13:01:55.118Z"
+    },
+    {
+      "stage": "separating",
+      "progress": 5,
+      "at": "2026-12-22T13:01:55.568Z"
+    },
+    {
+      "stage": "analyzing",
+      "progress": 56,
+      "at": "2026-12-22T13:02:04.895Z"
+    },
+    {
+      "stage": "generating_bass",
+      "progress": 68,
+      "at": "2026-12-22T13:02:07.653Z"
+    },
+    {
+      "stage": "mixing",
+      "progress": 78,
+      "at": "2026-12-22T13:02:07.670Z"
+    },
+    {
+      "stage": "scoring",
+      "progress": 90,
+      "at": "2026-12-22T13:02:08.175Z"
+    },
+    {
+      "stage": "exporting",
+      "progress": 95,
+      "at": "2026-12-22T13:02:08.193Z"
+    },
+    {
+      "stage": "succeeded",
+      "progress": 100,
+      "at": "2026-12-22T13:02:08.719Z"
+    }
+  ],
+  "separation": {
+    "model": "htdemucs_6s",
+    "device": "cpu",
+    "demucs_version": "4.1.0",
+    "torch_version": "2.5.1+cpu",
+    "inference_seconds": 9.011,
+    "uniform_stem_gain": 1.0
+  },
+  "files": {
+    "bass_version.wav": {
+      "artifact_key": "bass_version",
+      "size_bytes": 3625064,
+      "sha256": "eecad5b03b258d8e3e64ca820db574d739e1d47eb948106b222068a28be455f2"
+    },
+    "generated_bass.wav": {
+      "artifact_key": "generated_bass",
+      "size_bytes": 3625064,
+      "sha256": "3062f9fedb2e019363bcde100605a3c2d7f502577105c5be7837c99a1a920399"
+    },
+    "accompaniment.wav": {
+      "artifact_key": "accompaniment",
+      "size_bytes": 3625064,
+      "sha256": "76316946e3a6673718aae6e0d4191ebaca4a92f08631eacbc2dbfd48842ff828"
+    },
+    "bass.gp": {
+      "artifact_key": "bass_gp",
+      "size_bytes": 3550,
+      "sha256": "9bb73743922627d80fcc36f8c0167d957594a0f8c19fbb9056616a26666eafe2"
+    },
+    "notes.json": {
+      "artifact_key": "notes_json",
+      "size_bytes": 7850,
+      "sha256": "be10fcd30fa03e64e153aa52d874b30b0c15076d214732d01c25952fda73572a"
+    },
+    "harmony.json": {
+      "artifact_key": "harmony_json",
+      "size_bytes": 5801,
+      "sha256": "491c4745ee02ea191ee87a6c6a071966d4265af2202f743ef7b452116b25a008"
+    },
+    "score.json": {
+      "artifact_key": "score_json",
+      "size_bytes": 48672,
+      "sha256": "6b1f082f1181adb843a67881f5474a4bd9931a6984ee85a2ded2690da5081842"
+    },
+    "mix_report.json": {
+      "artifact_key": "mix_report_json",
+      "size_bytes": 2616,
+      "sha256": "6a4a7e29123b36f27984939cc9c565f2598571c8e5931e60b0bd321e5443dc47"
+    },
+    "gp_validation.json": {
+      "artifact_key": "gp_validation_json",
+      "size_bytes": 30865,
+      "sha256": "8526298bb388966e91c2c41fe768e144c56435c8428c96466f747fa12dbf0e71"
+    }
+  },
+  "harmony": {
+    "bpm": 100,
+    "bpm_raw_fit": 99.997,
+    "time_signature": "4/4",
+    "key": {
+      "tonic": "C",
+      "tonic_pc": 0,
+      "mode": "major",
+      "label": "C major",
+      "confidence": 1.0,
+      "profile_correlation": 0.863344,
+      "runner_up": {
+        "label": "A minor",
+        "correlation": 0.704757
+      },
+      "margin": 0.158587
+    },
+    "key_estimate": "C major",
+    "harmony_confidence": 0.72231,
+    "key_confidence": 1.0,
+    "conservative_mode": false,
+    "low_confidence": false,
+    "chord_count": 8,
+    "chords": [
+      {
+        "start_sec": 0.0,
+        "end_sec": 3.0,
+        "root": "C",
+        "root_pc": 0,
+        "quality": "major",
+        "symbol": "C",
+        "confidence": 0.694328,
+        "conservative": false,
+        "template": "major_triad"
+      },
+      {
+        "start_sec": 3.0,
+        "end_sec": 5.4,
+        "root": "A",
+        "root_pc": 9,
+        "quality": "minor",
+        "symbol": "Am",
+        "confidence": 0.765428,
+        "conservative": false,
+        "template": "minor_triad"
+      },
+      {
+        "start_sec": 5.4,
+        "end_sec": 7.8,
+        "root": "F",
+        "root_pc": 5,
+        "quality": "major",
+        "symbol": "F",
+        "confidence": 0.721022,
+        "conservative": false,
+        "template": "major_triad"
+      },
+      {
+        "start_sec": 7.8,
+        "end_sec": 10.2,
+        "root": "G",
+        "root_pc": 7,
+        "quality": "major",
+        "symbol": "G",
+        "confidence": 0.723518,
+        "conservative": false,
+        "template": "major_triad"
+      },
+      {
+        "start_sec": 10.2,
+        "end_sec": 12.6,
+        "root": "C",
+        "root_pc": 0,
+        "quality": "major",
+        "symbol": "C",
+        "confidence": 0.799093,
+        "conservative": false,
+        "template": "major_triad"
+      },
+      {
+        "start_sec": 12.6,
+        "end_sec": 15.0,
+        "root": "A",
+        "root_pc": 9,
+        "quality": "minor",
+        "symbol": "Am",
+        "confidence": 0.767731,
+        "conservative": false,
+        "template": "minor_triad"
+      },
+      {
+        "start_sec": 15.0,
+        "end_sec": 17.4,
+        "root": "F",
+        "root_pc": 5,
+        "quality": "major",
+        "symbol": "F",
+        "confidence": 0.719044,
+        "conservative": false,
+        "template": "major_triad"
+      },
+      {
+        "start_sec": 17.4,
+        "end_sec": 20.55,
+        "root": "G",
+        "root_pc": 7,
+        "quality": "major",
+        "symbol": "G",
+        "confidence": 0.625546,
+        "conservative": false,
+        "template": "major_triad"
+      }
+    ],
+    "assumptions": [
+      "采用单一恒定整数 BPM 与单一 4/4 拍号；不处理变速、变拍或自由速度。",
+      "BPM 来自 librosa.beat.beat_track 跟踪后的线性回归，并四舍五入为整数以匹配 Guitar Pro 速度。",
+      "首拍来自拍点回归线截距；下拍相位由 onset 强拍重音与拍同步 chroma 和声变化联合评分决定。",
+      "和弦由 librosa chroma_cqt、24 个大/小三和弦模板、半小节（2 拍）时窗与 Viterbi 平滑识别。",
+      "低置信度时仅当调性中心可靠才退化为调性主和弦的保守根音/五度；否则任务失败。"
+    ],
+    "bpm_source": "librosa.beat.beat_track + least-squares beat fit; rounded to integer",
+    "first_beat_sec": 0.6,
+    "first_downbeat_sec": 0.6,
+    "downbeat_phase": 1
+  },
+  "generation": {
+    "generator": "BasslineGenerator",
+    "generator_version": 1,
+    "rule": "root_on_bar_strong_beat_and_chord_changes; fifth_on_sustained_middle_beat",
+    "root_register_midi": [
+      28,
+      39
+    ],
+    "root_register_names": [
+      "E1",
+      "D#2"
+    ],
+    "bars_generated": 9,
+    "note_count": 17,
+    "chord_tone_only": true,
+    "randomness": "none; deterministic",
+    "time_signature": "4/4",
+    "key": "C major"
+  },
+  "synthesis": {
+    "synth": "deterministic additive tanh-ADSR local synthesizer",
+    "sample_rate": 44100,
+    "frames": 906255,
+    "events_rendered": 17,
+    "peak": 0.65,
+    "rms": 0.29313867273509736,
+    "config": {
+      "attack_sec": 0.008,
+      "decay_sec": 0.09,
+      "sustain_level": 0.66,
+      "release_sec": 0.055,
+      "harmonic_weights": [
+        1.0,
+        0.34,
+        0.17,
+        0.08
+      ],
+      "drive": 1.7,
+      "lowpass_hz": 1700.0,
+      "normalize_peak": 0.65
+    }
+  },
+  "mixing": {
+    "sample_rate": 44100,
+    "frames": 906255,
+    "duration_sec": 20.55,
+    "non_bass_stems": [
+      "drums",
+      "guitar",
+      "other",
+      "piano",
+      "vocals"
+    ],
+    "accompaniment_raw_peak": 0.736908,
+    "accompaniment_raw_rms": 0.107495,
+    "synth_normalized_peak": 0.65,
+    "synth_normalized_rms": 0.293139,
+    "bass_rms_ratio_target": 0.32,
+    "bass_gain_before_master": 0.117345,
+    "bass_peak_cap_applied": false,
+    "overall_mix_gain": 1.0,
+    "bass_gain_final": 0.11734471,
+    "phase_correlation_before": -0.022037,
+    "phase_correlation_after": -0.022037,
+    "phase_polarity_inverted": false,
+    "mix_peak_before_master_gain": 0.770116,
+    "bass_version_peak": 0.770116,
+    "bass_version_peak_dbfs": -2.269,
+    "peak_limit": 0.94,
+    "headroom_db": 2.269,
+    "accompaniment_rms": 0.107495,
+    "generated_bass_rms": 0.034398,
+    "bass_version_rms": 0.11215,
+    "bass_to_accompaniment_rms_ratio": 0.32,
+    "bass_to_accompaniment_db": -9.897,
+    "mix_equals_accompaniment_plus_generated_bass_max_error": 2.9802322387695312e-08,
+    "original_bass_included": false,
+    "all_non_bass_stems_present": true,
+    "stem_relative_gain_policy": "unity gain for every non-bass Demucs stem; only uniform master gain applied",
+    "event_onset_support": {
+      "events_checked": 17,
+      "missing_event_onsets": [],
+      "min_onset_rms_to_prior_rms": 1.1438,
+      "all_events_have_onset_energy": true
+    },
+    "generated_bass_sample_rate": 44100,
+    "accompaniment_is_stereo": true,
+    "bass_version_is_stereo": true,
+    "pcm_identity_after_write_max_error": 3.052e-05,
+    "pcm_identity_after_write_threshold": 0.00012207,
+    "non_bass_stems_used": [
+      "vocals",
+      "drums",
+      "guitar",
+      "piano",
+      "other"
+    ],
+    "original_bass_stem_excluded": "bass",
+    "file_validation": {
+      "generated_bass": {
+        "frames": 906255,
+        "duration_sec": 20.55,
+        "subtype": "PCM_16",
+        "channels": 2,
+        "samplerate": 44100,
+        "peak": 0.076294,
+        "rms": 0.034398,
+        "hard_clipping": false,
+        "non_silent": true
+      },
+      "accompaniment": {
+        "frames": 906255,
+        "duration_sec": 20.55,
+        "subtype": "PCM_16",
+        "channels": 2,
+        "samplerate": 44100,
+        "peak": 0.736908,
+        "rms": 0.107495,
+        "hard_clipping": false,
+        "non_silent": true
+      },
+      "bass_version": {
+        "frames": 906255,
+        "duration_sec": 20.55,
+        "subtype": "PCM_16",
+        "channels": 2,
+        "samplerate": 44100,
+        "peak": 0.770111,
+        "rms": 0.112149,
+        "hard_clipping": false,
+        "non_silent": true
+      }
+    }
+  },
+  "gp_export": {
+    "validated": true,
+    "alphatab_version": "1.9.0",
+    "checks_count": 256,
+    "pitch_string_fret_checks": 26,
+    "track_count": 1,
+    "string_count": 4,
+    "tuning_low_to_high": [
+      28,
+      33,
+      38,
+      43
+    ],
+    "show_tablature": true,
+    "show_standard_notation": true,
+    "gp_version": "8.1.3",
+    "encoding": "GP8",
+    "gpif_track_count": 1,
+    "zip_readable": true,
+    "gpif_xml_valid": true
+  }
+}

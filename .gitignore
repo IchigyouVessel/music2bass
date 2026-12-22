@@ -1,0 +1,17 @@
+.venv/
+node_modules/
+.tools/
+.cache/
+.pytest_cache/
+__pycache__/
+*.py[cod]
+data/
+models/
+test-results/
+playwright-report/
+.dsh-progress/
+pytest-of-*/
+music2bass.egg-info/
+dist/
+*.log
+*.pid

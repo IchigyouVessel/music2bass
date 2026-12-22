@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "music2bass"
+version = "0.1.0"
+description = "Music2Bass: local stem separation, rule-based bass remix, four-string tab preview and Guitar Pro export."
+requires-python = ">=3.11,<3.12"
+dependencies = [
+  "demucs==4.1.0",
+  "fastapi==0.115.6",
+  "httpx==0.28.1",
+  "imageio-ffmpeg==0.6.0",
+  "librosa==0.11.0",
+  "mir-eval==0.7",
+  "numpy==1.26.4",
+  "onnxruntime==1.20.1",
+  "pretty-midi==0.2.10",
+  "python-multipart==0.0.20",
+  "resampy==0.4.3",
+  "scikit-learn==1.6.1",
+  "scipy==1.14.1",
+  "setuptools==75.8.0",
+  "soundfile==0.12.1",
+  "torch==2.5.1",
+  "torchaudio==2.5.1",
+  "uvicorn==0.34.0",
+]
+
+[project.optional-dependencies]
+test = [
+  "playwright==1.49.1",
+  "pytest==8.3.4",
+  "pytest-timeout==2.3.1",
+]
+
+[tool.setuptools.packages.find]
+include = ["music2bass*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+  "slow: runs the real Demucs and Basic Pitch models",
+  "e2e: drives the real service in a browser",
+]
+addopts = "-ra"
+timeout = 120
