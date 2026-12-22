@@ -43,7 +43,9 @@
     scoreApi: null,
     scoreObject: null,
     scoreRenderSeq: 0,
-    tab: { ready: false, playing: false, completed: false, durationMs: 0 },
+    tab: { ready: false, playing: false, completed: false, durationMs: 0, currentEvent: null, currentTick: 0 },
+    tabScore: null,
+    tabNowSignature: '',
     rescoreBusy: false,
     toastTimer: null,
     lastWidth: window.innerWidth,
@@ -65,7 +67,9 @@
       'audio-container', 'rescore-form', 'rescore-bpm', 'rescore-ts', 'rescore-fret', 'rescore-btn',
       'rescore-btn-label', 'rescore-error', 'score-render-status', 'score-loading', 'score-error',
       'tab-play-btn', 'tab-play-icon', 'tab-play-label', 'tab-stop-btn', 'tab-progress',
+      'tab-progress-wrap', 'tab-progress-bar', 'tab-progress-fill', 'tab-progress-thumb', 'tab-progress-markers',
       'tab-current-time', 'tab-player-status', 'tab-total-time', 'tab-speed', 'tab-loop',
+      'tab-current-note-tag', 'tab-current-note', 'tab-current-note-detail',
       'score-viewer', 'download-groups', 'download-desc', 'debug-details', 'debug-downloads', 'toast',
     ].forEach((id) => { els[id.replace(/-([a-z])/g, (_, c) => c.toUpperCase())] = document.getElementById(id); });
   }
@@ -783,6 +787,168 @@
     return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
   }
 
+  const TAB_NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+
+  function tabMidiNoteName(midi) {
+    const value = Math.round(Number(midi));
+    if (!Number.isFinite(value)) return '—';
+    return `${TAB_NOTE_NAMES[((value % 12) + 12) % 12]}${Math.floor(value / 12) - 1}`;
+  }
+
+  function tabBeatLabel(startBeat) {
+    const beat = Math.round(((Number(startBeat) || 0) + 1) * 100) / 100;
+    return Number.isInteger(beat) ? String(beat) : beat.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+  }
+
+  function prepareTabScoreData(score) {
+    const events = [];
+    if (score && Array.isArray(score.bars)) {
+      for (const bar of score.bars) {
+        const barNumber = Number(bar.number) || (Number(bar.index) || 0) + 1;
+        for (const raw of (bar.events || [])) {
+          const start = Number(raw.start_tick);
+          const duration = Number(raw.duration_ticks);
+          if (!Number.isFinite(start) || !Number.isFinite(duration) || duration <= 0) continue;
+          events.push({ ...raw, start_tick: start, end_tick: start + duration, duration_ticks: duration, bar_number: barNumber, _tabIndex: events.length });
+        }
+      }
+    }
+    events.sort((a, b) => a.start_tick - b.start_tick);
+    return {
+      totalTicks: Number(score && score.total_ticks) || 0,
+      barCount: Number(score && score.bar_count) || 0,
+      barTicks: Number(score && score.bar_ticks) || 0,
+      logicalNoteCount: Number(score && (score.logical_note_count ?? score.note_count)) || 0,
+      events,
+    };
+  }
+
+  function findTabEventAtTick(tick) {
+    const data = state.tabScore;
+    if (!data || !data.events.length || !Number.isFinite(Number(tick))) return null;
+    const target = Number(tick);
+    let lo = 0;
+    let hi = data.events.length - 1;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      const event = data.events[mid];
+      if (target < event.start_tick) hi = mid - 1;
+      else if (target >= event.end_tick) lo = mid + 1;
+      else return event;
+    }
+    return null;
+  }
+
+  function setTabProgressVisual(percent) {
+    const clamped = Math.max(0, Math.min(100, Number(percent) || 0));
+    const percentText = String(Math.round(clamped * 10) / 10);
+    if (els.tabProgressFill) els.tabProgressFill.style.width = `${percentText}%`;
+    if (els.tabProgressThumb) els.tabProgressThumb.style.left = `${percentText}%`;
+    if (els.tabProgressBar) els.tabProgressBar.setAttribute('aria-valuenow', String(Math.round(clamped * 10) / 10));
+  }
+
+  function renderTabProgressMarkers(data) {
+    if (!els.tabProgressMarkers) return;
+    els.tabProgressMarkers.replaceChildren();
+    if (!data || !data.totalTicks || !data.barTicks || data.barCount < 2 || data.barCount > 96) return;
+    for (let i = 1; i < data.barCount; i += 1) {
+      const left = (i * data.barTicks / data.totalTicks) * 100;
+      if (left <= 0 || left >= 100) continue;
+      const marker = document.createElement('i');
+      marker.className = 'tab-progress-marker';
+      marker.style.left = `${left}%`;
+      els.tabProgressMarkers.append(marker);
+    }
+  }
+
+  function renderTabNowPlaying(force) {
+    if (!els.tabCurrentNote) return;
+    const tab = state.tab;
+    const data = state.tabScore;
+    const event = tab.currentEvent || null;
+    const signature = [
+      data ? 1 : 0, tab.ready ? 1 : 0, tab.playing ? 1 : 0,
+      tab.completed ? 1 : 0, event ? event._tabIndex : -1, tab.lastError ? 1 : 0,
+    ].join('|');
+    if (!force && signature === state.tabNowSignature) return;
+    state.tabNowSignature = signature;
+    let tag = '待播放';
+    let tagClass = '';
+    let main = '正在准备本地音色…';
+    let mainIsText = true;
+    let detail = '谱面就绪后，这里会实时显示正在演奏的音符';
+    let detailHighlight = false;
+    if (tab.lastError) {
+      tag = '不可用';
+      tagClass = 'is-error';
+      main = '演奏预览不可用';
+      detail = tab.errorMessage || '请查看上方谱面错误信息后重试。';
+    } else if (!tab.ready) {
+      tag = '准备中';
+      main = '正在准备本地音色…';
+      detail = '谱面就绪后，这里会实时显示正在演奏的音符';
+    } else if (tab.completed && !tab.playing) {
+      tag = '完成';
+      tagClass = 'is-complete';
+      main = '演奏完成';
+      detail = '点击“重新演奏”可再听一遍';
+    } else if (event && event.kind === 'note') {
+      if (tab.playing) {
+        tag = event.tie_from_prev ? '延音' : '正在演奏';
+        tagClass = event.tie_from_prev ? 'is-tie' : 'is-playing';
+      } else {
+        tag = '已暂停';
+        tagClass = 'is-paused';
+      }
+      main = tabMidiNoteName(event.midi);
+      mainIsText = false;
+      const parts = [
+        `第 ${event.bar_number} 小节`,
+        `第 ${tabBeatLabel(event.start_beat)} 拍`,
+        `${event.string_name || '—'} 弦`,
+        `${event.fret} 品`,
+      ];
+      if (event.chord_symbol) {
+        const roleText = event.role === 'root' ? '根音' : (event.role === 'fifth' ? '五度' : '');
+        parts.push(`${event.chord_symbol} 和弦${roleText}`);
+      }
+      if (event.tie_from_prev) parts.push('延音');
+      detail = parts.join(' · ');
+      detailHighlight = true;
+    } else if (event && event.kind === 'rest') {
+      tag = tab.playing ? '休止' : '已暂停';
+      tagClass = tab.playing ? 'is-rest' : 'is-paused';
+      main = '休止';
+      mainIsText = false;
+      detail = `第 ${event.bar_number} 小节 · 第 ${tabBeatLabel(event.start_beat)} 拍 · 等待下一音`;
+    } else if (tab.playing) {
+      tag = '演奏中';
+      tagClass = 'is-playing';
+      main = '…';
+      mainIsText = false;
+      detail = '正在定位当前音符…';
+    } else {
+      tag = '待播放';
+      main = '准备就绪';
+      detail = data
+        ? `共 ${data.barCount} 小节 · ${data.logicalNoteCount} 个记谱音符 · 点击“播放谱面”开始`
+        : '点击“播放谱面”开始演奏';
+    }
+    els.tabCurrentNoteTag.textContent = tag;
+    els.tabCurrentNoteTag.className = `tab-now-tag ${tagClass}`.trim();
+    els.tabCurrentNote.textContent = main;
+    els.tabCurrentNote.classList.toggle('is-text', mainIsText);
+    els.tabCurrentNoteDetail.textContent = detail;
+    els.tabCurrentNoteDetail.classList.toggle('is-highlight', detailHighlight);
+  }
+
+  function updateTabCurrentEvent(tick, force) {
+    const value = Number(tick);
+    state.tab.currentEvent = Number.isFinite(value) ? findTabEventAtTick(value) : null;
+    state.tab.currentTick = Number.isFinite(value) ? value : 0;
+    renderTabNowPlaying(force);
+  }
+
   function setTabPlayerStatus(text, className) {
     els.tabPlayerStatus.textContent = text;
     els.tabPlayerStatus.classList.remove('is-ready', 'is-playing', 'is-complete', 'is-error');
@@ -805,25 +971,34 @@
     els.tabProgress.disabled = !enabled;
     els.tabSpeed.disabled = !enabled;
     els.tabLoop.disabled = !enabled;
+    els.tabProgressWrap.classList.toggle('is-disabled', !enabled);
+    els.tabProgressBar.setAttribute('aria-disabled', enabled ? 'false' : 'true');
   }
 
   function resetTabPlayerUi(statusText) {
-    state.tab = { ready: false, playing: false, completed: false, durationMs: 0 };
+    state.tab = { ready: false, playing: false, completed: false, durationMs: 0, currentEvent: null, currentTick: 0, lastError: false, errorMessage: '' };
     if (!els.tabPlayBtn) return;
+    state.tabNowSignature = '';
     els.tabSpeed.value = '1';
     els.tabLoop.checked = false;
     els.tabProgress.value = '0';
     els.tabCurrentTime.textContent = '0:00';
     els.tabTotalTime.textContent = '0:00';
+    setTabProgressVisual(0);
+    if (els.tabProgressMarkers) els.tabProgressMarkers.replaceChildren();
     setTabTransportEnabled(false);
     updateTabPlayButton();
     setTabPlayerStatus(statusText || '正在准备本地音色…', '');
+    renderTabNowPlaying(true);
   }
 
   function tabPlayerError(message) {
     state.tab.playing = false;
+    state.tab.lastError = true;
+    state.tab.errorMessage = message || '演奏音色不可用';
     updateTabPlayButton();
     setTabPlayerStatus(message || '演奏音色不可用', 'is-error');
+    renderTabNowPlaying(true);
   }
 
   function toggleTabPlayback() {
@@ -848,9 +1023,13 @@
     try {
       state.tab.completed = false;
       api.stop();
+      state.tab.currentEvent = null;
+      state.tab.currentTick = 0;
       els.tabProgress.value = '0';
       els.tabCurrentTime.textContent = '0:00';
+      setTabProgressVisual(0);
       setTabPlayerStatus('已停止，点击播放从头开始', '');
+      renderTabNowPlaying(true);
     } catch (error) {
       tabPlayerError(`停止失败：${error.message || error}`);
     }
@@ -864,6 +1043,7 @@
     }
     state.scoreObject = null;
     if (els.scoreViewer) els.scoreViewer.replaceChildren();
+    state.tabScore = null;
     resetTabPlayerUi('正在准备本地音色…');
   }
 
@@ -899,7 +1079,13 @@
     }
     try {
       const fetchUrl = `${artifact.download_url}?v=${encodeURIComponent(result.score_revision || 0)}&t=${Date.now()}`;
-      const response = await fetch(fetchUrl, { cache: 'no-store' });
+      const scoreArtifact = useArtifact(result, 'score_json');
+      const scorePromise = scoreArtifact
+        ? fetch(`${scoreArtifact.download_url}?v=${encodeURIComponent(result.score_revision || 0)}&t=${Date.now()}`, { cache: 'no-store' })
+          .then((scoreResponse) => (scoreResponse.ok ? scoreResponse.json() : null))
+          .catch(() => null)
+        : Promise.resolve(null);
+      const [response, scorePayload] = await Promise.all([fetch(fetchUrl, { cache: 'no-store' }), scorePromise]);
       if (!response.ok) {
         let detail = `HTTP ${response.status}`;
         try { const payload = await response.json(); detail = makeUiError(payload, response.status).message; } catch (_) { /* noop */ }
@@ -926,6 +1112,11 @@
       }
       if (staff.showTablature !== true) throw new Error('alphaTab 回读显示该轨未启用 Tab 指板谱。');
       state.scoreObject = parsed;
+      if (scorePayload && Array.isArray(scorePayload.bars)) {
+        state.tabScore = prepareTabScoreData(scorePayload);
+        renderTabProgressMarkers(state.tabScore);
+        renderTabNowPlaying(true);
+      }
       els.scoreViewer.replaceChildren();
       const narrow = window.innerWidth < 640;
       const settings = {
@@ -958,14 +1149,16 @@
         if (seq !== state.scoreRenderSeq) return;
         state.tab.ready = true;
         state.tab.completed = false;
+        state.tab.lastError = false;
+        state.tab.errorMessage = '';
+        state.tab.currentEvent = null;
+        state.tab.currentTick = 0;
         els.tabSpeed.value = '1';
-        els.tabSpeed.disabled = false;
-        els.tabLoop.disabled = false;
         els.tabLoop.checked = false;
-        els.tabProgress.disabled = false;
-        els.tabStopBtn.disabled = false;
-        els.tabPlayBtn.disabled = false;
+        setTabTransportEnabled(true);
         try { api.playbackSpeed = 1; api.isLooping = false; } catch (_) { /* noop */ }
+        setTabProgressVisual(0);
+        renderTabNowPlaying(true);
         updateTabPlayButton();
         setTabPlayerStatus('本地音色已就绪，点击播放开始演奏', 'is-ready');
       });
@@ -980,6 +1173,7 @@
         } else if (state.tab.ready && !state.tab.completed) {
           setTabPlayerStatus(args.stopped ? '已停止，点击播放重新开始' : '已暂停，可继续播放', '');
         }
+        renderTabNowPlaying();
       });
       api.playerPositionChanged.on((args) => {
         if (seq !== state.scoreRenderSeq) return;
@@ -990,9 +1184,15 @@
         }
         const currentMs = Math.max(0, Math.min(state.tab.durationMs || endMs, Number(args.currentTime) || 0));
         els.tabCurrentTime.textContent = formatTabTime(currentMs);
-        if (state.tab.durationMs > 0) {
-          els.tabProgress.value = String(Math.round((currentMs / state.tab.durationMs) * 1000));
-        }
+        const fraction = state.tab.durationMs > 0 ? (currentMs / state.tab.durationMs) : 0;
+        if (state.tab.durationMs > 0) els.tabProgress.value = String(Math.round(fraction * 1000));
+        setTabProgressVisual(fraction * 100);
+        const totalTicks = state.tabScore ? state.tabScore.totalTicks : 0;
+        let currentTick = Number(args.currentTick);
+        if (!Number.isFinite(currentTick)) currentTick = fraction * totalTicks;
+        // Keep the idle / stopped state showing the ready summary. Once playing (or paused
+        // on a selected position), every position update resolves to the sounding note/rest.
+        if (state.tab.playing || state.tab.currentEvent) updateTabCurrentEvent(currentTick);
       });
       api.playerFinished.on(() => {
         if (seq !== state.scoreRenderSeq) return;
@@ -1001,6 +1201,7 @@
         updateTabPlayButton();
         if (state.tab.playing) setTabPlayerStatus('循环演奏中…', 'is-playing');
         else setTabPlayerStatus('演奏完成，点击“重新演奏”可再听一遍', 'is-complete');
+        renderTabNowPlaying();
       });
       api.soundFontLoad.on((args) => {
         if (seq !== state.scoreRenderSeq) return;
@@ -1302,15 +1503,19 @@
     els.tabProgress.addEventListener('input', () => {
       const api = state.scoreApi;
       if (!api || !state.tab.ready || state.tab.durationMs <= 0) return;
-      const targetMs = (Number(els.tabProgress.value) / 1000) * state.tab.durationMs;
+      const ratio = Number(els.tabProgress.value) / 1000;
+      const targetMs = ratio * state.tab.durationMs;
+      els.tabCurrentTime.textContent = formatTabTime(targetMs);
+      setTabProgressVisual(ratio * 100);
+      if (state.tab.completed && targetMs < state.tab.durationMs - 80) {
+        state.tab.completed = false;
+        updateTabPlayButton();
+      }
       try {
         api.timePosition = targetMs;
-        els.tabCurrentTime.textContent = formatTabTime(targetMs);
-        if (state.tab.completed && targetMs < state.tab.durationMs - 80) {
-          state.tab.completed = false;
-          updateTabPlayButton();
-          setTabPlayerStatus('已定位到新的演奏位置', '');
-        }
+        const totalTicks = state.tabScore ? state.tabScore.totalTicks : 0;
+        updateTabCurrentEvent(ratio * totalTicks, true);
+        if (!state.tab.playing) setTabPlayerStatus('已定位到新的演奏位置', '');
       } catch (_) { /* position events will resync the slider */ }
     });
     els.tabSpeed.addEventListener('change', () => {

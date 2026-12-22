@@ -341,7 +341,14 @@
                 </button>
                 <button class="tab-stop-button" id="tab-stop-btn" type="button" disabled aria-label="停止并回到开头" title="停止并回到开头">⏮</button>
                 <div class="tab-progress-group">
-                  <input class="tab-progress" id="tab-progress" type="range" min="0" max="1000" step="1" value="0" disabled aria-label="四线谱演奏进度">
+                  <div class="tab-progress-wrap" id="tab-progress-wrap">
+                    <div class="tab-progress-bar" id="tab-progress-bar" role="progressbar" aria-label="四线谱演奏进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                      <div class="tab-progress-markers" id="tab-progress-markers" aria-hidden="true"></div>
+                      <div class="tab-progress-fill" id="tab-progress-fill"></div>
+                      <div class="tab-progress-thumb" id="tab-progress-thumb" aria-hidden="true"></div>
+                    </div>
+                    <input class="tab-progress-input" id="tab-progress" type="range" min="0" max="1000" step="1" value="0" disabled aria-label="拖动四线谱演奏进度">
+                  </div>
                   <div class="tab-time-row">
                     <span id="tab-current-time">0:00</span>
                     <span class="tab-player-status" id="tab-player-status" role="status" aria-live="polite">正在准备本地音色…</span>
@@ -360,6 +367,14 @@
                 <label class="tab-loop-label">
                   <input id="tab-loop" type="checkbox" disabled> 循环
                 </label>
+              </div>
+              <div class="tab-now-playing" id="tab-now-playing" aria-live="polite" aria-atomic="true">
+                <span class="tab-now-tag" id="tab-current-note-tag">准备中</span>
+                <span class="tab-now-copy">
+                  <small>当前演奏音符</small>
+                  <strong id="tab-current-note">正在准备谱面…</strong>
+                </span>
+                <span class="tab-now-detail" id="tab-current-note-detail">加载谱面后，这里会实时显示小节、拍位、弦与品。</span>
               </div>
               <p class="tab-player-hint">播放预览使用本地 SoundFont 合成真实谱面事件，可听四线谱并跟随光标；点击谱面可跳转进度。</p>
             </div>

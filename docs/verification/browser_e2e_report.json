@@ -1,14 +1,14 @@
 {
-  "base_url": "http://127.0.0.1:1274",
+  "base_url": "http://127.0.0.1:8721",
   "sample": "samples/demo_band.wav",
-  "data_dir": "D:\\CZY\\develop\\music2bass\\pytest-of-Ichigyou\\pytest-2\\test_browser_end_to_end_both_m0\\e2e-data",
+  "data_dir": "D:\\CZY\\develop\\music2bass\\pytest-of-Ichigyou\\pytest-6\\test_browser_end_to_end_both_m0\\e2e-data",
   "browser_executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
   "external_requests": [],
   "console_errors": [],
   "page_errors": [],
   "mode_a": {
-    "job_id": "12a79f0b-e521-47d4-a198-aef4343938a6",
-    "timings_sec": 34.34,
+    "job_id": "c6357403-50f0-45fa-a151-e4e74f4cb2e7",
+    "timings_sec": 21.24,
     "stage_history": [
       "queued",
       "separating",
@@ -17,16 +17,24 @@
       "exporting",
       "succeeded"
     ],
-    "note_count": 42,
+    "note_count": 40,
     "audio_elements": 7,
     "native_play": {
-      "currentTime": 1.502067,
+      "currentTime": 1.510273,
       "paused": false,
       "duration": 20.55,
       "readyState": 4
     },
     "score_svg_elements": 5,
     "tab_playback": {
+      "idle": {
+        "tag": "待播放",
+        "note": "准备就绪",
+        "detail": "共 9 小节 · 40 个记谱音符 · 点击“播放谱面”开始",
+        "aria": "0",
+        "fill": "0%",
+        "markers": 8
+      },
       "playing": {
         "progress": 83,
         "current": "0:02",
@@ -34,30 +42,46 @@
         "label": "暂停演奏",
         "pressed": "true",
         "status": "正在演奏 · 1.0× 速度",
-        "playerClass": "tab-play-button is-playing"
+        "playerClass": "tab-play-button is-playing",
+        "barAria": "8.3",
+        "fillWidth": "8.3%",
+        "thumbLeft": "8.3%",
+        "barMarkers": 8,
+        "noteTag": "正在演奏",
+        "note": "C2",
+        "noteDetail": "第 1 小节 · 第 3.5 拍 · A1 弦 · 3 品"
       },
       "paused": {
-        "progress": 111,
-        "current": "0:02",
+        "progress": 83,
+        "current": "0:01",
         "label": "播放谱面",
         "pressed": "false",
         "status": "已暂停，可继续播放"
       },
       "seeked": {
-        "current": "0:07",
-        "status": "已暂停，可继续播放"
+        "current": "0:01",
+        "status": "已定位到新的演奏位置",
+        "aria": "4.9",
+        "fillWidth": "4.9%",
+        "noteTag": "已暂停",
+        "note": "C2",
+        "noteDetail": "第 1 小节 · 第 2 拍 · A1 弦 · 3 品"
       },
       "stopped": {
         "current": "0:00",
         "progress": 0,
         "label": "播放谱面",
-        "status": "已停止，点击播放重新开始"
+        "status": "已停止，点击播放重新开始",
+        "aria": "0",
+        "fillWidth": "0%",
+        "noteTag": "待播放",
+        "note": "准备就绪"
       },
-      "ui": "alphaTab built-in synthesizer, local sonivox.sf2, native play/seek/stop controls"
+      "ui": "alphaTab built-in synthesizer, local sonivox.sf2, custom progress bar + native range seek, real-time current-note readout"
     },
     "downloads": {
-      "demo_band_stems.zip": 11483667,
-      "demo_band_bass.gp": 4110
+      "demo_band_stems.zip": 11582898,
+      "demo_band_bass.gp": 4033
     },
     "warnings": [
       "TRANSCRIPTION_FILTERED",
@@ -68,8 +92,8 @@
     ]
   },
   "mode_b": {
-    "job_id": "b144d029-ebf0-456e-95f5-6ec6a2510dbd",
-    "timings_sec": 18.36,
+    "job_id": "8d5fead9-667d-4049-883b-9bf4b3e62efc",
+    "timings_sec": 12.97,
     "stage_history": [
       "queued",
       "separating",
@@ -86,32 +110,47 @@
     "score_status": "四线谱已渲染 · 14 小节 · 54 个记谱发声音",
     "tab_playback": {
       "playing": {
-        "progress": 75,
+        "progress": 71,
         "current": "0:02",
         "total": "0:22",
         "label": "暂停演奏",
         "pressed": "true",
         "status": "正在演奏 · 1.0× 速度",
-        "hasCursor": true
+        "hasCursor": true,
+        "barAria": "7.1",
+        "fillWidth": "7.1%",
+        "thumbLeft": "7.1%",
+        "barMarkers": 8,
+        "noteTag": "正在演奏",
+        "note": "C2",
+        "noteDetail": "第 1 小节 · 第 2 拍 · A1 弦 · 3 品 · C 和弦根音"
       },
       "paused": {
-        "current": "0:02",
+        "current": "0:01",
         "label": "播放谱面",
         "pressed": "false",
         "status": "已暂停，可继续播放"
+      },
+      "seeked_to_note": {
+        "current": "0:01",
+        "aria": "5.6",
+        "fillWidth": "5.6%",
+        "noteTag": "已暂停",
+        "note": "C2",
+        "noteDetail": "第 1 小节 · 第 2 拍 · A1 弦 · 3 品 · C 和弦根音"
       },
       "rescored_score_player_ready": true,
       "restored_page_player_ready": true
     },
     "ab_play_switch": {
       "before": {
-        "time": 3.388415,
+        "time": 3.380391,
         "paused": false
       },
       "after": {
-        "aTime": 3.441499,
+        "aTime": 3.41979,
         "aPaused": true,
-        "bTime": 3.800278,
+        "bTime": 3.767689,
         "bPaused": false,
         "bEnded": false,
         "status": "当前：B · Bass Version 改写版 · 从 0:03 继续播放 · 已切换 并同步位置",
@@ -132,17 +171,17 @@
       "demo_band_bass_version.wav": {
         "bytes": 3625064,
         "frames": 906255,
-        "peak": 0.754852
+        "peak": 0.758118
       },
       "demo_band_bass.wav": {
         "bytes": 3625064,
         "frames": 906255,
-        "peak": 0.075745
+        "peak": 0.075958
       },
       "demo_band_accompaniment.wav": {
         "bytes": 3625064,
         "frames": 906255,
-        "peak": 0.721893
+        "peak": 0.706787
       },
       "demo_band_bass.gp_rescored": {
         "bytes": 4166,
@@ -171,8 +210,8 @@
       "CONSTANT_TEMPO_TIME_ASSUMED"
     ]
   },
-  "api_log_tail": "esult HTTP/1.1\" 200 OK\nINFO:     127.0.0.1:4992 - \"GET /api/jobs/b144d029-ebf0-456e-95f5-6ec6a2510dbd HTTP/1.1\" 200 OK\nINFO:     127.0.0.1:4990 - \"GET /?job=b144d029-ebf0-456e-95f5-6ec6a2510dbd HTTP/1.1\" 200 OK\nINFO:     127.0.0.1:1164 - \"GET /api/jobs/b144d029-ebf0-456e-95f5-6ec6a2510dbd HTTP/1.1\" 200 OK\nINFO:     127.0.0.1:1164 - \"GET /api/jobs/b144d029-ebf0-456e-95f5-6ec6a2510dbd/result HTTP/1.1\" 200 OK\nINFO:     127.0.0.1:1164 - \"GET /api/jobs/b144d029-ebf0-456e-95f5-6ec6a2510dbd/artifacts/bass_gp?v=2&t=1797948948071 HTTP/1.1\" 200 OK\nINFO:     127.0.0.1:1164 - \"GET /api/jobs/b144d029-ebf0-456e-95f5-6ec6a2510dbd/artifacts/original HTTP/1.1\" 206 Partial Content\nINFO:     127.0.0.1:12107 - \"GET /api/jobs/b144d029-ebf0-456e-95f5-6ec6a2510dbd/artifacts/accompaniment HTTP/1.1\" 206 Partial Content\nINFO:     127.0.0.1:4335 - \"GET /api/jobs/b144d029-ebf0-456e-95f5-6ec6a2510dbd/artifacts/bass_version HTTP/1.1\" 206 Partial Content\nINFO:     127.0.0.1:8348 - \"GET /api/jobs/b144d029-ebf0-456e-95f5-6ec6a2510dbd/artifacts/generated_bass HTTP/1.1\" 206 Partial Content\nINFO:     127.0.0.1:14913 - \"GET /api/jobs/b144d029-ebf0-456e-95f5-6ec6a2510dbd/artifacts/accompaniment HTTP/1.1\" 206 Partial Content\nINFO:     127.0.0.1:5074 - \"GET /api/jobs/b144d029-ebf0-456e-95f5-6ec6a2510dbd/artifacts/generated_bass HTTP/1.1\" 206 Partial Content\nINFO:     127.0.0.1:14589 - \"GET /static/vendor/alphatab/font/Bravura.woff2 HTTP/1.1\" 304 Not Modified\nINFO:     127.0.0.1:4990 - \"GET /health HTTP/1.1\" 200 OK\n",
-  "worker_log_tail": "2026-12-22 22:14:25,067 INFO [pid=27344] music2bass.worker: Worker started: pid=27344 data_dir=D:\\CZY\\develop\\music2bass\\pytest-of-Ichigyou\\pytest-2\\test_browser_end_to_end_both_m0\\e2e-data once=False poll=0.25s single-worker\n2026-12-22 22:14:38,330 INFO [pid=27344] music2bass.worker: Claimed job 12a79f0b-e521-47d4-a198-aef4343938a6 mode=stems\n2026-12-22 22:15:03,270 WARNING [pid=27344] root: Coremltools is not installed. If you plan to use a CoreML Saved Model, reinstall basic-pitch with `pip install 'basic-pitch[coreml]'`\n2026-12-22 22:15:03,272 WARNING [pid=27344] root: tflite-runtime is not installed. If you plan to use a TFLite Model, reinstall basic-pitch with `pip install 'basic-pitch tflite-runtime'` or `pip install 'basic-pitch[tf]'\n2026-12-22 22:15:03,333 WARNING [pid=27344] root: Tensorflow is not installed. If you plan to use a TF Saved Model, reinstall basic-pitch with `pip install 'basic-pitch[tf]'`\n2026-12-22 22:15:10,015 INFO [pid=27344] music2bass.worker: Finished job 12a79f0b-e521-47d4-a198-aef4343938a6 ok=True\n2026-12-22 22:15:20,500 INFO [pid=27344] music2bass.worker: Claimed job b144d029-ebf0-456e-95f5-6ec6a2510dbd mode=bass_remix\n2026-12-22 22:15:37,411 INFO [pid=27344] music2bass.worker: Finished job b144d029-ebf0-456e-95f5-6ec6a2510dbd ok=True\n",
-  "total_wall_sec": 87.1,
+  "api_log_tail": "&t=1797951566029 HTTP/1.1\" 200 OK\nINFO:     127.0.0.1:14896 - \"GET /api/jobs/8d5fead9-667d-4049-883b-9bf4b3e62efc/artifacts/original HTTP/1.1\" 206 Partial Content\nINFO:     127.0.0.1:5176 - \"GET /api/jobs/8d5fead9-667d-4049-883b-9bf4b3e62efc/artifacts/accompaniment HTTP/1.1\" 206 Partial Content\nINFO:     127.0.0.1:2132 - \"GET /api/jobs/8d5fead9-667d-4049-883b-9bf4b3e62efc/artifacts/bass_version HTTP/1.1\" 206 Partial Content\nINFO:     127.0.0.1:6608 - \"GET /api/jobs/8d5fead9-667d-4049-883b-9bf4b3e62efc/artifacts/generated_bass HTTP/1.1\" 206 Partial Content\nINFO:     127.0.0.1:2684 - \"GET /api/jobs/8d5fead9-667d-4049-883b-9bf4b3e62efc/artifacts/accompaniment HTTP/1.1\" 206 Partial Content\nINFO:     127.0.0.1:2824 - \"GET /api/jobs/8d5fead9-667d-4049-883b-9bf4b3e62efc/artifacts/generated_bass HTTP/1.1\" 206 Partial Content\nINFO:     127.0.0.1:10341 - \"GET /health HTTP/1.1\" 200 OK\nException in callback _ProactorBasePipeTransport._call_connection_lost(None)\nhandle: <Handle _ProactorBasePipeTransport._call_connection_lost(None)>\nTraceback (most recent call last):\n  File \"C:\\Users\\Ichigyou\\AppData\\Roaming\\uv\\python\\cpython-3.11-windows-x86_64-none\\Lib\\asyncio\\events.py\", line 84, in _run\n    self._context.run(self._callback, *self._args)\n  File \"C:\\Users\\Ichigyou\\AppData\\Roaming\\uv\\python\\cpython-3.11-windows-x86_64-none\\Lib\\asyncio\\proactor_events.py\", line 165, in _call_connection_lost\n    self._sock.shutdown(socket.SHUT_RDWR)\nConnectionResetError: [WinError 10054] 远程主机强迫关闭了一个现有的连接。\n",
+  "worker_log_tail": "2026-12-22 22:58:28,874 INFO [pid=34020] music2bass.worker: Worker started: pid=34020 data_dir=D:\\CZY\\develop\\music2bass\\pytest-of-Ichigyou\\pytest-6\\test_browser_end_to_end_both_m0\\e2e-data once=False poll=0.25s single-worker\n2026-12-22 22:58:37,227 INFO [pid=34020] music2bass.worker: Claimed job c6357403-50f0-45fa-a151-e4e74f4cb2e7 mode=stems\n2026-12-22 22:58:52,992 WARNING [pid=34020] root: Coremltools is not installed. If you plan to use a CoreML Saved Model, reinstall basic-pitch with `pip install 'basic-pitch[coreml]'`\n2026-12-22 22:58:52,994 WARNING [pid=34020] root: tflite-runtime is not installed. If you plan to use a TFLite Model, reinstall basic-pitch with `pip install 'basic-pitch tflite-runtime'` or `pip install 'basic-pitch[tf]'\n2026-12-22 22:58:53,036 WARNING [pid=34020] root: Tensorflow is not installed. If you plan to use a TF Saved Model, reinstall basic-pitch with `pip install 'basic-pitch[tf]'`\n2026-12-22 22:58:57,395 INFO [pid=34020] music2bass.worker: Finished job c6357403-50f0-45fa-a151-e4e74f4cb2e7 ok=True\n2026-12-22 22:59:05,255 INFO [pid=34020] music2bass.worker: Claimed job 8d5fead9-667d-4049-883b-9bf4b3e62efc mode=bass_remix\n2026-12-22 22:59:17,453 INFO [pid=34020] music2bass.worker: Finished job 8d5fead9-667d-4049-883b-9bf4b3e62efc ok=True\n",
+  "total_wall_sec": 59.73,
   "frontend_framework_or_build": "none; backend-served frontend/index.html + styles.css + app.js + vendored alphaTab"
 }

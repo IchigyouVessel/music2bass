@@ -422,7 +422,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
 
     app = FastAPI(
         title="Music2Bass",
-        version="0.1.1",
+        version="0.1.2",
         description="Local dual-mode stem separation and rule-based Bass Version remix with four-string tab preview.",
         lifespan=lifespan,
     )
@@ -490,7 +490,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             "status": "ok" if (core_ready and stems_ready) else "degraded",
             "api": "ok",
             "service": "Music2Bass",
-            "version": "0.1.1",
+            "version": "0.1.2",
             "ready": {"core": core_ready, "stems": bool(stems_ready), "bass_remix": bool(core_ready)},
             "dependencies": deps,
             "limits": {

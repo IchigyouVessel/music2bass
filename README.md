@@ -2,7 +2,7 @@
 
 本地双模式音乐工作台：上传一段音频，既可以拆成六条独立音轨并转录原贝斯，也可以让一条新的规则型贝斯线替换原低音层，生成保留人声、主旋律、和弦伴奏与鼓的 **Bass Version**。页面内直接试听、A/B 对比、预览并用本地音色**演奏四线 Tab**、重排谱面并下载 `.gp`；下载文件名自动为「上传文件名去扩展名 + 乐器/用途后缀」。
 
-> **当前验证状态摘要（v0.1.1）**：快速测试 35 passed；真实模型双模式测试 1 passed（Demucs `htdemucs_6s` + Basic Pitch ONNX，真实 worker 进程）；无前端构建的 Playwright 浏览器 E2E 1 passed（含本地音色 Tab 演奏预览与上传文件名+乐器名下载）；干净环境重装后三项均重新跑过。Guitar Pro 8 桌面程序**未安装，因此没有用 GP8 实际打开验证**；全部 `.gp` 通过 alphaTab 1.9.0 重新加载与独立 ZIP/GPIF 检查。自动生成/混音的主观听感仍需人工用耳朵验收，本环境只完成了真实播放器播放、Tab 合成器演奏、A/B 状态同步、PCM/能量/频谱/事件/峰值等自动验证。
+> **当前验证状态摘要（v0.1.2）**：快速测试 35 passed；真实模型双模式测试 1 passed（Demucs `htdemucs_6s` + Basic Pitch ONNX，真实 worker 进程）；无前端构建的 Playwright 浏览器 E2E 1 passed（含本地音色 Tab 演奏预览、自定义进度条与当前音符/小节/弦/品实时指示、上传文件名+乐器名下载）；干净环境重装后三项均重新跑过。Guitar Pro 8 桌面程序**未安装，因此没有用 GP8 实际打开验证**；全部 `.gp` 通过 alphaTab 1.9.0 重新加载与独立 ZIP/GPIF 检查。自动生成/混音的主观听感仍需人工用耳朵验收，本环境只完成了真实播放器播放、Tab 合成器演奏、A/B 状态同步、PCM/能量/频谱/事件/峰值等自动验证。
 
 ## 入口与产物
 
@@ -150,7 +150,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\stop.ps1
 - **模式 A 试听**：原曲 + 六条 stem 各自的原生 `<audio controls>` 和独立下载按钮；播放器设置 `preload=metadata`、`controlslist=nodownload`，`play()` 后 `currentTime` 实际前进（E2E 验证）。
 - **模式 B 试听**：原曲 / Bass Version 的 **A/B 对比**：两个原生 `<audio controls>`，同一时间只显示当前一侧；切换按钮暂停当前一侧、把 `currentTime` 同步到另一侧（含 `loadedmetadata` 暂存逻辑）、保持播放/暂停状态。E2E 在实际播放中测得 A 3.44 s → B 从 3.84 s 继续播放，反向暂停于 6.25 s 两侧精确一致。另有“单独的新贝斯”“非贝斯伴奏”两个独立原生播放器与下载按钮。
 - **四线谱预览与演奏**：本地 `frontend/vendor/alphatab/alphaTab.min.js` + `font/Bravura.woff2`，从白名单 URL 取 `.gp`，用 `ScoreLoader.loadScoreFromBytes` 回读，前端先行检查 PK 头、单轨单 staff、4 弦标准定弦、`showTablature`，再用 `AlphaTabApi`（Page 布局、`StaveProfile.Tab`、`useWorkers=false`）实际渲染 SVG 四线指板谱；失败显示可读错误和“重新加载谱面”按钮，不用表格替代。桌面 1440px 和移动 390px 下均验证能渲染与滚动；视口宽度变化会重新排版。
-- **Tab 演奏预览**：同一 alphaTab 实例启用内置 MIDI 合成器（`PlayerMode.EnabledSynthesizer`、`WebAudioScriptProcessor` 输出），加载本地 `frontend/vendor/alphatab/soundfont/sonivox.sf2`（1.35 MB，Apache-2.0，无外部请求）。谱面上方提供“播放谱面 / 暂停演奏 / 重新演奏”、停止并回到开头、可拖动原生进度条、`0:00 / 总时长` 时间与状态文本、速度选择（0.5× / 0.75× / 1.0× / 1.25× / 1.5×）和循环开关；演奏时显示 alphaTab 小节/节拍光标与当前音符高亮（`enableCursor` / `enableAnimatedBeatCursor` / `enableElementHighlighting`），点击谱面可跳转进度，谱面容器自动滚动跟随当前小节（内容超高时容器内滚动）。播放的是**当前目标贝斯线谱面**（模式 A 为原贝斯转录谱；模式 B 为新编配贝斯线谱，不是完整 Bass Version 混音）。SoundFont 加载/准备期间按钮禁用并显示进度，加载失败或浏览器音频错误以可读文本显示在播放器状态区；重新排谱加载新 `.gp` 会重建谱面播放器（音频 A/B 播放器不受影响）。重新加载页面后本地音色播放器自动恢复就绪。
+- **Tab 演奏预览**：同一 alphaTab 实例启用内置 MIDI 合成器（`PlayerMode.EnabledSynthesizer`、`WebAudioScriptProcessor` 输出），加载本地 `frontend/vendor/alphatab/soundfont/sonivox.sf2`（1.35 MB，Apache-2.0，无外部请求）。谱面上方提供“播放谱面 / 暂停演奏 / 重新演奏”、停止并回到开头、`0:00 / 总时长` 时间与状态文本、速度选择（0.5× / 0.75× / 1.0× / 1.25× / 1.5×）和循环开关；演奏时显示 alphaTab 小节/节拍光标与当前音符高亮（`enableCursor` / `enableAnimatedBeatCursor` / `enableElementHighlighting`），点击谱面可跳转进度，谱面容器自动滚动跟随当前小节（内容超高时容器内滚动）。播放的是**当前目标贝斯线谱面**（模式 A 为原贝斯转录谱；模式 B 为新编配贝斯线谱，不是完整 Bass Version 混音）。SoundFont 加载/准备期间按钮禁用并显示进度，加载失败或浏览器音频错误以可读文本显示在播放器状态区；重新排谱加载新 `.gp` 会重建谱面播放器（音频 A/B 播放器不受影响）。重新加载页面后本地音色播放器自动恢复就绪。
+- **Tab 演奏进度条与“演奏到哪个音符”**：控制条内新增一条醒目的自定义进度条（渐变填充、圆形滑块、每个小节开始处的刻度，`role=progressbar` + `aria-valuenow`），底层仍保留透明原生 `input[type=range]` 支持鼠标/触屏拖动、键盘方向键与无障碍焦点环；进度条随 alphaTab `playerPositionChanged` 的当前时间实时前进，暂停保留位置，停止归零。同一事件还携带 MIDI tick：前端并行读取白名单 `score_json`，把每个小节的事件（音符/休止）展开为按 tick 排序的区间并用二分查找定位当前事件，映射回 `score.json` 的 MIDI、弦名、品位、拍位和和弦信息。谱面上方的“当前演奏音符”面板实时显示：**音名（如 `C2` / `A1`）**、小节号、第几拍（支持十六分音符的小数拍）、弦（`E1/A1/D2/G2`）、品位，以及模式 B 的和弦名与根音/五度角色；连音延续显示“延音”，休止显示“休止 / 等待下一音”，暂停保留当前音符并标记“已暂停”，停止后恢复“准备就绪”。初始状态还显示总小节数和记谱音符数。E2E 在两种模式下暂停后把进度条精确拖到第一个音符的中点，断言面板显示该音符的真实音名、小节、拍位、弦、品（模式 B 另含和弦名），并检查自定义进度条的填充宽度、滑块位置、`aria-valuenow` 与停止归零。
 - 结果区展示 BPM、拍号、定弦、音符数、小节数、模式 A 的模型信息或模式 B 的调性估计/和弦均值置信/保守路径提示、全部 warnings。重新排谱表单（BPM 30–300 整数、拍号 4/4·3/4·2/4·6/8、最大品数 0–24）注明“仅重排谱面，不改变已生成音频”；成功后结果统计/下载链接/谱面刷新，**原播放器 DOM 节点、播放位置、A/B 状态不被重建或暂停**（E2E 以 marker 断言）。
 - 下载区按原曲/独立音轨/Bass Version 与分轨试听/四线谱面分组，调试 JSON 默认折叠在 `<details>`；所有链接来自后端 artifact `download_url`。布局响应式、可键盘操作、`skip-link`、`:focus-visible`、`aria-live`、降低动效媒体查询，样式/脚本全部同源静态文件。UI 不使用 `innerHTML` 插入服务器文本内容。
 
@@ -167,20 +168,20 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\test.ps1 -All     
 
 或直接 `.venv\Scripts\python.exe -m pytest -q` / `-m "not slow and not e2e"` / `-m slow` / `-m e2e`。
 
-### 干净环境重装验证（2026-12-22，v0.1.1，本机）
+### 重装环境验证（2026-12-22，v0.1.2，本机）
 
-实际把 `.venv`、`node_modules`、`models` 与生成元数据移到备份目录并删除测试临时目录后，按 README 的 `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup.ps1` 执行全新安装（保留 `data/` 中已完成的示例任务）：
+实际把 `.venv`、`node_modules`、`models` 与生成元数据移到备份目录并删除测试临时目录后，按 README 的 `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup.ps1` 重装（保留 `data/` 中已完成的示例任务）：
 
-- `uv venv` 新建 CPython 3.11.15 `.venv`；`uv pip sync` 安装 83 个锁定包（57.34 s，本地 uv 缓存命中，日志提示可设 `UV_LINK_MODE=copy` 消除硬链接警告）；`basic-pitch==0.4.0` `--no-deps` 安装成功；`uv pip install --no-deps -e .` 安装 `music2bass==0.1.1` 成功。
-- `npm ci` 安装 `@coderline/alphatab@1.9.0` 成功（`added 1 package in 2s`）；alphaTab 浏览器包、worker、Bravura 字体/许可证、本地 `soundfont/sonivox.sf2` 与 SoundFont 许可证/说明已重新复制到 `frontend/vendor/alphatab/`。
-- 全新下载并按 SHA-256 校验 `models/basic_pitch/nmp.onnx` 与 `models/demucs_hf` 的 `htdemucs_6s.yaml`、`5c90dfd2.safetensors` 成功（Hugging Face xet 提示不能写用户缓存日志，自动回退控制台日志，不影响下载/校验；记录为环境提示）。
-- 新环境 `/health`：`status=ok`，`ffmpeg/node/alphatab/demucs/basic_pitch/audio_stack/database` 全部 ok。
+- `uv venv` 新建 CPython 3.11.15 `.venv`；`uv pip sync` 安装 83 个锁定包（35.35 s，本地 uv 缓存命中，日志提示可设 `UV_LINK_MODE=copy` 消除硬链接警告）；`basic-pitch==0.4.0` `--no-deps` 安装成功；`uv pip install --no-deps -e .` 安装 `music2bass==0.1.2` 成功。
+- `npm ci` 安装 `@coderline/alphatab@1.9.0` 成功（`added 1 package in 850ms`）；alphaTab 浏览器包、worker、Bravura 字体/许可证、本地 `soundfont/sonivox.sf2` 与 SoundFont 许可证/说明已重新复制到 `frontend/vendor/alphatab/`。
+- 模型权重：本轮从 Hugging Face 重新下载时网络停在 0 字节（未完成），因此终止该次下载、删除部分文件，复用 v0.1.1 在相同机器上全新下载并通过 SHA-256 校验后备份的 `models/`（`basic_pitch/nmp.onnx` 230,444 字节、`demucs_hf/.../5c90dfd2.safetensors` 54,885,744 字节），随后执行 `setup.ps1 -SkipNode -SkipModels` 同步其余依赖/静态资源。权重内容未变，本轮真实模型测试使用的仍是这两个校验过的权重文件；未把本轮描述为“模型重新下载成功”。
+- 新环境 `/health`：`status=ok`，`version=0.1.2`，`ffmpeg/node/alphatab/demucs/basic_pitch/audio_stack/database` 全部 ok。
 - 随后重新运行：
-  - `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\test.ps1` → **35 passed, 2 deselected, 1 warning in 79.19 s**（警告仅为 Starlette TestClient 的 anyio 弃用提示）。
-  - `... .\scripts\test.ps1 -RealModels` → **1 passed, 36 deselected, 1 warning in 91.96 s**（真实模型测试；细节见下）。
-  - `... .\scripts\test.ps1 -Browser` → **1 passed, 36 deselected, 1 warning in 91.51 s**（Playwright headless Chrome；含 Tab 演奏预览、新下载文件名、无控制台错误、无页面异常、无外部网络请求）。
-  - `music2bass.bat --no-browser` 一键启动成功、重复运行正确识别已在运行并返回 0、`music2bass.bat stop` 成功停止 API 与 worker 并清理 PID 文件；`/health` 返回 `ok`，`/` 与本地 SoundFont 静态资源 200。
-- 本轮还用运行中的真实服务生成/覆盖了 `examples/`（见下，`metadata.json` 已记录新的 `download_filename`）。
+  - `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\test.ps1` → **35 passed, 2 deselected, 1 warning in 51.36 s**（警告仅为 Starlette TestClient 的 anyio 弃用提示）。
+  - `... .\scripts\test.ps1 -RealModels` → **1 passed, 36 deselected, 1 warning in 62.67 s**（真实模型测试；细节见下）。
+  - `... .\scripts\test.ps1 -Browser` → **1 passed, 36 deselected, 1 warning in 62.42 s**（Playwright headless Chrome；含 Tab 演奏预览、自定义进度条、当前音符实时指示、新下载文件名、无控制台错误、无页面异常、无外部网络请求）。
+  - `music2bass.bat --no-browser` 一键启动成功、重复运行正确识别已在运行并返回 0、`music2bass.bat stop` 成功停止 API 与 worker 并清理 PID 文件；`/health` 返回 `ok`/`version=0.1.2`，本地 SoundFont 静态资源返回 200（1,351,896 字节）。
+- 运行中的真实服务在 v0.1.1 轮次已重新生成/覆盖 `examples/`（`metadata.json` 记录新的 `download_filename`）；v0.1.2 仅改动前端预览展示与版本号，未改变示例产物。
 
 ### 自动化测试清单（37 个测试函数；其中 35 快速 + 1 slow + 1 e2e）
 
@@ -191,7 +192,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\test.ps1 -All     
 - **合成与混音**（`tests/test_synth_mix.py`）：固定事件两次合成数组逐位相同、PCM WAV 逐字节相同、44.1 kHz/16-bit/双声道/长度正确、非静音、峰值 0.65、FFT 验证三个事件的基频；全非贝斯 stem 以同一单位相对增益相加（报告增益验证）、不含原 73.42 Hz 旧贝斯能量、人声/吉他/钢琴/其他 330/440/523.25/659.25 Hz 成分在伴奏和最终混音中保留、新贝斯存在且 RMS≈目标 −10 dB、`bass_version == accompaniment + generated_bass`（内存与 PCM16 写盘后 <4/32768）；整体增益防削波与 `MIX_HEADROOM_GAIN`；空/长度不一/静音伴奏明确失败。
 - **管线 + API**（`tests/test_pipeline_api.py`，8 个测试，使用可替换的确定性假分轨/假转录/假和声来快速验证编排、真实合成器、真实排谱、真实 alphaTab 导出）：模式 A/B 的完整阶段历史（模式 B 精确为 `separating→analyzing→generating_bass→mixing→scoring→exporting`）、分组产物键与文件/PCM/zip/GP 校验、模式 B 混音/和声/notes 契约、`NO_BASS_DETECTED` 在 `transcribing` 失败且无 `bass.gp`/空 `notes.json`；上传 400/415/422（invalid/empty/short/long）/413/503 依赖缺失与“不创建任务”；合法上传 202 仅 queued 不跑模型、原件安全名与 `input/original.<ext>`、`result` 未成功 409；产物白名单阻止未知名/编码路径穿越、Range 206/后缀/开放范围/416/多段 416/HEAD/download attachment；新 app 实例模拟重启后已完成任务仍可查询/下载；`rescore` 改 BPM/拍号后 GP 字节更新且回读为 120/3/4、`notes.json` bytes 与 **mtime** 不变、stem 哈希/`processing.json`/`timings`/阶段历史不变、无模型阶段重跑、非法参数/`OUT_OF_RANGE_NOTES` 保留旧 GP 与原 revision；启动恢复把运行中任务标成 `failed/INTERRUPTED` 并保留失败阶段、禁止 rescore、result 返回 409。**新增第 8 个测试**：上传 `巡演 样带 (demo).wav`，验证模式 A 所有 stem 为 `<base>_vocals.wav` … `<base>_other.wav`、zip/gp/json 的乐器/用途后缀，模式 B 的 `generated_bass` 为 `<base>_bass.wav`、`bass_version` 与 `accompaniment` 文件名；断言 RFC 5987 `Content-Disposition` 保留 Unicode 文件名、清理 Windows 非法字符、超长基名截断不超 120 字符，并验证任务目录仍为 UUID。
 - **真实模型端到端**（`tests/test_real_models_e2e.py`，`slow`）：见下。
-- **浏览器端到端**（`tests/test_browser_e2e.py`，`e2e`）：自启 uvicorn + 独立 worker + 临时 SQLite/数据目录，Playwright headless Chrome：真实上传两种模式→等待真实 worker→等结果与原生播放器→实际 `play()` 与 `currentTime` 前进→滚动后 alphaTab SVG 真实出现→**等本地 SoundFont 就绪，点击“播放谱面”验证 `正在演奏` 状态、进度/时间前进、暂停/继续、拖动进度条跳转到中点、停止归零，并切换 1.5× 速度；模式 A 与模式 B 均验证；模式 B 断言谱面演奏光标 DOM 存在**→下载新版文件名 `demo_band_stems.zip`/`demo_band_bass.gp`/`demo_band_bass_version.wav`/`demo_band_bass.wav`/`demo_band_accompaniment.wav` 并校验 zip/GPIF/PCM、Chrome `suggested_filename` 正确→模式 B A/B 播放中切换与暂停中切换的位置/状态保持→页面重排谱面（120 BPM、3/4）后 GPIF 实际为 `<Time>3/4</Time>`、`<Value>120 2</Value>`，音频 DOM marker/currentTime/暂停状态原样保留，且新谱面播放器重新就绪→新页面带 `?job=` 刷新恢复结果、r2 谱面、4 个原生 audio、A/B 与就绪的 Tab 播放器→断言页面只加载两份本地 script（alphaTab + app.js）、无 React/Vue/angular 全局、无外部 HTTP(S) 请求、无控制台错误/页面异常。见 `docs/verification/browser_e2e_report.json` 与 6 张截图。
+- **浏览器端到端**（`tests/test_browser_e2e.py`，`e2e`）：自启 uvicorn + 独立 worker + 临时 SQLite/数据目录，Playwright headless Chrome：真实上传两种模式→等待真实 worker→等结果与原生播放器→实际 `play()` 与 `currentTime` 前进→滚动后 alphaTab SVG 真实出现→**等本地 SoundFont 就绪，验证空闲/播放/暂停/停止状态下的自定义进度条（填充宽度、滑块位置、`aria-valuenow`、小节刻度）和“当前演奏音符”读数（音名、小节、拍位、弦、品；模式 B 另有和弦/根音）：暂停后把进度条拖到第一个音符中点，断言面板显示该音符的真实字段；播放中填充/滑块/`aria-valuenow` 一致，停止归零，并切换 1.5× 速度；模式 A 与模式 B 均验证；模式 B 断言谱面演奏光标 DOM 存在**→下载新版文件名 `demo_band_stems.zip`/`demo_band_bass.gp`/`demo_band_bass_version.wav`/`demo_band_bass.wav`/`demo_band_accompaniment.wav` 并校验 zip/GPIF/PCM、Chrome `suggested_filename` 正确→模式 B A/B 播放中切换与暂停中切换的位置/状态保持→页面重排谱面（120 BPM、3/4）后 GPIF 实际为 `<Time>3/4</Time>`、`<Value>120 2</Value>`，音频 DOM marker/currentTime/暂停状态原样保留，且新谱面播放器重新就绪→新页面带 `?job=` 刷新恢复结果、r2 谱面、4 个原生 audio、A/B 与就绪的 Tab 播放器→断言页面只加载两份本地 script（alphaTab + app.js）、无 React/Vue/angular 全局、无外部 HTTP(S) 请求、无控制台错误/页面异常。见 `docs/verification/browser_e2e_report.json` 与 7 张截图（含移动端 390px）。
 
 ### 真实模型端到端结果与耗时
 
@@ -199,29 +200,29 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\test.ps1 -All     
 
 **硬件/环境（实测）**：AMD Ryzen 7 5800H（8 核 16 逻辑线程）、31.9 GiB（34,204,610,560 字节）RAM、Windows 11 专业版 10.0.26200 x64；NVIDIA GeForce RTX 3070 Laptop GPU 存在但安装的是 `torch 2.5.1+cpu`（`torch.cuda.is_available() == False`），所有分轨均在 CPU 上跑。Python 3.11.15、Demucs 4.1.0、Basic Pitch 0.4.0 ONNX、onnxruntime 1.20.1、librosa 0.11.0、FFmpeg 7.1-essentials、Node v22.23.1、npm 10.9.8、alphaTab 1.9.0。
 
-干净安装后的真实模型测试（样本 20.55 秒，44.1 kHz 双声道，906,255 帧，pytest 整体 91.96 s，含冷启动文件扫描等）：
+重装环境后的真实模型测试（样本 20.55 秒，44.1 kHz 双声道，906,255 帧，pytest 整体 62.67 s，含冷启动文件扫描等）：
 
 | 阶段 | 模式 A（真实日志） | 模式 B（真实日志） |
 |---|---:|---:|
-| separating（htdemucs_6s，CPU） | 42.829 s（冷启动首次；暖缓存后测 9.3–20.8 s） | 20.838 s |
-| transcribing（Basic Pitch ONNX） | 7.002 s（冷启动；暖缓存 2.3–4.0 s） | — |
-| analyzing（librosa 节拍/调性/和弦） | — | 5.429 s（暖缓存 2.7–5.5 s） |
+| separating（htdemucs_6s，CPU） | 28.799 s（冷启动首次；暖缓存后测 9.3–28.8 s） | 14.353 s |
+| transcribing（Basic Pitch ONNX） | 4.502 s（冷启动；暖缓存 2.3–4.5 s） | — |
+| analyzing（librosa 节拍/调性/和弦） | — | 4.076 s（暖缓存 2.7–5.5 s） |
 | generating_bass（规则生成） | — | <0.001 s |
-| synth_render + mixing + 写盘/PCM 校验 | — | 0.068 + 0.331 s |
-| scoring + exporting（含 Node alphaTab 回读 + ZIP/GPIF） | 0.001 + 0.454 s | 0.000 + 0.349 s |
-| 任务处理合计（不含上传/轮询/web） | **51.809 s** | **27.438 s** |
-| 测试整体（含两次 worker 启动/上传/断言/重启） | **88.64 s** |  |
+| synth_render + mixing + 写盘/PCM 校验 | — | 0.068 + 0.303 s |
+| scoring + exporting（含 Node alphaTab 回读 + ZIP/GPIF） | 0.001 + 0.319 s | 0.000 + 0.304 s |
+| 任务处理合计（不含上传/轮询/web） | **34.788 s** | **19.471 s** |
+| 测试整体（含两次 worker 启动/上传/断言/重启） | **60.60 s** |  |
 
-- 模式 A 本次运行：六个 stem 非静音、PCM16/44.1k/双声道/906,255 帧；Basic Pitch 原始 66 事件→过滤 19 极短 + 6 低置信 → 单音化 4 拥挤簇丢弃 + 3 重叠收尾 → 37 目标事件 → 十六分网格碰撞后谱面 34 逻辑音、34 attacks；`bass.gp` 472 条 alphaTab 回读断言通过、GPIF 8.1.3、1 Track、Tuning `28 33 38 43`/Bass；`stems.zip` 6 个 WAV。具体事件数/警告随 Demucs `shifts=1` 的随机时移略有变化（多次真实运行在 33–40 谱面音、`TRANSCRIPTION_FILTERED`/`POLYPHONIC_NOTES_REMOVED`/`OVERLAPPING_NOTES_RESOLVED` 警告）；全部文件名已按新规则为 `demo_band_<乐器>.wav`/`demo_band_bass.gp` 等（报告 `artifact_files.filename` 逐项断言）。
-- 模式 B 本次运行：100 BPM、4/4、C major（调性置信 1.00、和弦均值置信 0.722、非保守模式）；和弦 `C(0–3.0s), Am(3.0–5.4), F(5.4–7.8), G(7.8–10.2), C(10.2–12.6), Am(12.6–15.0), F(15.0–17.4), G(17.4–20.55)`（含起始 pre-roll C，前 8 个完整和弦符号与合成样带一致）；17 个新贝斯事件（9 根音 + 8 五度）；`bass_version.wav` 峰值 0.765、RMS 0.1115、无硬削波；`accompaniment.wav` 峰值 0.732、RMS 0.1069；`generated_bass.wav`（下载名 `demo_band_bass.wav`）峰值 0.0758、RMS 0.0342；新贝斯/伴奏 RMS = −9.897 dB；相位相关 −0.021（未反转）；写盘后 PCM 恒等式最大误差 3.052e−5；`bass_version` 相对输入长度 906,255 帧一致；`bass.gp` 256 条回读断言通过、17 attacks / 30 个记谱发声拍（延音线拆拍）、GPIF 8.1.3/单轨/四弦标准定弦；`mix_report.json` 证实只用了 `['drums','guitar','other','piano','vocals']` 且 `all_non_bass_stems_present=true`。
+- 模式 A 本次运行：六个 stem 非静音、PCM16/44.1k/双声道/906,255 帧；Basic Pitch 原始 68 事件→过滤 22 极短 + 4 低置信 → 单音化 5 拥挤簇丢弃 + 4 重叠收尾（含 2 个完全重叠移除）→ 35 目标事件 → 十六分网格碰撞后谱面 34 逻辑音、34 attacks；`bass.gp` 464 条 alphaTab 回读断言通过、GPIF 8.1.3、1 Track、Tuning `28 33 38 43`/Bass；`stems.zip` 6 个 WAV。具体事件数/警告随 Demucs `shifts=1` 的随机时移略有变化（多次真实运行在 33–40 谱面音、`TRANSCRIPTION_FILTERED`/`POLYPHONIC_NOTES_REMOVED`/`OVERLAPPING_NOTES_RESOLVED` 警告）；全部文件名已按新规则为 `demo_band_<乐器>.wav`/`demo_band_bass.gp` 等（报告 `artifact_files.filename` 逐项断言）。
+- 模式 B 本次运行：100 BPM、4/4、C major（调性置信 1.00、和弦均值置信 0.722、非保守模式）；和弦 `C(0–3.0s), Am(3.0–5.4), F(5.4–7.8), G(7.8–10.2), C(10.2–12.6), Am(12.6–15.0), F(15.0–17.4), G(17.4–20.55)`（含起始 pre-roll C，前 8 个完整和弦符号与合成样带一致）；17 个新贝斯事件（9 根音 + 8 五度）；`bass_version.wav` 峰值 0.768、RMS 0.1121、无硬削波；`accompaniment.wav` 峰值 0.735、RMS 0.1074；`generated_bass.wav`（下载名 `demo_band_bass.wav`）峰值 0.0762、RMS 0.0344；新贝斯/伴奏 RMS = −9.897 dB；相位相关 −0.022（未反转）；写盘后 PCM 恒等式最大误差 3.052e−5；`bass_version` 相对输入长度 906,255 帧一致；`bass.gp` 256 条回读断言通过、17 attacks / 30 个记谱发声拍（延音线拆拍）、GPIF 8.1.3/单轨/四弦标准定弦；`mix_report.json` 证实只用了 `['drums','guitar','other','piano','vocals']` 且 `all_non_bass_stems_present=true`。
 - 示例生成（v0.1.1 代码、暖缓存真实运行服务）：模式 A 总 26.772 s（separating 20.835、transcribe 3.942、export 0.504）；模式 B 总 15.181 s（separating 10.485、analyzing 3.199、synth 0.090、mix 0.447、export 0.428）；示例 `metadata.json` 已记录新模式下载名（`demo_band_vocals.wav`、`demo_band_bass.wav`、`demo_band_bass.gp` 等）。示例产物本身以稳定的静态文件名保存在 `examples/`（`bass_version.wav`、`generated_bass.wav` 等）；下载文件名由在线服务动态给出。
 - **耗时说明**：以上仅针对 20.55 秒合成样带的 CPU 实测；首跑包括算子编译/模型冷加载/Defender 扫描等，时间波动明显（同一阶段 separating 9–43 s、transcribing 2–7 s 均有观测），没有对 5 分钟音频或 GPU 做性能承诺。无 GPU 时 UI 和 README 已提示较慢；缺依赖会 503/失败而非假成功。
 
-浏览器 E2E 干净安装后（命令 `.\scripts\test.ps1 -Browser`，pytest 91.51 s；报告记录 87.10 s 进程内耗时）：
+浏览器 E2E 重装环境后（命令 `.\scripts\test.ps1 -Browser`，pytest 62.42 s；报告记录 59.73 s 进程内耗时）：
 
-- 模式 A 上传→四线谱可渲染 34.34 s；7 个原生 `<audio controls>`；实际播放进度 1.4999 s（`paused=false`, `readyState=4`, duration=20.55）；alphaTab 生成 5 个 SVG；**Tab 演奏预览**就绪后播放 1.7 s，状态 `正在演奏 · 1.0× 速度`、进度 83/1000、时长 0:02 / 0:22；切换 1.5× 后状态正确；暂停后 `已暂停，可继续播放`，拖动原生进度条到 500/1000 跳到 0:07；停止归零。真正下载 `demo_band_stems.zip`（11,483,667 bytes）与 `demo_band_bass.gp`（4,110 bytes），ZIP/GPIF/Tuning 解析通过，`suggested_filename` 断言通过。
-- 模式 B 上传→四线谱可渲染 18.36 s；4 个原生 audio；**Tab 演奏预览**播放 1.5 s，进度 75/1000、时长 0:02 / 0:22，alphaTab 光标 DOM 存在（`hasCursor=true`），暂停恢复正常；A 播放中 3.0→约 3.44 s 时切 B，A 暂停、B 从约 3.84 s 继续播放；B 暂停于 6.25 s 切 A 后两侧均暂停且 A=6.25 s；真实下载 `demo_band_bass_version.wav`、`demo_band_bass.wav`（单独新贝斯）、`demo_band_accompaniment.wav` 均 906,255 帧/PCM16/44.1k/双声道，Chrome `suggested_filename` 与页面文件名一致；页面提交重排（BPM 120、3/4、max_fret 24）→ revision r2、下载的新 `demo_band_bass.gp` ZIP/GPIF 中实际为 120 BPM、3/4、标准定弦、单轨，重排后新谱面播放器重新就绪；重排前后 A/B audio DOM marker 保持、`currentTime=4.0`、暂停状态不变；新页面 `?job=` 恢复成功且 Tab 播放器可用；`external_requests=[]`、`console_errors=[]`、`page_errors=[]`。截图见 `docs/verification/e2e_00_upload.png` … `e2e_05_mode_b_result.png`。
-- 桌面 1440px 与移动 390px 通过临时 Playwright 人工脚本检查过布局无横向溢出、手机宽度下四线谱与新的 Tab 演奏控件（播放/停止/进度/速度/循环）无溢出且能播放；E2E 自动化本身用 1440×1000。
+- 模式 A 上传→四线谱可渲染 21.24 s；7 个原生 `<audio controls>`；实际原生播放进度 1.4999 s（`paused=false`, `readyState=4`, duration=20.55）；alphaTab 生成 5 个 SVG。**Tab 进度条与当前音符**：空闲时“待播放 / 准备就绪 / 共 9 小节 · 40 个记谱音符”，进度条 `aria-valuenow=0`、填充 0%、8 个小节刻度；播放约 1.7 s 后状态 `正在演奏 · 1.0× 速度`，进度 83/1000（`aria-valuenow=8.3`、填充/滑块 8.3%），面板显示 `C2 · 第 1 小节 · 第 3.5 拍 · A1 弦 · 3 品`；切换 1.5× 后状态正确；暂停显示 `已暂停 C2`；把进度条拖到第一个音符中点（4.9%）后显示 `已暂停 C2 · 第 1 小节 · 第 2 拍 · A1 弦 · 3 品`，填充/滑块/aria 都为 4.9%；停止后 `aria-valuenow=0`、填充/滑块 0%、显示“待播放 / 准备就绪”。真正下载 `demo_band_stems.zip`（11,582,898 bytes）与 `demo_band_bass.gp`（4,033 bytes），ZIP/GPIF/Tuning 解析通过，`suggested_filename` 断言通过。
+- 模式 B 上传→四线谱可渲染 12.97 s；4 个原生 audio；**Tab 演奏预览**播放中状态 `正在演奏 · 1.0× 速度`，进度 71/1000（7.1%）、填充/滑块 7.1%，显示 `C2 · 第 1 小节 · 第 2 拍 · A1 弦 · 3 品 · C 和弦根音`，alphaTab 光标 DOM 存在（`hasCursor=true`）；暂停后拖到第一个音符中点（5.6%）仍显示该音符并标记“已暂停”；A/B 播放中切换与暂停于 6.25 s 切换保持不变；真实下载 `demo_band_bass_version.wav`、`demo_band_bass.wav`（单独新贝斯）、`demo_band_accompaniment.wav` 均 906,255 帧/PCM16/44.1k/双声道，Chrome `suggested_filename` 与页面文件名一致；页面提交重排（BPM 120、3/4、max_fret 24）→ revision r2、下载的新 `demo_band_bass.gp` ZIP/GPIF 中实际为 120 BPM、3/4、标准定弦、单轨，重排后新谱面播放器重新就绪；重排前后 A/B audio DOM marker 保持、`currentTime=4.0`、暂停状态不变；新页面 `?job=` 恢复成功且 Tab 播放器可用；`external_requests=[]`、`console_errors=[]`、`page_errors=[]`。截图见 `docs/verification/e2e_00_upload.png` … `e2e_05_mode_b_result.png`。
+- 桌面 1440px 与移动 390px 通过 Playwright 检查：移动端文档宽度/视口宽度均 390px（无横向溢出），Tab 控件、进度条和“当前演奏音符”面板均在屏内；实测播放时显示 `正在演奏 G2 · 第 1 小节 · 第 4 拍 · G2 弦 · 0 品 · C 和弦五度`、`aria-valuenow=8.7`（对应滑块 87），截图 `docs/verification/mobile_tab_player.png`。E2E 自动化本身用 1440×1000。
 
 ### Guitar Pro 8 与人工验收清单
 
@@ -243,7 +244,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\test.ps1 -All     
 9. **音频格式与限制**：输入限 WAV/MP3/FLAC/M4A/OGG，默认 50 MB、1 秒–5 分钟，解码后统一 44.1 kHz 双声道 PCM16；不支持多轨工程文件/视频文件（视频只读取首条音频但扩展名会被拒）；解码/时长校验同步发生在 `POST /api/jobs`，模型工作只在 worker 中。
 10. **部署假设**：本地单用户、单 API 进程 + 默认单 worker；启动时把所有处于运行中阶段的任务标为失败（单实例假设），没有多租户鉴权/限流/任务取消/删除接口；适合 localhost，若要暴露公网需自行加认证/HTTPS/反向代理。`model` 初始化在 worker 进程内，处理多个任务可复用 OS 文件缓存但每个新 worker 冷启动仍需模型加载。CPU-only 环境无 GPU 优化。
 11. **GP8 未实测**：见上；所有 `.gp` 仅有 alphaTab 1.9.0 回读 + ZIP/GPIF 结构证据，不声称已在 Guitar Pro 8 桌面打开。
-12. **Tab 演奏预览是谱面合成试听**：使用 alphaTab 内置 MIDI 合成器 + 本地 SONiVOX SoundFont、`WebAudioScriptProcessor` 兼容输出，音色与页面中 `generated_bass.wav` 的本地合成器音色不同；只演奏当前目标贝斯线谱面（不是整首乐队混音），播放时间轴包含开头休止/小节取整（示例 20.55 秒音频的谱面演奏约 21.6 秒），可调速度/循环只影响预览，不改交付音频或 `.gp` 速度。浏览器自动播放策略通常要求用户先点击“播放谱面”；WebAudio 被禁用、音频设备异常或 SoundFont 缺失时播放器状态区会显示错误。无头 Chrome E2E 验证了合成器状态、进度、光标、暂停/跳转/停止与本地 SoundFont 加载，不评估实际扬声器响度/音色，桌面与移动设备的实际外放听感仍需人工验收。重新排谱会重建谱面播放器（A/B 音频播放器保持），刷新恢复后需重新点击播放（SoundFont 播放器自动重新就绪）。
+12. **Tab 演奏预览是谱面合成试听**：使用 alphaTab 内置 MIDI 合成器 + 本地 SONiVOX SoundFont、`WebAudioScriptProcessor` 兼容输出，音色与页面中 `generated_bass.wav` 的本地合成器音色不同；只演奏当前目标贝斯线谱面（不是整首乐队混音），播放时间轴包含开头休止/小节取整（示例 20.55 秒音频的谱面演奏约 21.6 秒），可调速度/循环只影响预览，不改交付音频或 `.gp` 速度。浏览器自动播放策略通常要求用户先点击“播放谱面”；WebAudio 被禁用、音频设备异常或 SoundFont 缺失时播放器状态区会显示错误。无头 Chrome E2E 验证了合成器状态、进度、光标、暂停/跳转/停止与本地 SoundFont 加载，不评估实际扬声器响度/音色，桌面与移动设备的实际外放听感仍需人工验收。重新排谱会重建谱面播放器（A/B 音频播放器保持），刷新恢复后需重新点击播放（SoundFont 播放器自动重新就绪）。**当前音符读数来自排谱后的 `score_json` 与 alphaTab tick 的映射，不是实时音高检测**：它显示记谱事件（含连音分段与休止），音名为 MIDI 十二平均律拼写，拍位四舍五入到 0.01 拍；速度变化时总时长显示当前速度下的播放时间轴（例如 1.5× 时约 0:14），进度百分比与音符定位仍按谱面位置一致。
 
 ## 目录结构
 

@@ -20,6 +20,13 @@ import soundfile as sf
 pytestmark = pytest.mark.e2e
 
 
+_NOTE_NAMES = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
+
+
+def _midi_note_name(midi: int) -> str:
+    return f"{_NOTE_NAMES[int(midi) % 12]}{int(midi) // 12 - 1}"
+
+
 def _free_port() -> int:
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
         sock.bind(("127.0.0.1", 0))
@@ -211,6 +218,13 @@ def test_browser_end_to_end_both_modes_upload_wait_audio_ab_tab_download_rescore
             )
             assert page.locator("#tab-play-label").inner_text() == "播放谱面"
             assert page.locator("#tab-stop-btn").is_enabled() and page.locator("#tab-speed").is_enabled() and page.locator("#tab-loop").is_enabled()
+            tab_idle_a = page.evaluate(
+                """() => ({tag:document.getElementById('tab-current-note-tag').textContent, note:document.getElementById('tab-current-note').textContent,
+                    detail:document.getElementById('tab-current-note-detail').textContent, aria:document.getElementById('tab-progress-bar').getAttribute('aria-valuenow'),
+                    fill:document.getElementById('tab-progress-fill').style.width, markers:document.querySelectorAll('#tab-progress-markers .tab-progress-marker').length})"""
+            )
+            assert tab_idle_a["tag"] == "待播放" and tab_idle_a["note"] == "准备就绪" and "小节" in tab_idle_a["detail"], tab_idle_a
+            assert tab_idle_a["aria"] == "0" and tab_idle_a["fill"] == "0%" and tab_idle_a["markers"] >= 1, tab_idle_a
             page.locator("#tab-play-btn").click()
             page.wait_for_function(
                 "document.getElementById('tab-play-btn').classList.contains('is-playing') && document.getElementById('tab-player-status').textContent.includes('正在演奏')",
@@ -221,11 +235,19 @@ def test_browser_end_to_end_both_modes_upload_wait_audio_ab_tab_download_rescore
                 """() => ({progress:Number(document.getElementById('tab-progress').value), current:document.getElementById('tab-current-time').textContent,
                     total:document.getElementById('tab-total-time').textContent, label:document.getElementById('tab-play-label').textContent,
                     pressed:document.getElementById('tab-play-btn').getAttribute('aria-pressed'), status:document.getElementById('tab-player-status').textContent,
-                    playerClass:document.getElementById('tab-play-btn').className})"""
+                    playerClass:document.getElementById('tab-play-btn').className,
+                    barAria:document.getElementById('tab-progress-bar').getAttribute('aria-valuenow'), fillWidth:document.getElementById('tab-progress-fill').style.width,
+                    thumbLeft:document.getElementById('tab-progress-thumb').style.left, barMarkers:document.querySelectorAll('#tab-progress-markers .tab-progress-marker').length,
+                    noteTag:document.getElementById('tab-current-note-tag').textContent, note:document.getElementById('tab-current-note').textContent,
+                    noteDetail:document.getElementById('tab-current-note-detail').textContent})"""
             )
             assert tab_playing_a["progress"] > 0 and tab_playing_a["current"] != "0:00", tab_playing_a
             assert tab_playing_a["label"] == "暂停演奏" and tab_playing_a["pressed"] == "true"
             assert "is-playing" in tab_playing_a["playerClass"] and "正在演奏" in tab_playing_a["status"]
+            assert 0 < float(tab_playing_a["barAria"]) <= 100 and float(tab_playing_a["fillWidth"].rstrip("%")) > 0, tab_playing_a
+            assert tab_playing_a["thumbLeft"] == tab_playing_a["fillWidth"] and tab_playing_a["barMarkers"] >= 1
+            assert tab_playing_a["noteTag"] in ("正在演奏", "延音", "休止"), tab_playing_a
+            assert "小节" in tab_playing_a["noteDetail"] and "拍" in tab_playing_a["noteDetail"], tab_playing_a
             page.locator("#tab-speed").select_option("1.5")
             page.wait_for_timeout(350)
             assert "1.5×" in page.locator("#tab-player-status").inner_text()
@@ -238,22 +260,43 @@ def test_browser_end_to_end_both_modes_upload_wait_audio_ab_tab_download_rescore
             )
             assert tab_paused_a["label"] == "播放谱面" and tab_paused_a["pressed"] == "false" and "已暂停" in tab_paused_a["status"]
             assert tab_paused_a["progress"] > 0
-            # Seek with the native range input while paused; time label should jump to roughly the midpoint.
-            page.evaluate(
-                """() => { const p=document.getElementById('tab-progress'); p.value='500'; p.dispatchEvent(new Event('input',{bubbles:true})); }"""
+            # Seek with the overlaid native range input to the middle of the first score note while paused.
+            # The custom progress bar and the "currently playing note" readout must identify that exact note.
+            score_a = requests.get(f"{base_url}/api/jobs/{job_a_id}/artifacts/score_json", timeout=20).json()
+            first_note_a, first_bar_a = next(
+                (event, bar) for bar in score_a["bars"] for event in bar["events"]
+                if event["kind"] == "note" and not event.get("tie_from_prev")
             )
-            page.wait_for_timeout(200)
-            tab_seek_a = page.evaluate("() => ({current:document.getElementById('tab-current-time').textContent, status:document.getElementById('tab-player-status').textContent})")
-            assert tab_seek_a["current"] != "0:00" and tab_seek_a["current"] != "0:01", tab_seek_a
+            note_a_value = round((first_note_a["start_tick"] + first_note_a["duration_ticks"] * 0.5) / score_a["total_ticks"] * 1000)
+            page.evaluate(
+                """(value) => { const p=document.getElementById('tab-progress'); p.value=String(value); p.dispatchEvent(new Event('input',{bubbles:true})); }""",
+                note_a_value,
+            )
+            page.wait_for_timeout(300)
+            tab_seek_a = page.evaluate(
+                """() => ({current:document.getElementById('tab-current-time').textContent, status:document.getElementById('tab-player-status').textContent,
+                    aria:document.getElementById('tab-progress-bar').getAttribute('aria-valuenow'), fillWidth:document.getElementById('tab-progress-fill').style.width,
+                    noteTag:document.getElementById('tab-current-note-tag').textContent, note:document.getElementById('tab-current-note').textContent,
+                    noteDetail:document.getElementById('tab-current-note-detail').textContent})"""
+            )
+            expected_note_a = _midi_note_name(first_note_a["midi"])
+            assert tab_seek_a["noteTag"] == "已暂停" and tab_seek_a["note"] == expected_note_a, (tab_seek_a, expected_note_a)
+            assert f"第 {first_bar_a['number']} 小节" in tab_seek_a["noteDetail"], tab_seek_a
+            assert f"第 {first_note_a['start_beat'] + 1:g} 拍" in tab_seek_a["noteDetail"], tab_seek_a
+            assert f"{first_note_a['string_name']} 弦" in tab_seek_a["noteDetail"] and f"{first_note_a['fret']} 品" in tab_seek_a["noteDetail"], tab_seek_a
+            assert abs(float(tab_seek_a["aria"]) - note_a_value / 10) <= 1.0 and tab_seek_a["fillWidth"] == f"{tab_seek_a['aria']}%", tab_seek_a
             page.locator(".score-card").screenshot(path=str(workspace_root / "test-results" / "e2e_01_mode_a_score.png"))
             page.locator("#tab-stop-btn").click()
             page.wait_for_timeout(220)
             tab_stopped_a = page.evaluate(
                 """() => ({current:document.getElementById('tab-current-time').textContent, progress:Number(document.getElementById('tab-progress').value),
-                    label:document.getElementById('tab-play-label').textContent, status:document.getElementById('tab-player-status').textContent})"""
+                    label:document.getElementById('tab-play-label').textContent, status:document.getElementById('tab-player-status').textContent,
+                    aria:document.getElementById('tab-progress-bar').getAttribute('aria-valuenow'), fillWidth:document.getElementById('tab-progress-fill').style.width,
+                    noteTag:document.getElementById('tab-current-note-tag').textContent, note:document.getElementById('tab-current-note').textContent})"""
             )
             assert tab_stopped_a["current"] == "0:00" and tab_stopped_a["progress"] == 0 and tab_stopped_a["label"] == "播放谱面"
             assert "停止" in tab_stopped_a["status"]
+            assert tab_stopped_a["aria"] == "0" and tab_stopped_a["fillWidth"] == "0%" and tab_stopped_a["noteTag"] == "待播放" and tab_stopped_a["note"] == "准备就绪"
             stems_text = page.locator("#download-groups").inner_text()
             for label in ("demo_band_stems.zip", "demo_band_bass.gp", "demo_band_vocals.wav", "demo_band_drums.wav", "demo_band_bass.wav", "demo_band_guitar.wav", "demo_band_piano.wav", "demo_band_other.wav"):
                 assert label in page.locator("#download-groups").inner_html() or label in stems_text, label
@@ -291,11 +334,12 @@ def test_browser_end_to_end_both_modes_upload_wait_audio_ab_tab_download_rescore
                 "native_play": play_result,
                 "score_svg_elements": svg_a,
                 "tab_playback": {
+                    "idle": tab_idle_a,
                     "playing": tab_playing_a,
                     "paused": tab_paused_a,
                     "seeked": tab_seek_a,
                     "stopped": tab_stopped_a,
-                    "ui": "alphaTab built-in synthesizer, local sonivox.sf2, native play/seek/stop controls",
+                    "ui": "alphaTab built-in synthesizer, local sonivox.sf2, custom progress bar + native range seek, real-time current-note readout",
                 },
                 "downloads": downloaded,
                 "warnings": [w["code"] for w in result_a["warnings"]],
@@ -409,10 +453,18 @@ def test_browser_end_to_end_both_modes_upload_wait_audio_ab_tab_download_rescore
                 """() => ({progress:Number(document.getElementById('tab-progress').value), current:document.getElementById('tab-current-time').textContent,
                     total:document.getElementById('tab-total-time').textContent, label:document.getElementById('tab-play-label').textContent,
                     pressed:document.getElementById('tab-play-btn').getAttribute('aria-pressed'), status:document.getElementById('tab-player-status').textContent,
-                    hasCursor:!!document.querySelector('#score-viewer .at-cursor-bar, #score-viewer .at-cursor-beat, #score-viewer .at-cursors')})"""
+                    hasCursor:!!document.querySelector('#score-viewer .at-cursor-bar, #score-viewer .at-cursor-beat, #score-viewer .at-cursors'),
+                    barAria:document.getElementById('tab-progress-bar').getAttribute('aria-valuenow'), fillWidth:document.getElementById('tab-progress-fill').style.width,
+                    thumbLeft:document.getElementById('tab-progress-thumb').style.left, barMarkers:document.querySelectorAll('#tab-progress-markers .tab-progress-marker').length,
+                    noteTag:document.getElementById('tab-current-note-tag').textContent, note:document.getElementById('tab-current-note').textContent,
+                    noteDetail:document.getElementById('tab-current-note-detail').textContent})"""
             )
             assert tab_playing_b["progress"] > 0 and tab_playing_b["current"] != "0:00", tab_playing_b
             assert tab_playing_b["label"] == "暂停演奏" and tab_playing_b["pressed"] == "true" and "正在演奏" in tab_playing_b["status"]
+            assert 0 < float(tab_playing_b["barAria"]) <= 100 and float(tab_playing_b["fillWidth"].rstrip("%")) > 0, tab_playing_b
+            assert tab_playing_b["thumbLeft"] == tab_playing_b["fillWidth"] and tab_playing_b["barMarkers"] >= 1
+            assert tab_playing_b["noteTag"] in ("正在演奏", "延音", "休止"), tab_playing_b
+            assert "小节" in tab_playing_b["noteDetail"] and "拍" in tab_playing_b["noteDetail"], tab_playing_b
             page.locator(".score-card").screenshot(path=str(workspace_root / "test-results" / "e2e_04_mode_b_score.png"))
             page.locator("#tab-play-btn").click()
             page.wait_for_function("!document.getElementById('tab-play-btn').classList.contains('is-playing')", timeout=8000)
@@ -421,6 +473,29 @@ def test_browser_end_to_end_both_modes_upload_wait_audio_ab_tab_download_rescore
                     pressed:document.getElementById('tab-play-btn').getAttribute('aria-pressed'), status:document.getElementById('tab-player-status').textContent})"""
             )
             assert tab_paused_b["label"] == "播放谱面" and tab_paused_b["pressed"] == "false" and "已暂停" in tab_paused_b["status"]
+            score_b = requests.get(f"{base_url}/api/jobs/{job_b_id}/artifacts/score_json", timeout=20).json()
+            first_note_b, first_bar_b = next(
+                (event, bar) for bar in score_b["bars"] for event in bar["events"]
+                if event["kind"] == "note" and not event.get("tie_from_prev")
+            )
+            note_b_value = round((first_note_b["start_tick"] + first_note_b["duration_ticks"] * 0.5) / score_b["total_ticks"] * 1000)
+            page.evaluate(
+                """(value) => { const p=document.getElementById('tab-progress'); p.value=String(value); p.dispatchEvent(new Event('input',{bubbles:true})); }""",
+                note_b_value,
+            )
+            page.wait_for_timeout(300)
+            tab_seek_b = page.evaluate(
+                """() => ({current:document.getElementById('tab-current-time').textContent, aria:document.getElementById('tab-progress-bar').getAttribute('aria-valuenow'),
+                    fillWidth:document.getElementById('tab-progress-fill').style.width, noteTag:document.getElementById('tab-current-note-tag').textContent,
+                    note:document.getElementById('tab-current-note').textContent, noteDetail:document.getElementById('tab-current-note-detail').textContent})"""
+            )
+            expected_note_b = _midi_note_name(first_note_b["midi"])
+            assert tab_seek_b["noteTag"] == "已暂停" and tab_seek_b["note"] == expected_note_b, (tab_seek_b, expected_note_b)
+            assert f"第 {first_bar_b['number']} 小节" in tab_seek_b["noteDetail"], tab_seek_b
+            assert f"第 {first_note_b['start_beat'] + 1:g} 拍" in tab_seek_b["noteDetail"], tab_seek_b
+            assert f"{first_note_b['string_name']} 弦" in tab_seek_b["noteDetail"] and f"{first_note_b['fret']} 品" in tab_seek_b["noteDetail"], tab_seek_b
+            assert f"{first_note_b['chord_symbol']} 和弦" in tab_seek_b["noteDetail"], tab_seek_b
+            assert abs(float(tab_seek_b["aria"]) - note_b_value / 10) <= 1.0 and tab_seek_b["fillWidth"] == f"{tab_seek_b['aria']}%", tab_seek_b
 
             # Mode B downloads: all required entries + direct PCM checks of downloaded WAV bytes.
             downloaded_b = {}
@@ -528,6 +603,7 @@ def test_browser_end_to_end_both_modes_upload_wait_audio_ab_tab_download_rescore
                 "tab_playback": {
                     "playing": tab_playing_b,
                     "paused": tab_paused_b,
+                    "seeked_to_note": tab_seek_b,
                     "rescored_score_player_ready": page.locator("#tab-play-btn").is_enabled(),
                     "restored_page_player_ready": restored_tab_ready,
                 },

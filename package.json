@@ -1,6 +1,6 @@
 {
   "name": "music2bass-gp-export",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "description": "Locked alphaTab CLI exporter/read-back validator for Music2Bass (not a frontend build step).",
   "type": "module",
