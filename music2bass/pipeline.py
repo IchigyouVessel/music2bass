@@ -36,6 +36,7 @@ from .database import (
 from .errors import AppError
 from .gp_export import export_and_validate_gp, inspect_gpif_container
 from .harmony import DEFAULT_HARMONY_CONFIG, HarmonyAnalyzer
+from .melody import DEFAULT_MELODY_CONFIG, arrange_melody_as_bass, transcribe_melody_sources
 from .scoring import build_score, parse_time_signature
 from .separator import separate_stems
 from .synth import DEFAULT_SYNTH_CONFIG, mix_accompaniment_and_bass, render_bassline
@@ -55,6 +56,7 @@ GENERIC_STAGE_ERRORS = {
     "transcribing": ("TRANSCRIPTION_FAILED", "贝斯转录阶段发生内部错误，任务未完成。"),
     "analyzing": ("HARMONY_ANALYSIS_FAILED", "节拍/和弦分析阶段发生内部错误，任务未完成。"),
     "generating_bass": ("BASS_GENERATION_FAILED", "规则型贝斯线生成阶段发生内部错误，任务未完成。"),
+    "arranging": ("ARRANGEMENT_FAILED", "主旋律改编为贝斯阶段发生内部错误，任务未完成。"),
     "mixing": ("MIXING_FAILED", "合成或混音阶段发生内部错误，任务未完成。"),
     "scoring": ("SCORING_FAILED", "量化、指法或排谱阶段发生内部错误，任务未完成。"),
     "exporting": ("GP_EXPORT_FAILED", "谱面导出或校验阶段发生内部错误，任务未完成。"),
@@ -92,6 +94,12 @@ def _score_titles(mode: str, filename: str) -> tuple[str, str, str]:
             "Music2Bass · 原贝斯转录",
             filename,
             "四弦贝斯 · 原贝斯转录",
+        )
+    if mode == "melody_bass":
+        return (
+            "Music2Bass · 主旋律 Bass 改编",
+            filename,
+            "四弦贝斯 · 主旋律改编",
         )
     return (
         "Music2Bass · Bass Version 改写",
@@ -211,6 +219,26 @@ ARTIFACT_SPECS: dict[str, dict[str, str]] = {
         "filename": "gp_validation.json",
         "description": "alphaTab 1.9.0 重新加载后的轨数、四弦定弦、Tab、节拍、逐音高/弦/品校验与 ZIP/GPIF 容器检查",
     },
+    "melody_json": {
+        "label": "主旋律提取 (melody.json)",
+        "type": "data",
+        "format": "json",
+        "group": "data",
+        "content_type": "application/json",
+        "relative_path": "melody.json",
+        "filename": "melody.json",
+        "description": "各候选旋律音轨的 Basic Pitch 音符、加权区间 DP 选出的主旋律路径、来源与置信度",
+    },
+    "arrangement_json": {
+        "label": "主旋律→贝斯改编报告 (arrangement.json)",
+        "type": "data",
+        "format": "json",
+        "group": "data",
+        "content_type": "application/json",
+        "relative_path": "arrangement.json",
+        "filename": "arrangement.json",
+        "description": "主旋律来源选择、音区映射（全局八度移调/逐音折叠）、改编后贝斯事件与警告",
+    },
 }
 
 
@@ -226,6 +254,8 @@ ARTIFACT_DOWNLOAD_SUFFIXES: dict[str, tuple[str, str]] = {
     "score_json": ("score", ".json"),
     "mix_report_json": ("mix_report", ".json"),
     "gp_validation_json": ("gp_validation", ".json"),
+    "melody_json": ("melody", ".json"),
+    "arrangement_json": ("arrangement", ".json"),
 }
 
 
@@ -314,12 +344,22 @@ def _register_success_artifacts(settings: Settings, job_id: str, mode: str, stem
         register_spec_artifact(settings, job_id, "notes_json")
         register_spec_artifact(settings, job_id, "score_json")
         register_spec_artifact(settings, job_id, "gp_validation_json")
-    else:
+    elif mode == "bass_remix":
         for name in ("bass_version", "generated_bass", "accompaniment"):
             register_spec_artifact(settings, job_id, name)
         register_spec_artifact(settings, job_id, "bass_gp")
         for name in ("notes_json", "harmony_json", "score_json", "mix_report_json", "gp_validation_json"):
             register_spec_artifact(settings, job_id, name)
+    elif mode == "melody_bass":
+        for name in ("bass_version", "generated_bass", "accompaniment", "bass_gp"):
+            register_spec_artifact(settings, job_id, name)
+        for name in (
+            "notes_json", "harmony_json", "melody_json", "arrangement_json",
+            "score_json", "mix_report_json", "gp_validation_json",
+        ):
+            register_spec_artifact(settings, job_id, name)
+    else:
+        raise AppError("UNKNOWN_MODE", f"未知任务模式：{mode}")
 
 
 def _fail_job(
@@ -360,6 +400,8 @@ def process_job(settings: Settings, job_id: str) -> bool:
     stems_dir = job_dir / "stems"
     notes_path = job_dir / "notes.json"
     harmony_path = job_dir / "harmony.json"
+    melody_path = job_dir / "melody.json"
+    arrangement_path = job_dir / "arrangement.json"
     score_path = job_dir / "score.json"
     gp_path = job_dir / "bass.gp"
     gp_report_path = job_dir / "gp_validation.json"
@@ -403,7 +445,7 @@ def process_job(settings: Settings, job_id: str) -> bool:
         _log(job_dir, f"job start mode={mode} worker_pid={os.getpid()}")
 
         # ---------- shared separation (real htdemucs_6s) ----------
-        if mode in ("stems", "bass_remix"):
+        if mode in ("stems", "bass_remix", "melody_bass"):
             set_stage("separating", max(5, int(job["progress"])))
         t = time.perf_counter()
         separation = separate_stems(
@@ -449,7 +491,7 @@ def process_job(settings: Settings, job_id: str) -> bool:
                 write_json_atomic(notes_path, empty_payload)
                 raise AppError(
                     "NO_BASS_DETECTED",
-                    "未检测到可记谱的贝斯音符（NO_BASS_DETECTED）。分离后的 bass 轨接近静音，建议改用「改写为 Bass Version」模式生成新的贝斯线；本次任务不会输出空谱。",
+                    "未检测到可记谱的贝斯音符（NO_BASS_DETECTED）。分离后的 bass 轨接近静音，建议改用「主旋律改成贝斯」提取主旋律改编，或改用「改写为 Bass Version」生成新的贝斯线；本次任务不会输出空谱。",
                     stage="transcribing",
                     details={"filtering": empty_payload["filtering"], "stem_rms": round(rms(bass_audio), 8)},
                 )
@@ -525,11 +567,22 @@ def process_job(settings: Settings, job_id: str) -> bool:
                 if stem_sr != sr or stem_audio.shape[0] != frame_count:
                     raise AppError("HARMONY_ANALYSIS_FAILED", f"非贝斯 stem {name} 与原曲时间长度不一致，无法分析。")
                 non_bass_audio[name] = stem_audio
+            # Chord/chroma analysis uses the non-bass harmonic stems (no old bass, no
+            # drums); beat tracking still uses the complete original for a stable groove.
+            harmonic_names = [name for name in non_bass_names if name != "drums"]
+            if harmonic_names:
+                harmonic_mix = np.zeros_like(non_bass_audio[harmonic_names[0]], dtype=np.float32)
+                for name in harmonic_names:
+                    harmonic_mix += non_bass_audio[name]
+            else:
+                harmonic_mix = original_audio
             harmony_config = replace(
                 DEFAULT_HARMONY_CONFIG,
                 sample_rate=settings.harmony_sr,
-                harmony_confidence_threshold=settings.harmony_confidence_threshold,
-                key_confidence_threshold=settings.key_confidence_threshold,
+                # Melody adaptation only needs the beat grid; chord confidence must not
+                # block an otherwise valid melody arrangement. It is used as context only.
+                harmony_confidence_threshold=0.0 if mode == "melody_bass" else settings.harmony_confidence_threshold,
+                key_confidence_threshold=0.0 if mode == "melody_bass" else settings.key_confidence_threshold,
             )
             t = time.perf_counter()
             try:
@@ -537,7 +590,11 @@ def process_job(settings: Settings, job_id: str) -> bool:
                 # complete chord/bass information). The mix/accompaniment below uses only the
                 # separated non-bass stems; the original bass is never included there.
                 harmony = HarmonyAnalyzer(harmony_config).analyze(
-                    original_audio, sample_rate=sr, duration_sec=duration_sec
+                    original_audio,
+                    sample_rate=sr,
+                    duration_sec=duration_sec,
+                    chord_audio=harmonic_mix,
+                    chord_sample_rate=sr,
                 )
             except AppError as exc:
                 write_json_atomic(
@@ -569,46 +626,121 @@ def process_job(settings: Settings, job_id: str) -> bool:
                 "assumptions": harmony["assumptions"],
                 "first_downbeat_sec": harmony["first_downbeat_sec"],
                 "downbeat_phase": harmony["downbeat_phase"],
+                "chroma_source": (harmony.get("analysis") or {}).get("chroma_source"),
             }
             update_job(settings, job_id, bpm=bpm, time_signature=time_signature, key_estimate=key_estimate)
             persist_meta()
 
-            # ---------- Mode B: deterministic bassline generation ----------
-            set_stage("generating_bass", STAGE_PROGRESS["generating_bass"])
-            t = time.perf_counter()
-            generation = BasslineGenerator(DEFAULT_BASSLINE_CONFIG).generate(
-                beat_times_sec=harmony["beat_times_sec"],
-                downbeat_times_sec=harmony["downbeat_times_sec"],
-                time_signature=time_signature,
-                chords=harmony["chords"],
-                duration_sec=duration_sec,
-                key=harmony["key"],
-            )
-            timings["generating_bass"] = round(time.perf_counter() - t, 3)
-            add_warnings(generation["warnings"])
-            notes_for_score = generation["notes"]
-            notes_payload = {
-                "version": 1,
-                "format": "music2bass-notes-v1",
-                "mode": "bass_remix",
-                "source": "BasslineGenerator",
-                "duration_sec": duration_sec,
-                "notes": notes_for_score,
-                "generation": generation["meta"],
-                "harmony_ref": "harmony.json",
-                "warnings": generation["warnings"],
-            }
-            write_json_atomic(notes_path, notes_payload)
-            notes_sha = sha256_file(notes_path)
-            notes_source = "BasslineGenerator 规则生成事件（直接用于合成与排谱）"
-            meta["generation"] = generation["meta"]
-            meta["notes"] = {
-                "path": "notes.json",
-                "sha256": notes_sha,
-                "note_count": len(notes_for_score),
-                "source": "BasslineGenerator rule-based events (same events feed synth and score)",
-            }
-            persist_meta()
+            if mode == "bass_remix":
+                # ---------- Mode B: deterministic bassline generation ----------
+                set_stage("generating_bass", STAGE_PROGRESS["generating_bass"])
+                t = time.perf_counter()
+                generation = BasslineGenerator(DEFAULT_BASSLINE_CONFIG).generate(
+                    beat_times_sec=harmony["beat_times_sec"],
+                    downbeat_times_sec=harmony["downbeat_times_sec"],
+                    time_signature=time_signature,
+                    chords=harmony["chords"],
+                    duration_sec=duration_sec,
+                    key=harmony["key"],
+                )
+                timings["generating_bass"] = round(time.perf_counter() - t, 3)
+                add_warnings(generation["warnings"])
+                notes_for_score = generation["notes"]
+                notes_payload = {
+                    "version": 1,
+                    "format": "music2bass-notes-v1",
+                    "mode": "bass_remix",
+                    "source": "BasslineGenerator",
+                    "duration_sec": duration_sec,
+                    "notes": notes_for_score,
+                    "generation": generation["meta"],
+                    "harmony_ref": "harmony.json",
+                    "warnings": generation["warnings"],
+                }
+                write_json_atomic(notes_path, notes_payload)
+                notes_sha = sha256_file(notes_path)
+                notes_source = "BasslineGenerator 规则生成事件（直接用于合成与排谱）"
+                meta["generation"] = generation["meta"]
+                meta["notes"] = {
+                    "path": "notes.json",
+                    "sha256": notes_sha,
+                    "note_count": len(notes_for_score),
+                    "source": "BasslineGenerator rule-based events (same events feed synth and score)",
+                }
+                persist_meta()
+            else:
+                # ---------- Mode C: melody extraction -> bass adaptation ----------
+                if float(harmony.get("harmony_confidence") or 0.0) < 0.5:
+                    add_warnings(
+                        [
+                            {
+                                "code": "MELODY_HARMONY_LOW_CONFIDENCE",
+                                "message": "和弦/调性置信度较低：主旋律改编仍会继续，但和弦标签不附加到贝斯音符，BPM/拍号网格需试听核对。",
+                                "details": {
+                                    "harmony_confidence": harmony.get("harmony_confidence"),
+                                    "key_estimate": harmony.get("key_estimate"),
+                                },
+                            }
+                        ]
+                    )
+                set_stage("transcribing", STAGE_PROGRESS["transcribing"])
+                t = time.perf_counter()
+                melody_sources = transcribe_melody_sources(
+                    settings,
+                    {name: stem_paths[name] for name in stem_names if name in DEFAULT_MELODY_CONFIG.source_stems},
+                    duration_sec=duration_sec,
+                    config=DEFAULT_MELODY_CONFIG,
+                    progress_callback=lambda p: set_progress(max(60, min(67, 60 + int(p * 0.07)))),
+                    stem_rms={item["name"]: float(item["rms"]) for item in separation["separator"]["stems"]},
+                )
+                timings["transcribing"] = round(time.perf_counter() - t, 3)
+                add_warnings(melody_sources["warnings"])
+                persist_meta()
+
+                set_stage("arranging", STAGE_PROGRESS["arranging"])
+                t = time.perf_counter()
+                arrangement = arrange_melody_as_bass(
+                    melody_sources,
+                    harmony=harmony,
+                    duration_sec=duration_sec,
+                    config=DEFAULT_MELODY_CONFIG,
+                )
+                timings["arranging"] = round(time.perf_counter() - t, 3)
+                add_warnings(arrangement["warnings"])
+                write_json_atomic(melody_path, arrangement["melody"])
+                write_json_atomic(arrangement_path, arrangement["arrangement"])
+                notes_for_score = arrangement["notes"]
+                notes_payload = {
+                    "version": 1,
+                    "format": "music2bass-notes-v1",
+                    "mode": "melody_bass",
+                    "source": "MelodyBassArranger",
+                    "duration_sec": duration_sec,
+                    "notes": notes_for_score,
+                    "generation": arrangement["meta"],
+                    "melody_ref": "melody.json",
+                    "arrangement_ref": "arrangement.json",
+                    "harmony_ref": "harmony.json",
+                    "warnings": arrangement["warnings"],
+                }
+                write_json_atomic(notes_path, notes_payload)
+                notes_sha = sha256_file(notes_path)
+                notes_source = "主旋律提取 → 上声部加权区间 DP → 贝斯音区折叠（直接用于合成与排谱）"
+                meta["arrangement"] = arrangement["meta"]
+                meta["melody"] = {
+                    "path": "melody.json",
+                    "source_stem": arrangement["meta"]["source_stem"],
+                    "candidate_stems": [item["stem"] for item in arrangement["meta"]["candidate_scores"]],
+                    "selected_melody_count": arrangement["meta"]["source_melody_count"],
+                    "excluded": arrangement["melody"].get("excluded", {}),
+                }
+                meta["notes"] = {
+                    "path": "notes.json",
+                    "sha256": notes_sha,
+                    "note_count": len(notes_for_score),
+                    "source": "MelodyBassArranger: main-melody transcription -> octave adaptation (same events feed synth and score)",
+                }
+                persist_meta()
 
             # ---------- Mode B: synthesis + gain-safe mix ----------
             set_stage("mixing", STAGE_PROGRESS["mixing"])

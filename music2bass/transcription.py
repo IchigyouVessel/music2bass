@@ -357,7 +357,7 @@ def transcribe_bass_stem(
     if not notes:
         raise AppError(
             "NO_BASS_DETECTED",
-            "未检测到可记谱的贝斯音符（NO_BASS_DETECTED）。建议改用「改写为 Bass Version」模式生成新的贝斯线；"
+            "未检测到可记谱的贝斯音符（NO_BASS_DETECTED）。建议改用「主旋律改成贝斯」提取主旋律改编，或改用「改写为 Bass Version」模式生成新的贝斯线；"
             "本次任务不会输出空谱，也不会宣称成功。",
             details={"filtering": filtering, "model": meta},
         )
@@ -367,4 +367,3 @@ def transcribe_bass_stem(
         "filtering": filtering,
         "meta": meta,
     }
-

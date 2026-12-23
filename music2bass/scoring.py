@@ -380,7 +380,10 @@ def _split_duration(ticks: int) -> list[int]:
 
 def _extra_note_fields(source: dict[str, Any]) -> dict[str, Any]:
     extras: dict[str, Any] = {}
-    for key in ("role", "rule", "chord_symbol", "chord_root", "chord_quality", "chord_confidence"):
+    for key in (
+        "role", "rule", "chord_symbol", "chord_root", "chord_quality", "chord_confidence",
+        "melody_source_stem", "melody_source_midi", "melody_octave_shift", "arrangement_index",
+    ):
         if key in source:
             extras[key] = source[key]
     return extras

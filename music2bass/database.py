@@ -17,6 +17,7 @@ RUNNING_STATUSES = {
     "transcribing",
     "analyzing",
     "generating_bass",
+    "arranging",
     "mixing",
     "scoring",
     "exporting",
@@ -91,19 +92,13 @@ def transaction(settings: Settings) -> Iterator[sqlite3.Connection]:
         conn.close()
 
 
-def init_db(settings: Settings) -> None:
-    settings.data_dir.mkdir(parents=True, exist_ok=True)
-    settings.jobs_dir.mkdir(parents=True, exist_ok=True)
-    settings.tmp_dir.mkdir(parents=True, exist_ok=True)
-    settings.logs_dir.mkdir(parents=True, exist_ok=True)
-    conn = connect(settings)
-    try:
-        conn.execute("PRAGMA journal_mode = WAL")
-        conn.execute(
-            """
-            CREATE TABLE IF NOT EXISTS jobs (
+def _create_jobs_table_sql(table_name: str = "jobs") -> str:
+    if table_name not in ("jobs", "jobs_mode_v013"):
+        raise ValueError("unexpected jobs migration table name")
+    return f"""
+            CREATE TABLE IF NOT EXISTS {table_name} (
                 id TEXT PRIMARY KEY,
-                mode TEXT NOT NULL CHECK (mode IN ('stems', 'bass_remix')),
+                mode TEXT NOT NULL CHECK (mode IN ('stems', 'bass_remix', 'melody_bass')),
                 original_filename TEXT NOT NULL,
                 input_ext TEXT NOT NULL,
                 duration_sec REAL NOT NULL,
@@ -121,7 +116,7 @@ def init_db(settings: Settings) -> None:
                 note_count INTEGER,
                 stem_count INTEGER,
                 worker_pid INTEGER,
-                meta_json TEXT NOT NULL DEFAULT '{}',
+                meta_json TEXT NOT NULL DEFAULT '{{}}',
                 created_at TEXT NOT NULL,
                 updated_at TEXT NOT NULL,
                 started_at TEXT,
@@ -129,7 +124,52 @@ def init_db(settings: Settings) -> None:
                 score_revision INTEGER NOT NULL DEFAULT 0
             )
             """
-        )
+
+
+def _migrate_jobs_mode_check(conn: sqlite3.Connection) -> None:
+    """Add the melody_bass mode to pre-v0.1.3 databases without losing jobs/artifacts."""
+    row = conn.execute("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'jobs'").fetchone()
+    if not row or not row["sql"] or "melody_bass" in row["sql"]:
+        return
+    job_columns = [
+        "id", "mode", "original_filename", "input_ext", "duration_sec", "status",
+        "stage", "progress", "error_code", "error_stage", "error_message",
+        "error_details_json", "warnings_json", "bpm", "time_signature", "key_estimate",
+        "note_count", "stem_count", "worker_pid", "meta_json", "created_at",
+        "updated_at", "started_at", "finished_at", "score_revision",
+    ]
+    columns_sql = ", ".join(job_columns)
+    conn.execute("PRAGMA foreign_keys = OFF")
+    try:
+        conn.execute("BEGIN IMMEDIATE")
+        try:
+            conn.execute(_create_jobs_table_sql("jobs_mode_v013"))
+            conn.execute(
+                f"INSERT INTO jobs_mode_v013 ({columns_sql}) SELECT {columns_sql} FROM jobs"
+            )
+            conn.execute("DROP TABLE jobs")
+            conn.execute("ALTER TABLE jobs_mode_v013 RENAME TO jobs")
+            conn.execute(
+                "CREATE INDEX IF NOT EXISTS idx_jobs_queue ON jobs(status, created_at)"
+            )
+            conn.execute("COMMIT")
+        except Exception:
+            conn.execute("ROLLBACK")
+            raise
+    finally:
+        conn.execute("PRAGMA foreign_keys = ON")
+
+
+def init_db(settings: Settings) -> None:
+    settings.data_dir.mkdir(parents=True, exist_ok=True)
+    settings.jobs_dir.mkdir(parents=True, exist_ok=True)
+    settings.tmp_dir.mkdir(parents=True, exist_ok=True)
+    settings.logs_dir.mkdir(parents=True, exist_ok=True)
+    conn = connect(settings)
+    try:
+        conn.execute("PRAGMA journal_mode = WAL")
+        conn.execute(_create_jobs_table_sql("jobs"))
+        _migrate_jobs_mode_check(conn)
         conn.execute(
             "CREATE INDEX IF NOT EXISTS idx_jobs_queue ON jobs(status, created_at)"
         )

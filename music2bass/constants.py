@@ -1,10 +1,11 @@
 from __future__ import annotations
 
-MODES = ("stems", "bass_remix")
+MODES = ("stems", "bass_remix", "melody_bass")
 
 MODE_LABELS = {
     "stems": "分离音轨",
     "bass_remix": "改写为 Bass Version",
+    "melody_bass": "主旋律改成贝斯",
 }
 
 STAGES_BY_MODE = {
@@ -19,14 +20,26 @@ STAGES_BY_MODE = {
         "exporting",
         "succeeded",
     ],
+    "melody_bass": [
+        "queued",
+        "separating",
+        "analyzing",
+        "transcribing",
+        "arranging",
+        "mixing",
+        "scoring",
+        "exporting",
+        "succeeded",
+    ],
 }
 
 STAGE_LABELS = {
     "queued": "排队等待",
     "separating": "分离音轨",
-    "transcribing": "转录贝斯",
+    "transcribing": "音高转录",
     "analyzing": "分析节拍与和弦",
     "generating_bass": "生成新贝斯线",
+    "arranging": "主旋律改编为贝斯",
     "mixing": "合成并混音",
     "scoring": "量化与指法",
     "exporting": "导出并校验谱面",
@@ -40,6 +53,7 @@ STAGE_PROGRESS = {
     "transcribing": 60,
     "analyzing": 56,
     "generating_bass": 68,
+    "arranging": 68,
     "mixing": 78,
     "scoring": 90,
     "exporting": 95,
@@ -73,4 +87,3 @@ def note_name(midi: int) -> str:
 
 def mode_label(mode: str) -> str:
     return MODE_LABELS.get(mode, mode)
-

@@ -51,6 +51,8 @@ def separate_stems(
         raise AppError("SEPARATION_FAILED", "原曲预览 WAV 的采样率不是 44.1 kHz，无法分轨。")
     target_frames = int(audio.shape[0])
     warnings: list[dict[str, Any]] = []
+    effective_shifts = max(1, int(settings.demucs_shifts))
+    effective_overlap = min(0.9, max(0.0, float(settings.demucs_overlap)))
     device = settings.demucs_device
     if device.startswith("cuda") and not torch.cuda.is_available():
         warnings.append(
@@ -71,7 +73,7 @@ def separate_stems(
             models = max(1, int(info.get("models", 1)))
             model_idx = int(info.get("model_idx_in_bag", 0))
             shift_idx = int(info.get("shift_idx", 0))
-            shifts = max(1, int(settings.demucs_shifts))
+            shifts = effective_shifts
             fraction = (shift_idx * models + model_idx + min(1.0, offset / audio_length)) / (models * shifts)
             progress_callback(max(5, min(55, 5 + int(50 * fraction))))
         except Exception:
@@ -79,11 +81,13 @@ def separate_stems(
 
     started = time.perf_counter()
     try:
+        # Keep the shift-ensemble reproducible across retries/runs.
+        torch.manual_seed(0)
         separator = demucs_api.Separator(
             model=settings.demucs_model,
             device=device,
-            shifts=settings.demucs_shifts,
-            overlap=settings.demucs_overlap,
+            shifts=effective_shifts,
+            overlap=effective_overlap,
             split=True,
             jobs=0,
             progress=False,
@@ -205,8 +209,10 @@ def separate_stems(
             "device": device,
             "requested_device": settings.demucs_device,
             "cuda_available": bool(torch.cuda.is_available()),
-            "shifts": settings.demucs_shifts,
-            "overlap": settings.demucs_overlap,
+            "shifts": effective_shifts,
+            "overlap": effective_overlap,
+            "quality_profile": "enhanced_shift_ensemble" if effective_shifts >= 2 else "standard_single_shift",
+            "shift_ensemble_seed": 0,
             "inference_seconds": round(elapsed, 3),
             "target_frames": target_frames,
             "sample_rate": settings.sample_rate,
@@ -219,4 +225,3 @@ def separate_stems(
         "stem_paths": {k: str(v) for k, v in stem_paths.items()},
     }
     return info
-

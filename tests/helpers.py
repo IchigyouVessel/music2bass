@@ -85,7 +85,7 @@ def fake_separation(
             "demucs_version": "fake-test",
             "torch_version": "fake-test",
             "device": "cpu",
-            "shifts": 1,
+            "shifts": 2,
             "overlap": 0.25,
             "inference_seconds": 0.0,
             "target_frames": frames,
@@ -149,7 +149,7 @@ def fake_harmony_payload(duration_sec: float = FAKE_DURATION) -> dict[str, Any]:
         "conservative_mode": False, "low_confidence": False,
         "thresholds": {"harmony_confidence": 0.5, "key_confidence": 0.45},
         "assumptions": ["fake deterministic harmony for pipeline tests"],
-        "warnings": [], "analysis": {"sampled_slots": len(chords), "chroma": "fake"},
+        "warnings": [], "analysis": {"sampled_slots": len(chords), "chroma": "fake", "chroma_source": "non_bass_harmonic_stems"},
     }
 
 
@@ -157,8 +157,41 @@ class FakeHarmonyAnalyzer:
     def __init__(self, config):
         self.config = config
 
-    def analyze(self, audio, *, sample_rate: int, duration_sec: Optional[float] = None):
+    def analyze(self, audio, *, sample_rate: int, duration_sec: Optional[float] = None, chord_audio=None, chord_sample_rate=None):
         return fake_harmony_payload(float(duration_sec or FAKE_DURATION))
+
+
+FAKE_MELODY_NOTES = [
+    {"start_sec": 0.0, "end_sec": 0.65, "midi": 69, "velocity": 100, "confidence": 0.9, "amplitude": 0.9, "source": "basic_pitch_onnx", "source_stem": "vocals"},
+    {"start_sec": 0.8, "end_sec": 1.75, "midi": 76, "velocity": 98, "confidence": 0.88, "amplitude": 0.88, "source": "basic_pitch_onnx", "source_stem": "vocals"},
+    {"start_sec": 1.95, "end_sec": 2.7, "midi": 72, "velocity": 94, "confidence": 0.83, "amplitude": 0.83, "source": "basic_pitch_onnx", "source_stem": "vocals"},
+    {"start_sec": 2.9, "end_sec": 3.8, "midi": 74, "velocity": 96, "confidence": 0.86, "amplitude": 0.86, "source": "basic_pitch_onnx", "source_stem": "vocals"},
+    {"start_sec": 4.0, "end_sec": 5.2, "midi": 76, "velocity": 97, "confidence": 0.87, "amplitude": 0.87, "source": "basic_pitch_onnx", "source_stem": "vocals"},
+]
+
+
+def fake_melody_sources(settings, stem_paths, *, duration_sec, config, progress_callback=None, stem_rms=None):
+    if progress_callback:
+        progress_callback(35)
+        progress_callback(100)
+    notes = [dict(note) for note in FAKE_MELODY_NOTES if note["start_sec"] < duration_sec]
+    return {
+        "sources": [
+            {
+                "stem": "vocals",
+                "label": "人声",
+                "notes": notes,
+                "stats": {"raw_events": len(notes) + 3, "candidates": len(notes)},
+                "rms": 0.08,
+                "eligible": True,
+                "meta": {"model": "fake-melody-basic-pitch", "inference_seconds": 0.0},
+            }
+        ],
+        "excluded": {"piano": "rms_below_floor:0.001<0.0016", "guitar": "rms_below_floor:0", "other": "rms_below_floor:0"},
+        "rms": {"vocals": 0.08, "piano": 0.001, "guitar": 0.0, "other": 0.0},
+        "rms_floor": 0.0016,
+        "warnings": [],
+    }
 
 
 def install_fake_pipeline(monkeypatch, *, silent_bass: bool = False) -> None:
@@ -169,6 +202,7 @@ def install_fake_pipeline(monkeypatch, *, silent_bass: bool = False) -> None:
 
     monkeypatch.setattr(pipeline, "separate_stems", _separate)
     monkeypatch.setattr(pipeline, "transcribe_bass_stem", fake_transcribe)
+    monkeypatch.setattr(pipeline, "transcribe_melody_sources", fake_melody_sources)
     monkeypatch.setattr(pipeline, "HarmonyAnalyzer", FakeHarmonyAnalyzer)
 
 

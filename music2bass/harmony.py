@@ -259,6 +259,8 @@ class HarmonyAnalyzer:
         *,
         sample_rate: int,
         duration_sec: Optional[float] = None,
+        chord_audio: Optional[np.ndarray] = None,
+        chord_sample_rate: Optional[int] = None,
     ) -> dict[str, Any]:
         cfg = self.config
         sr = cfg.sample_rate
@@ -276,6 +278,35 @@ class HarmonyAnalyzer:
         duration = min(duration, len(y) / sr)
         if duration < 1.0 or float(np.sqrt(np.mean(np.square(y, dtype=np.float64)))) < 1e-5:
             raise AppError("HARMONY_UNRELIABLE", "伴奏过短或为静音，无法识别节拍、和弦与调性。")
+        # Beat tracking uses the complete original mix (including drums/old bass), while
+        # harmony chroma can come from the separated non-bass harmonic stems. Removing the
+        # old bass and drums avoids biasing chord/quality estimates toward the bass line
+        # that is about to be replaced.
+        chroma_y = y
+        chroma_source = "original_mix_fallback" if chord_audio is not None else "original_mix"
+        if chord_audio is not None:
+            try:
+                chord_arr = np.asarray(chord_audio, dtype=np.float32)
+                if chord_arr.ndim == 2:
+                    chord_y = chord_arr.mean(axis=1)
+                elif chord_arr.ndim == 1:
+                    chord_y = chord_arr
+                else:
+                    raise ValueError("invalid chord audio dimensions")
+                chord_y = np.ascontiguousarray(chord_y, dtype=np.float32)
+                c_sr = int(chord_sample_rate or sample_rate)
+                if c_sr != sr:
+                    chord_y = librosa.resample(chord_y, orig_sr=c_sr, target_sr=sr, res_type="soxr_hq")
+                chord_y = chord_y[: len(y)]
+                if (
+                    chord_y.size >= int(0.5 * sr)
+                    and float(np.sqrt(np.mean(np.square(chord_y, dtype=np.float64)))) >= 1e-5
+                ):
+                    chroma_y = np.ascontiguousarray(chord_y, dtype=np.float32)
+                    chroma_source = "non_bass_harmonic_stems"
+            except Exception:
+                chroma_y = y
+                chroma_source = "original_mix_fallback"
         hop = cfg.hop_length
         warnings: list[dict[str, Any]] = []
         assumptions = [
@@ -285,8 +316,12 @@ class HarmonyAnalyzer:
             "和弦由 librosa chroma_cqt、24 个大/小三和弦模板、半小节（2 拍）时窗与 Viterbi 平滑识别。",
             "低置信度时仅当调性中心可靠才退化为调性主和弦的保守根音/五度；否则任务失败。",
         ]
+        if chroma_source == "non_bass_harmonic_stems":
+            assumptions.append(
+                "和弦/调性色度来自分离后的非贝斯、非鼓谐波 stem 混合；节拍与下拍重音仍来自完整原曲混音。"
+            )
         try:
-            chroma = librosa.feature.chroma_cqt(y=y, sr=sr, hop_length=hop)
+            chroma = librosa.feature.chroma_cqt(y=chroma_y, sr=sr, hop_length=hop)
             chroma = np.asarray(chroma, dtype=np.float64)
             frame_times = librosa.frames_to_time(np.arange(chroma.shape[1]), sr=sr, hop_length=hop)
             chroma_mean = np.mean(chroma[:, frame_times < duration], axis=1)
@@ -432,6 +467,24 @@ class HarmonyAnalyzer:
             emissions[i] = scores
             slot_scores.append((best, margin))
             slot_confidences.append(_confidence_from_scores(best, margin))
+        # Gentle key-aware prior: favour triads whose root/third/fifth belong to the
+        # estimated key, weighted by key confidence. This reduces spurious out-of-key
+        # chord switches in noisy mixes without forcing every bar to the tonic.
+        key_scale_steps = (0, 2, 4, 5, 7, 9, 11) if key["mode"] == "major" else (0, 2, 3, 5, 7, 8, 10)
+        key_pcs = {(int(key["tonic_pc"]) + step) % 12 for step in key_scale_steps}
+        key_strength = max(0.0, min(1.0, float(key.get("confidence", 0.0))))
+        key_prior = np.zeros(len(CHORD_STATES), dtype=np.float64)
+        for state_index, (state_root, state_quality) in enumerate(CHORD_STATES):
+            third = (state_root + (4 if state_quality == "major" else 3)) % 12
+            fifth = (state_root + 7) % 12
+            diatonic = (
+                0.035 * float(state_root in key_pcs)
+                + 0.015 * float(third in key_pcs)
+                + 0.015 * float(fifth in key_pcs)
+            )
+            key_prior[state_index] = diatonic * key_strength
+        if key_strength > 0.0:
+            emissions = emissions + key_prior[None, :]
         path = _viterbi_chords(emissions, cfg.viterbi_stay_bonus)
 
         merged: list[dict[str, Any]] = []
@@ -533,7 +586,10 @@ class HarmonyAnalyzer:
             "assumptions": assumptions,
             "analysis": {
                 "chroma": "librosa.feature.chroma_cqt",
+                "chroma_source": chroma_source,
+                "chroma_source_fallback": "original_mix" if chroma_source == "original_mix_fallback" else None,
                 "chord_templates": "24 major/minor triads, weights root=1.0 third=0.85 fifth=0.9",
+                "key_prior": "diatonic triad root/third/fifth prior weighted by key confidence",
                 "slot_granularity": "half-bar for even >=4 numerator, otherwise whole bar; plus leading pre-roll",
                 "smoothing": f"Viterbi, stay bonus {cfg.viterbi_stay_bonus}",
                 "bpm_estimator_tempo": float(np.atleast_1d(tempo_raw)[0]),

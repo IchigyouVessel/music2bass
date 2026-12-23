@@ -9,31 +9,31 @@
   "first_downbeat_sec": 0.6,
   "downbeat_phase": 1,
   "downbeat_phase_scores": [
-    7.056,
-    7.7249,
-    7.3399,
-    5.8217
+    6.9045,
+    8.1652,
+    7.2433,
+    5.9157
   ],
   "downbeat_phase_details": [
     {
       "onset_accent_mean": 6.836586,
-      "chroma_change_mean": 0.043878,
-      "combined": 7.055975
+      "chroma_change_mean": 0.01358,
+      "combined": 6.904487
     },
     {
       "onset_accent_mean": 6.204174,
-      "chroma_change_mean": 0.304146,
-      "combined": 7.724906
+      "chroma_change_mean": 0.392215,
+      "combined": 8.165248
     },
     {
       "onset_accent_mean": 7.197399,
-      "chroma_change_mean": 0.028502,
-      "combined": 7.33991
+      "chroma_change_mean": 0.009184,
+      "combined": 7.243319
     },
     {
       "onset_accent_mean": 5.699785,
-      "chroma_change_mean": 0.024387,
-      "combined": 5.821718
+      "chroma_change_mean": 0.043191,
+      "combined": 5.915738
     }
   ],
   "time_signature": "4/4",
@@ -130,12 +130,12 @@
     "mode": "major",
     "label": "C major",
     "confidence": 1.0,
-    "profile_correlation": 0.863344,
+    "profile_correlation": 0.93301,
     "runner_up": {
       "label": "A minor",
-      "correlation": 0.704757
+      "correlation": 0.802237
     },
-    "margin": 0.158587
+    "margin": 0.130773
   },
   "key_estimate": "C major",
   "chords": [
@@ -146,7 +146,7 @@
       "root_pc": 0,
       "quality": "major",
       "symbol": "C",
-      "confidence": 0.694328,
+      "confidence": 0.873295,
       "conservative": false,
       "template": "major_triad"
     },
@@ -157,7 +157,7 @@
       "root_pc": 9,
       "quality": "minor",
       "symbol": "Am",
-      "confidence": 0.765428,
+      "confidence": 1.0,
       "conservative": false,
       "template": "minor_triad"
     },
@@ -168,7 +168,7 @@
       "root_pc": 5,
       "quality": "major",
       "symbol": "F",
-      "confidence": 0.721022,
+      "confidence": 1.0,
       "conservative": false,
       "template": "major_triad"
     },
@@ -179,7 +179,7 @@
       "root_pc": 7,
       "quality": "major",
       "symbol": "G",
-      "confidence": 0.723518,
+      "confidence": 1.0,
       "conservative": false,
       "template": "major_triad"
     },
@@ -190,7 +190,7 @@
       "root_pc": 0,
       "quality": "major",
       "symbol": "C",
-      "confidence": 0.799093,
+      "confidence": 1.0,
       "conservative": false,
       "template": "major_triad"
     },
@@ -201,7 +201,7 @@
       "root_pc": 9,
       "quality": "minor",
       "symbol": "Am",
-      "confidence": 0.767731,
+      "confidence": 1.0,
       "conservative": false,
       "template": "minor_triad"
     },
@@ -212,7 +212,7 @@
       "root_pc": 5,
       "quality": "major",
       "symbol": "F",
-      "confidence": 0.719044,
+      "confidence": 1.0,
       "conservative": false,
       "template": "major_triad"
     },
@@ -223,12 +223,12 @@
       "root_pc": 7,
       "quality": "major",
       "symbol": "G",
-      "confidence": 0.625546,
+      "confidence": 0.840392,
       "conservative": false,
       "template": "major_triad"
     }
   ],
-  "harmony_confidence": 0.72231,
+  "harmony_confidence": 0.957037,
   "key_confidence": 1.0,
   "conservative_mode": false,
   "low_confidence": false,
@@ -241,11 +241,15 @@
     "BPM 来自 librosa.beat.beat_track 跟踪后的线性回归，并四舍五入为整数以匹配 Guitar Pro 速度。",
     "首拍来自拍点回归线截距；下拍相位由 onset 强拍重音与拍同步 chroma 和声变化联合评分决定。",
     "和弦由 librosa chroma_cqt、24 个大/小三和弦模板、半小节（2 拍）时窗与 Viterbi 平滑识别。",
-    "低置信度时仅当调性中心可靠才退化为调性主和弦的保守根音/五度；否则任务失败。"
+    "低置信度时仅当调性中心可靠才退化为调性主和弦的保守根音/五度；否则任务失败。",
+    "和弦/调性色度来自分离后的非贝斯、非鼓谐波 stem 混合；节拍与下拍重音仍来自完整原曲混音。"
   ],
   "analysis": {
     "chroma": "librosa.feature.chroma_cqt",
+    "chroma_source": "non_bass_harmonic_stems",
+    "chroma_source_fallback": null,
     "chord_templates": "24 major/minor triads, weights root=1.0 third=0.85 fifth=0.9",
+    "key_prior": "diatonic triad root/third/fifth prior weighted by key confidence",
     "slot_granularity": "half-bar for even >=4 numerator, otherwise whole bar; plus leading pre-roll",
     "smoothing": "Viterbi, stay bonus 0.085",
     "bpm_estimator_tempo": 99.38401442307692,

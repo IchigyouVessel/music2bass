@@ -88,5 +88,5 @@ Write-Host ""
 Write-Host "安装完成。下一步：" -ForegroundColor Green
 Write-Host "  .\scripts\start.ps1            # 启动 API + 独立 worker，打开 http://127.0.0.1:8000/"
 Write-Host "  .\scripts\test.ps1             # 运行快速单元/API 测试"
-Write-Host "  .\scripts\test.ps1 -RealModels # 运行真实 Demucs + Basic Pitch 双模式 E2E"
+Write-Host "  .\scripts\test.ps1 -RealModels # 运行真实 Demucs + Basic Pitch 三模式 E2E"
 Write-Host "  .\scripts\test.ps1 -Browser    # 运行 Playwright 浏览器 E2E（需 Chrome 或 -InstallBrowser）"

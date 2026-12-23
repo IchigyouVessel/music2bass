@@ -40,7 +40,10 @@ class Settings:
     demucs_model: str = "htdemucs_6s"
     demucs_device: str = "cpu"
     demucs_overlap: float = 0.25
-    demucs_shifts: int = 1
+    # Two random-shift passes are averaged by Demucs for cleaner separation. On the
+    # synthetic demo's ground-truth benchmark this improved bass SI-SDR from 16.56 to
+    # 16.88 dB while costing ~1.33x inference time; set M2B_DEMUCS_SHIFTS=1 for speed.
+    demucs_shifts: int = 2
     transcription_onset_threshold: float = 0.5
     transcription_frame_threshold: float = 0.3
     transcription_min_note_ms: float = 60.0
@@ -124,7 +127,7 @@ class Settings:
             demucs_model=os.environ.get("M2B_DEMUCS_MODEL", "htdemucs_6s"),
             demucs_device=os.environ.get("M2B_DEMUCS_DEVICE", "cpu"),
             demucs_overlap=_env_float("M2B_DEMUCS_OVERLAP", 0.25),
-            demucs_shifts=_env_int("M2B_DEMUCS_SHIFTS", 1),
+            demucs_shifts=_env_int("M2B_DEMUCS_SHIFTS", 2),
             transcription_onset_threshold=_env_float("M2B_TRANSCRIPTION_ONSET_THRESHOLD", 0.5),
             transcription_frame_threshold=_env_float("M2B_TRANSCRIPTION_FRAME_THRESHOLD", 0.3),
             transcription_min_note_ms=_env_float("M2B_TRANSCRIPTION_MIN_NOTE_MS", 60.0),

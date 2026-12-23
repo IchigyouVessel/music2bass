@@ -8,9 +8,10 @@
   const STAGE_LABELS = {
     queued: '排队等待',
     separating: '分离音轨',
-    transcribing: '转录贝斯',
+    transcribing: '音高转录',
     analyzing: '分析节拍与和弦',
     generating_bass: '生成新贝斯线',
+    arranging: '主旋律改编为贝斯',
     mixing: '合成并混音',
     scoring: '量化与指法',
     exporting: '导出并校验谱面',
@@ -67,7 +68,6 @@
       'audio-container', 'rescore-form', 'rescore-bpm', 'rescore-ts', 'rescore-fret', 'rescore-btn',
       'rescore-btn-label', 'rescore-error', 'score-render-status', 'score-loading', 'score-error',
       'tab-play-btn', 'tab-play-icon', 'tab-play-label', 'tab-stop-btn', 'tab-progress',
-      'tab-progress-wrap', 'tab-progress-bar', 'tab-progress-fill', 'tab-progress-thumb', 'tab-progress-markers',
       'tab-current-time', 'tab-player-status', 'tab-total-time', 'tab-speed', 'tab-loop',
       'tab-current-note-tag', 'tab-current-note', 'tab-current-note-detail',
       'score-viewer', 'download-groups', 'download-desc', 'debug-details', 'debug-downloads', 'toast',
@@ -260,7 +260,9 @@
     });
     if (els.submitLabel) {
       if (state.busy) els.submitLabel.textContent = '正在上传并校验…';
-      else els.submitLabel.textContent = state.mode === 'stems' ? '开始分离音轨' : '开始生成 Bass Version';
+      else if (state.mode === 'stems') els.submitLabel.textContent = '开始分离音轨';
+      else if (state.mode === 'bass_remix') els.submitLabel.textContent = '开始生成 Bass Version';
+      else els.submitLabel.textContent = '开始主旋律改成贝斯';
     }
   }
 
@@ -420,7 +422,11 @@
     state.job = job;
     const modeA = job.mode === 'stems';
     const stageLabel = STAGE_LABELS[job.stage] || job.stage;
-    els.jobModeKicker.textContent = modeA ? '模式 A / STEMS · 分离音轨' : '模式 B / BASS REMIX · 改写为 Bass Version';
+    els.jobModeKicker.textContent = modeA
+      ? '模式 A / STEMS · 分离音轨'
+      : (job.mode === 'bass_remix'
+        ? '模式 B / BASS REMIX · 改写为 Bass Version'
+        : '模式 C / MELODY BASS · 主旋律改成贝斯');
     let title = `正在${stageLabel}`;
     if (job.status === 'queued') title = '排队等待分轨 worker';
     else if (job.status === 'succeeded') title = '处理完成 · 可以试听与下载';
@@ -604,6 +610,7 @@
   function renderAudio(result) {
     teardownAudio();
     const modeA = result.mode === 'stems';
+    const melodyMode = result.mode === 'melody_bass';
     const original = useArtifact(result, 'original');
     if (modeA) {
       if (original) {
@@ -641,7 +648,7 @@
         ),
         h('button', { class: 'ab-button', type: 'button', dataset: { ab: 'b' }, 'aria-pressed': 'false' },
           h('span', { class: 'ab-letter', 'aria-hidden': 'true', text: 'B' }),
-          h('span', {}, 'Bass Version 改写版', h('small', { text: 'NEW BASS MIX' })),
+          h('span', {}, melodyMode ? '主旋律 Bass 改编版' : 'Bass Version 改写版', h('small', { text: melodyMode ? 'MELODY BASS MIX' : 'NEW BASS MIX' })),
         ),
       );
       const panelFor = (key, artifact, title, text, letter) => h('div', { class: 'ab-panel', dataset: { abPanel: key } },
@@ -655,7 +662,9 @@
       );
       const panelA = panelFor('a', original, 'A · 原曲', '原始混音预览：这是对比的 A 面，保留原曲所有声音。', 'A');
       panelA.querySelector('audio').id = 'ab-audio-a';
-      const panelB = panelFor('b', bassVersion, 'B · Bass Version 改写版', '新合成贝斯 + 全部非贝斯原曲 stem；没有混回原贝斯分轨，主旋律、和弦伴奏、鼓与人声位置不变。', 'B');
+      const panelB = panelFor('b', bassVersion, melodyMode ? 'B · 主旋律 Bass 改编版' : 'B · Bass Version 改写版', melodyMode
+        ? '新合成贝斯演奏提取并改编后的主旋律 + 全部非贝斯原曲 stem；没有混回原贝斯分轨，鼓、人声、和弦伴奏的位置保持不变。主旋律自动提取初稿，建议 A/B 试听核对。'
+        : '新合成贝斯 + 全部非贝斯原曲 stem；没有混回原贝斯分轨，主旋律、和弦伴奏、鼓与人声位置不变。', 'B');
       const audioB = panelB.querySelector('audio');
       audioB.id = 'ab-audio-b';
       audioB.preload = 'auto';
@@ -665,14 +674,16 @@
         h('div', { class: 'ab-top' },
           h('div', { class: 'ab-heading' },
             h('p', { class: 'card-kicker', text: 'A/B LISTENING · SAME TIMELINE' }),
-            h('h4', { text: '听低音层被替换，其余保持' }),
-            h('p', { text: 'A = 原曲；B = Bass Version 改写版。切换时把当前播放位置和播放/暂停状态带到另一侧，方便只比较低音层的变化。' }),
+            h('h4', { text: melodyMode ? '听主旋律改编为贝斯，其余保持' : '听低音层被替换，其余保持' }),
+            h('p', { text: melodyMode
+              ? 'A = 原曲；B = 主旋律 Bass 改编版。切换时把当前播放位置和播放/暂停状态带到另一侧，方便比较主旋律与贝斯改编的对应关系。'
+              : 'A = 原曲；B = Bass Version 改写版。切换时把当前播放位置和播放/暂停状态带到另一侧，方便只比较低音层的变化。' }),
           ),
           toggle,
         ),
         h('p', { class: 'ab-status', id: 'ab-status', 'aria-live': 'polite' },
           h('span', { class: 'live-dot', 'aria-hidden': 'true' }),
-          h('span', { id: 'ab-status-text', text: '当前：A · 原曲 · 开始试听后点 B 对比低音层' }),
+          h('span', { id: 'ab-status-text', text: melodyMode ? '当前：A · 原曲 · 开始试听后点 B 对比主旋律贝斯改编' : '当前：A · 原曲 · 开始试听后点 B 对比低音层' }),
         ),
         panelA,
         panelB,
@@ -684,8 +695,10 @@
     const accompaniment = useArtifact(result, 'accompaniment');
     if (bassSolo) {
       grid.append(makeAudioCard(bassSolo, {
-        badge: 'NEW BASS ONLY', title: '单独的新贝斯',
-        description: '由 notes.json 的生成事件直接交给本地合成器渲染；不含原曲，不经过二次识别或反扒。',
+        badge: melodyMode ? 'MELODY BASS ONLY' : 'NEW BASS ONLY', title: melodyMode ? '单独的主旋律贝斯' : '单独的新贝斯',
+        description: melodyMode
+          ? '由提取的主旋律事件经八度折叠后的 notes.json 直接交给本地合成器渲染；不含原曲，不经过二次识别或反扒。'
+          : '由 notes.json 的生成事件直接交给本地合成器渲染；不含原曲，不经过二次识别或反扒。',
       }));
     }
     if (accompaniment) {
@@ -714,6 +727,18 @@
     } else {
       items.push({ label: '调性估计', value: result.key_estimate || '—', hint: `调性置信 ${confidenceText(result.key_confidence)}` });
       items.push({ label: '和弦均值置信', value: confidenceText(result.harmony_confidence), hint: result.conservative_mode ? '低置信：保守路径' : `${result.harmony ? result.harmony.chord_count : 0} 个和弦分段` });
+      if (result.mode === 'melody_bass') {
+        const arrangement = result.arrangement || {};
+        const mapping = arrangement.mapping || {};
+        const mappingHint = mapping.mode === 'global_octave_shift' && mapping.global_octave_shift_semitones != null
+          ? `全局八度移调 ${mapping.global_octave_shift_semitones > 0 ? '+' : ''}${mapping.global_octave_shift_semitones} 半音`
+          : (mapping.per_note_octave_folded ? `${mapping.per_note_octave_folded} 个音逐音八度折叠` : '八度映射到贝斯音区');
+        items.push({
+          label: '主旋律来源',
+          value: arrangement.source_label || arrangement.source_stem || '—',
+          hint: `${arrangement.source_melody_count ?? '—'} 个旋律音 → ${arrangement.output_note_count ?? '—'} 个贝斯音 · ${mappingHint}`,
+        });
+      }
     }
     for (const item of items) {
       els.resultStats.append(h('div', { class: 'stat-item' },
@@ -839,26 +864,13 @@
     return null;
   }
 
-  function setTabProgressVisual(percent) {
-    const clamped = Math.max(0, Math.min(100, Number(percent) || 0));
-    const percentText = String(Math.round(clamped * 10) / 10);
-    if (els.tabProgressFill) els.tabProgressFill.style.width = `${percentText}%`;
-    if (els.tabProgressThumb) els.tabProgressThumb.style.left = `${percentText}%`;
-    if (els.tabProgressBar) els.tabProgressBar.setAttribute('aria-valuenow', String(Math.round(clamped * 10) / 10));
-  }
-
-  function renderTabProgressMarkers(data) {
-    if (!els.tabProgressMarkers) return;
-    els.tabProgressMarkers.replaceChildren();
-    if (!data || !data.totalTicks || !data.barTicks || data.barCount < 2 || data.barCount > 96) return;
-    for (let i = 1; i < data.barCount; i += 1) {
-      const left = (i * data.barTicks / data.totalTicks) * 100;
-      if (left <= 0 || left >= 100) continue;
-      const marker = document.createElement('i');
-      marker.className = 'tab-progress-marker';
-      marker.style.left = `${left}%`;
-      els.tabProgressMarkers.append(marker);
-    }
+  function updateTabPlayheadState() {
+    if (!els.scoreViewer) return;
+    const tab = state.tab;
+    const hasPosition = Boolean(tab.currentEvent) || Number(tab.currentTick) > 0;
+    const pausedAtPosition = Boolean(tab.ready) && !tab.playing && !tab.completed && !tab.lastError && hasPosition;
+    els.scoreViewer.classList.toggle('is-tab-playing', Boolean(tab.playing));
+    els.scoreViewer.classList.toggle('is-tab-paused', pausedAtPosition);
   }
 
   function renderTabNowPlaying(force) {
@@ -909,8 +921,12 @@
         `${event.fret} 品`,
       ];
       if (event.chord_symbol) {
-        const roleText = event.role === 'root' ? '根音' : (event.role === 'fifth' ? '五度' : '');
-        parts.push(`${event.chord_symbol} 和弦${roleText}`);
+        if (event.role === 'melody') {
+          parts.push(`${event.chord_symbol} 和弦 · 主旋律改编`);
+        } else {
+          const roleText = event.role === 'root' ? '根音' : (event.role === 'fifth' ? '五度' : '');
+          parts.push(`${event.chord_symbol} 和弦${roleText}`);
+        }
       }
       if (event.tie_from_prev) parts.push('延音');
       detail = parts.join(' · ');
@@ -940,6 +956,7 @@
     els.tabCurrentNote.classList.toggle('is-text', mainIsText);
     els.tabCurrentNoteDetail.textContent = detail;
     els.tabCurrentNoteDetail.classList.toggle('is-highlight', detailHighlight);
+    updateTabPlayheadState();
   }
 
   function updateTabCurrentEvent(tick, force) {
@@ -971,8 +988,6 @@
     els.tabProgress.disabled = !enabled;
     els.tabSpeed.disabled = !enabled;
     els.tabLoop.disabled = !enabled;
-    els.tabProgressWrap.classList.toggle('is-disabled', !enabled);
-    els.tabProgressBar.setAttribute('aria-disabled', enabled ? 'false' : 'true');
   }
 
   function resetTabPlayerUi(statusText) {
@@ -984,8 +999,6 @@
     els.tabProgress.value = '0';
     els.tabCurrentTime.textContent = '0:00';
     els.tabTotalTime.textContent = '0:00';
-    setTabProgressVisual(0);
-    if (els.tabProgressMarkers) els.tabProgressMarkers.replaceChildren();
     setTabTransportEnabled(false);
     updateTabPlayButton();
     setTabPlayerStatus(statusText || '正在准备本地音色…', '');
@@ -1027,7 +1040,6 @@
       state.tab.currentTick = 0;
       els.tabProgress.value = '0';
       els.tabCurrentTime.textContent = '0:00';
-      setTabProgressVisual(0);
       setTabPlayerStatus('已停止，点击播放从头开始', '');
       renderTabNowPlaying(true);
     } catch (error) {
@@ -1114,7 +1126,6 @@
       state.scoreObject = parsed;
       if (scorePayload && Array.isArray(scorePayload.bars)) {
         state.tabScore = prepareTabScoreData(scorePayload);
-        renderTabProgressMarkers(state.tabScore);
         renderTabNowPlaying(true);
       }
       els.scoreViewer.replaceChildren();
@@ -1157,7 +1168,6 @@
         els.tabLoop.checked = false;
         setTabTransportEnabled(true);
         try { api.playbackSpeed = 1; api.isLooping = false; } catch (_) { /* noop */ }
-        setTabProgressVisual(0);
         renderTabNowPlaying(true);
         updateTabPlayButton();
         setTabPlayerStatus('本地音色已就绪，点击播放开始演奏', 'is-ready');
@@ -1186,7 +1196,6 @@
         els.tabCurrentTime.textContent = formatTabTime(currentMs);
         const fraction = state.tab.durationMs > 0 ? (currentMs / state.tab.durationMs) : 0;
         if (state.tab.durationMs > 0) els.tabProgress.value = String(Math.round(fraction * 1000));
-        setTabProgressVisual(fraction * 100);
         const totalTicks = state.tabScore ? state.tabScore.totalTicks : 0;
         let currentTick = Number(args.currentTick);
         if (!Number.isFinite(currentTick)) currentTick = fraction * totalTicks;
@@ -1275,23 +1284,30 @@
     const preserveAudio = Boolean(options.preserveAudio);
     state.result = result;
     const modeA = result.mode === 'stems';
+    const melodyMode = result.mode === 'melody_bass';
     els.resultSection.hidden = false;
-    els.resultModeBadge.textContent = modeA ? 'MODE A · STEMS / 分离音轨' : 'MODE B · BASS REMIX / 改写为 Bass Version';
+    els.resultModeBadge.textContent = modeA
+      ? 'MODE A · STEMS / 分离音轨'
+      : (melodyMode ? 'MODE C · MELODY BASS / 主旋律改成贝斯' : 'MODE B · BASS REMIX / 改写为 Bass Version');
     els.resultModeBadge.classList.toggle('is-bass', !modeA);
-    els.resultTitle.textContent = modeA ? '分离完成，原曲与独立音轨已就绪' : 'Bass Version 初稿已生成，可以对比试听';
+    els.resultTitle.textContent = modeA
+      ? '分离完成，原曲与独立音轨已就绪'
+      : (melodyMode ? '主旋律 Bass 改编初稿已生成，可以对比试听' : 'Bass Version 初稿已生成，可以对比试听');
     els.resultFile.textContent = `${result.original_filename} · ${formatDuration(result.duration_sec)} · 本地任务 ${result.job_id.slice(0, 8)}…`;
     els.resultRevisionNote.textContent = `谱面版本 r${result.score_revision ?? 0} · 重排谱面只更新谱面，不改变已生成音频`;
     renderStats(result);
     const noticeParts = [];
     if (!modeA && result.auto_arrangement_notice) noticeParts.push(result.auto_arrangement_notice);
     if (result.score_notice) noticeParts.push(result.score_notice);
-    if (!modeA && result.conservative_mode) noticeParts.push(`和声识别处于保守路径：使用调性中心 ${result.key_estimate || '估计调性'} 的每小节主和弦，而非声称逐小节和弦完全可靠。`);
+    if (!modeA && !melodyMode && result.conservative_mode) noticeParts.push(`和声识别处于保守路径：使用调性中心 ${result.key_estimate || '估计调性'} 的每小节主和弦，而非声称逐小节和弦完全可靠。`);
     els.resultNotice.textContent = noticeParts.join(' ');
-    els.resultNotice.classList.toggle('is-conservative', !modeA && Boolean(result.conservative_mode));
+    els.resultNotice.classList.toggle('is-conservative', !modeA && !melodyMode && Boolean(result.conservative_mode));
     renderWarnings(els.resultWarnings, result.warnings || [], '任务警告与提示');
     els.listenDesc.textContent = modeA
       ? '原曲与每条分离音轨都可独立试听；全部使用浏览器原生 audio controls，通过后端白名单 URL 加载并支持拖动进度。'
-      : 'Bass Version 与原曲可以直接 A/B 对比；另有单独的新贝斯与非贝斯伴奏独立试听。全部通过后端白名单 URL 加载。';
+      : (melodyMode
+        ? '主旋律 Bass 改编版与原曲可以直接 A/B 对比；另有单独的主旋律贝斯与非贝斯伴奏独立试听。全部通过后端白名单 URL 加载。'
+        : 'Bass Version 与原曲可以直接 A/B 对比；另有单独的新贝斯与非贝斯伴奏独立试听。全部通过后端白名单 URL 加载。');
     if (!preserveAudio || !els.audioContainer.childNodes.length) renderAudio(result);
     renderDownloads(result);
     els.rescoreBpm.value = result.bpm != null ? String(result.bpm) : '';
@@ -1318,7 +1334,11 @@
       if (seq !== state.pollSeq) return;
       renderResult(result, { preserveAudio: false });
       if (shouldScroll) els.resultSection.scrollIntoView({ behavior: scrollBehavior, block: 'start' });
-      showToast(job.mode === 'stems' ? '分离、转录与四线谱校验已完成。' : '自动编配初稿、合成混音与四线谱校验已完成，可试听后下载。');
+      showToast(job.mode === 'stems'
+        ? '分离、转录与四线谱校验已完成。'
+        : (job.mode === 'melody_bass'
+          ? '主旋律提取、贝斯改编、合成混音与四线谱校验已完成，可试听后下载。'
+          : '自动编配初稿、合成混音与四线谱校验已完成，可试听后下载。'));
     } catch (error) {
       if (seq !== state.pollSeq) return;
       showToast(`结果暂时未能加载：${error.message || error}；正在重试。`);
@@ -1492,9 +1512,9 @@
     });
     els.uploadForm.addEventListener('submit', submitUpload);
     els.suggestionButton.addEventListener('click', () => {
-      setModeUi('bass_remix');
+      setModeUi('melody_bass');
       $('#workspace').scrollIntoView({ behavior: scrollBehavior, block: 'start' });
-      showToast('已切换到「改写为 Bass Version」。请重新选择同一音频并提交。');
+      showToast('已切换到「主旋律改成贝斯」。请重新选择同一音频并提交。');
       els.dropZone.focus();
     });
     els.rescoreForm.addEventListener('submit', submitRescore);
@@ -1506,7 +1526,6 @@
       const ratio = Number(els.tabProgress.value) / 1000;
       const targetMs = ratio * state.tab.durationMs;
       els.tabCurrentTime.textContent = formatTabTime(targetMs);
-      setTabProgressVisual(ratio * 100);
       if (state.tab.completed && targetMs < state.tab.durationMs - 80) {
         state.tab.completed = false;
         updateTabPlayButton();

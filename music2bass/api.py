@@ -167,7 +167,7 @@ def _dependency_status(settings: Settings) -> dict[str, Any]:
 def _missing_for_mode(settings: Settings, mode: str) -> list[str]:
     deps = _dependency_status(settings)
     required = ["ffmpeg", "node", "alphatab", "demucs", "audio_stack", "database"]
-    if mode == "stems":
+    if mode in ("stems", "melody_bass"):
         required.append("basic_pitch")
     return [name for name in required if not deps.get(name, {}).get("ok")]
 
@@ -257,7 +257,7 @@ def build_result(settings: Settings, job: dict[str, Any]) -> dict[str, Any]:
     except Exception:
         score = {}
     harmony_summary: Optional[dict[str, Any]] = None
-    if job["mode"] == "bass_remix" and (job_dir / "harmony.json").is_file():
+    if job["mode"] != "stems" and (job_dir / "harmony.json").is_file():
         try:
             harmony = json.loads((job_dir / "harmony.json").read_text(encoding="utf-8"))
             harmony_summary = {
@@ -280,6 +280,21 @@ def build_result(settings: Settings, job: dict[str, Any]) -> dict[str, Any]:
             }
         except Exception:
             harmony_summary = None
+    arrangement_summary: Optional[dict[str, Any]] = None
+    if job["mode"] == "melody_bass" and (job_dir / "arrangement.json").is_file():
+        try:
+            arrangement = json.loads((job_dir / "arrangement.json").read_text(encoding="utf-8"))
+            arrangement_summary = {
+                "source_stem": arrangement.get("source_stem"),
+                "source_label": arrangement.get("source_label"),
+                "source_melody_count": arrangement.get("source_melody_count"),
+                "output_note_count": arrangement.get("output_note_count"),
+                "mapping": arrangement.get("mapping"),
+                "candidate_scores": arrangement.get("candidate_scores"),
+                "strategy": arrangement.get("strategy"),
+            }
+        except Exception:
+            arrangement_summary = None
     meta = job.get("meta") or {}
     source_meta = dict(meta)
     source_meta.pop("stage_history", None)
@@ -325,30 +340,45 @@ def build_result(settings: Settings, job: dict[str, Any]) -> dict[str, Any]:
         "conservative_mode": bool((harmony_summary or {}).get("conservative_mode", False)),
         "low_harmony_confidence": bool((harmony_summary or {}).get("low_confidence", False)),
         "harmony": harmony_summary,
+        "arrangement": arrangement_summary,
         "auto_arrangement_notice": (
             "自动编配初稿，可试听后下载。这是规则型低音编配初稿，不是专业编曲或生成式音乐模型；"
             "仅自动改写低音层，保留原曲人声、主旋律、和弦伴奏与鼓，不保证达到人工成品品质。"
             if mode == "bass_remix"
-            else None
+            else (
+                "主旋律自动改编初稿，可试听后下载。系统从分离出的旋律音轨中用 Basic Pitch 估计上声部主旋律，"
+                "再折叠到四弦贝斯音区；不是人工扒谱，自动提取可能受和声、泛音、八度误判或分轨串扰影响，"
+                "不保证每个音都与原曲主旋律一致。"
+                if mode == "melody_bass"
+                else None
+            )
         ),
         "score_notice": (
             "本谱面基于 BasslineGenerator 新生成的贝斯线事件，不是原曲贝斯转录；事件直接用于合成与排谱。"
             if mode == "bass_remix"
-            else "本谱面基于分离出的原贝斯轨经 Basic Pitch 转录的目标事件。"
+            else (
+                "本谱面由自动提取的主旋律候选经八度折叠改编为贝斯线，不是原曲贝斯转录；事件直接用于合成与排谱。"
+                if mode == "melody_bass"
+                else "本谱面基于分离出的原贝斯轨经 Basic Pitch 转录的目标事件。"
+            )
         ),
         "warnings": job["warnings"],
         "artifacts": public_artifacts,
         "groups": groups,
         "preview_info": {
             "native_audio_elements": True,
-            "ab_comparison": mode == "bass_remix",
+            "ab_comparison": mode in ("bass_remix", "melody_bass"),
             "audio_keys_expected": audio_keys_expected,
             "audio_keys_present": audio_keys_present,
             "range_supported": True,
             "mode_notice": (
                 "A = 原曲；B = Bass Version 改写版。切换时保持播放位置与播放状态。"
                 if mode == "bass_remix"
-                else "原曲与每个分离音轨均可独立试听和下载。"
+                else (
+                    "A = 原曲；B = 主旋律 Bass 改编版。切换时保持播放位置与播放状态。"
+                    if mode == "melody_bass"
+                    else "原曲与每个分离音轨均可独立试听和下载。"
+                )
             ),
         },
         "score_revision": revision,
@@ -490,8 +520,13 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
             "status": "ok" if (core_ready and stems_ready) else "degraded",
             "api": "ok",
             "service": "Music2Bass",
-            "version": "0.1.2",
-            "ready": {"core": core_ready, "stems": bool(stems_ready), "bass_remix": bool(core_ready)},
+            "version": "0.2.0",
+            "ready": {
+                "core": core_ready,
+                "stems": bool(stems_ready),
+                "bass_remix": bool(core_ready),
+                "melody_bass": bool(stems_ready),
+            },
             "dependencies": deps,
             "limits": {
                 "max_upload_mb": settings.max_upload_mb,
@@ -500,7 +535,11 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
                 "formats": sorted(ALLOWED_EXTENSIONS),
                 "workers": 1,
             },
-            "modes": {"stems": bool(stems_ready), "bass_remix": bool(core_ready)},
+            "modes": {
+                "stems": bool(stems_ready),
+                "bass_remix": bool(core_ready),
+                "melody_bass": bool(stems_ready),
+            },
             "notes": "模型权重保存在本机 models/ 缓存中；首次运行耗时与离线运行方式见 README。",
         }
 
@@ -512,7 +551,7 @@ def create_app(settings: Optional[Settings] = None) -> FastAPI:
                 status_code=400,
                 detail={
                     "code": "UNKNOWN_MODE",
-                    "message": "未知模式；mode 只能是 stems 或 bass_remix。",
+                    "message": "未知模式；mode 只能是 stems、bass_remix 或 melody_bass。",
                     "details": {"mode": mode, "allowed": list(MODES)},
                 },
             )

@@ -1,0 +1,1897 @@
+{
+  "validated": true,
+  "node": {
+    "validated": true,
+    "checks_count": 364,
+    "checks": [
+      {
+        "name": "one_track",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "one_staff",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "four_strings",
+        "ok": true,
+        "detail": "got 43,38,33,28"
+      },
+      {
+        "name": "standard_bass_tuning_high_to_low",
+        "ok": true,
+        "detail": "got [43,38,33,28]"
+      },
+      {
+        "name": "tab_enabled",
+        "ok": true,
+        "detail": "true"
+      },
+      {
+        "name": "standard_notation_enabled",
+        "ok": true,
+        "detail": "true"
+      },
+      {
+        "name": "not_percussion",
+        "ok": true,
+        "detail": "false"
+      },
+      {
+        "name": "bar_count",
+        "ok": true,
+        "detail": "got 9"
+      },
+      {
+        "name": "master_bar_count",
+        "ok": true,
+        "detail": "got 9"
+      },
+      {
+        "name": "tempo",
+        "ok": true,
+        "detail": "got 100, expected 100"
+      },
+      {
+        "name": "title",
+        "ok": true,
+        "detail": "got \"Music2Bass · 主旋律 Bass 改编\""
+      },
+      {
+        "name": "bar_1_time_signature",
+        "ok": true,
+        "detail": "got 4/4"
+      },
+      {
+        "name": "bar_2_time_signature",
+        "ok": true,
+        "detail": "got 4/4"
+      },
+      {
+        "name": "bar_3_time_signature",
+        "ok": true,
+        "detail": "got 4/4"
+      },
+      {
+        "name": "bar_4_time_signature",
+        "ok": true,
+        "detail": "got 4/4"
+      },
+      {
+        "name": "bar_5_time_signature",
+        "ok": true,
+        "detail": "got 4/4"
+      },
+      {
+        "name": "bar_6_time_signature",
+        "ok": true,
+        "detail": "got 4/4"
+      },
+      {
+        "name": "bar_7_time_signature",
+        "ok": true,
+        "detail": "got 4/4"
+      },
+      {
+        "name": "bar_8_time_signature",
+        "ok": true,
+        "detail": "got 4/4"
+      },
+      {
+        "name": "bar_9_time_signature",
+        "ok": true,
+        "detail": "got 4/4"
+      },
+      {
+        "name": "bar_1_one_voice",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "bar_2_one_voice",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "bar_3_one_voice",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "bar_4_one_voice",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "bar_5_one_voice",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "bar_6_one_voice",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "bar_7_one_voice",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "bar_8_one_voice",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "bar_9_one_voice",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "notated_beat_count",
+        "ok": true,
+        "detail": "got 48, expected 48"
+      },
+      {
+        "name": "beat_1_bar",
+        "ok": true,
+        "detail": "got bar index 0"
+      },
+      {
+        "name": "beat_1_duration",
+        "ok": true,
+        "detail": "got 4"
+      },
+      {
+        "name": "beat_1_rest_flag",
+        "ok": true,
+        "detail": "got true"
+      },
+      {
+        "name": "beat_1_rest_has_no_notes",
+        "ok": true,
+        "detail": "got 0"
+      },
+      {
+        "name": "beat_2_bar",
+        "ok": true,
+        "detail": "got bar index 0"
+      },
+      {
+        "name": "beat_2_duration",
+        "ok": true,
+        "detail": "got 2"
+      },
+      {
+        "name": "beat_2_rest_flag",
+        "ok": true,
+        "detail": "got false"
+      },
+      {
+        "name": "beat_2_single_note",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "beat_2_fret",
+        "ok": true,
+        "detail": "got 2, expected 2"
+      },
+      {
+        "name": "beat_2_alpha_string",
+        "ok": true,
+        "detail": "got string 3, expected 3"
+      },
+      {
+        "name": "beat_2_real_pitch",
+        "ok": true,
+        "detail": "got 40, expected 40"
+      },
+      {
+        "name": "beat_2_tie_flag",
+        "ok": true,
+        "detail": "got false, expected false"
+      },
+      {
+        "name": "beat_3_bar",
+        "ok": true,
+        "detail": "got bar index 0"
+      },
+      {
+        "name": "beat_3_duration",
+        "ok": true,
+        "detail": "got 4"
+      },
+      {
+        "name": "beat_3_rest_flag",
+        "ok": true,
+        "detail": "got false"
+      },
+      {
+        "name": "beat_3_single_note",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "beat_3_fret",
+        "ok": true,
+        "detail": "got 5, expected 5"
+      },
+      {
+        "name": "beat_3_alpha_string",
+        "ok": true,
+        "detail": "got string 3, expected 3"
+      },
+      {
+        "name": "beat_3_real_pitch",
+        "ok": true,
+        "detail": "got 43, expected 43"
+      },
+      {
+        "name": "beat_3_tie_flag",
+        "ok": true,
+        "detail": "got false, expected false"
+      },
+      {
+        "name": "beat_4_bar",
+        "ok": true,
+        "detail": "got bar index 1"
+      },
+      {
+        "name": "beat_4_duration",
+        "ok": true,
+        "detail": "got 8"
+      },
+      {
+        "name": "beat_4_rest_flag",
+        "ok": true,
+        "detail": "got false"
+      },
+      {
+        "name": "beat_4_single_note",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "beat_4_fret",
+        "ok": true,
+        "detail": "got 5, expected 5"
+      },
+      {
+        "name": "beat_4_alpha_string",
+        "ok": true,
+        "detail": "got string 3, expected 3"
+      },
+      {
+        "name": "beat_4_real_pitch",
+        "ok": true,
+        "detail": "got 43, expected 43"
+      },
+      {
+        "name": "beat_4_tie_flag",
+        "ok": true,
+        "detail": "got true, expected true"
+      },
+      {
+        "name": "beat_5_bar",
+        "ok": true,
+        "detail": "got bar index 1"
+      },
+      {
+        "name": "beat_5_duration",
+        "ok": true,
+        "detail": "got 16"
+      },
+      {
+        "name": "beat_5_rest_flag",
+        "ok": true,
+        "detail": "got false"
+      },
+      {
+        "name": "beat_5_single_note",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "beat_5_fret",
+        "ok": true,
+        "detail": "got 5, expected 5"
+      },
+      {
+        "name": "beat_5_alpha_string",
+        "ok": true,
+        "detail": "got string 3, expected 3"
+      },
+      {
+        "name": "beat_5_real_pitch",
+        "ok": true,
+        "detail": "got 43, expected 43"
+      },
+      {
+        "name": "beat_5_tie_flag",
+        "ok": true,
+        "detail": "got true, expected true"
+      },
+      {
+        "name": "beat_6_bar",
+        "ok": true,
+        "detail": "got bar index 1"
+      },
+      {
+        "name": "beat_6_duration",
+        "ok": true,
+        "detail": "got 16"
+      },
+      {
+        "name": "beat_6_rest_flag",
+        "ok": true,
+        "detail": "got true"
+      },
+      {
+        "name": "beat_6_rest_has_no_notes",
+        "ok": true,
+        "detail": "got 0"
+      },
+      {
+        "name": "beat_7_bar",
+        "ok": true,
+        "detail": "got bar index 1"
+      },
+      {
+        "name": "beat_7_duration",
+        "ok": true,
+        "detail": "got 2"
+      },
+      {
+        "name": "beat_7_rest_flag",
+        "ok": true,
+        "detail": "got false"
+      },
+      {
+        "name": "beat_7_single_note",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "beat_7_fret",
+        "ok": true,
+        "detail": "got 2, expected 2"
+      },
+      {
+        "name": "beat_7_alpha_string",
+        "ok": true,
+        "detail": "got string 3, expected 3"
+      },
+      {
+        "name": "beat_7_real_pitch",
+        "ok": true,
+        "detail": "got 40, expected 40"
+      },
+      {
+        "name": "beat_7_tie_flag",
+        "ok": true,
+        "detail": "got false, expected false"
+      },
+      {
+        "name": "beat_8_bar",
+        "ok": true,
+        "detail": "got bar index 1"
+      },
+      {
+        "name": "beat_8_duration",
+        "ok": true,
+        "detail": "got 4"
+      },
+      {
+        "name": "beat_8_rest_flag",
+        "ok": true,
+        "detail": "got false"
+      },
+      {
+        "name": "beat_8_single_note",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "beat_8_fret",
+        "ok": true,
+        "detail": "got 3, expected 3"
+      },
+      {
+        "name": "beat_8_alpha_string",
+        "ok": true,
+        "detail": "got string 2, expected 2"
+      },
+      {
+        "name": "beat_8_real_pitch",
+        "ok": true,
+        "detail": "got 36, expected 36"
+      },
+      {
+        "name": "beat_8_tie_flag",
+        "ok": true,
+        "detail": "got false, expected false"
+      },
+      {
+        "name": "beat_9_bar",
+        "ok": true,
+        "detail": "got bar index 2"
+      },
+      {
+        "name": "beat_9_duration",
+        "ok": true,
+        "detail": "got 8"
+      },
+      {
+        "name": "beat_9_rest_flag",
+        "ok": true,
+        "detail": "got false"
+      },
+      {
+        "name": "beat_9_single_note",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "beat_9_fret",
+        "ok": true,
+        "detail": "got 3, expected 3"
+      },
+      {
+        "name": "beat_9_alpha_string",
+        "ok": true,
+        "detail": "got string 2, expected 2"
+      },
+      {
+        "name": "beat_9_real_pitch",
+        "ok": true,
+        "detail": "got 36, expected 36"
+      },
+      {
+        "name": "beat_9_tie_flag",
+        "ok": true,
+        "detail": "got true, expected true"
+      },
+      {
+        "name": "beat_10_bar",
+        "ok": true,
+        "detail": "got bar index 2"
+      },
+      {
+        "name": "beat_10_duration",
+        "ok": true,
+        "detail": "got 16"
+      },
+      {
+        "name": "beat_10_rest_flag",
+        "ok": true,
+        "detail": "got false"
+      },
+      {
+        "name": "beat_10_single_note",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "beat_10_fret",
+        "ok": true,
+        "detail": "got 3, expected 3"
+      },
+      {
+        "name": "beat_10_alpha_string",
+        "ok": true,
+        "detail": "got string 2, expected 2"
+      },
+      {
+        "name": "beat_10_real_pitch",
+        "ok": true,
+        "detail": "got 36, expected 36"
+      },
+      {
+        "name": "beat_10_tie_flag",
+        "ok": true,
+        "detail": "got true, expected true"
+      },
+      {
+        "name": "beat_11_bar",
+        "ok": true,
+        "detail": "got bar index 2"
+      },
+      {
+        "name": "beat_11_duration",
+        "ok": true,
+        "detail": "got 16"
+      },
+      {
+        "name": "beat_11_rest_flag",
+        "ok": true,
+        "detail": "got true"
+      },
+      {
+        "name": "beat_11_rest_has_no_notes",
+        "ok": true,
+        "detail": "got 0"
+      },
+      {
+        "name": "beat_12_bar",
+        "ok": true,
+        "detail": "got bar index 2"
+      },
+      {
+        "name": "beat_12_duration",
+        "ok": true,
+        "detail": "got 2"
+      },
+      {
+        "name": "beat_12_rest_flag",
+        "ok": true,
+        "detail": "got false"
+      },
+      {
+        "name": "beat_12_single_note",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "beat_12_fret",
+        "ok": true,
+        "detail": "got 0, expected 0"
+      },
+      {
+        "name": "beat_12_alpha_string",
+        "ok": true,
+        "detail": "got string 2, expected 2"
+      },
+      {
+        "name": "beat_12_real_pitch",
+        "ok": true,
+        "detail": "got 33, expected 33"
+      },
+      {
+        "name": "beat_12_tie_flag",
+        "ok": true,
+        "detail": "got false, expected false"
+      },
+      {
+        "name": "beat_13_bar",
+        "ok": true,
+        "detail": "got bar index 2"
+      },
+      {
+        "name": "beat_13_duration",
+        "ok": true,
+        "detail": "got 4"
+      },
+      {
+        "name": "beat_13_rest_flag",
+        "ok": true,
+        "detail": "got false"
+      },
+      {
+        "name": "beat_13_single_note",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "beat_13_fret",
+        "ok": true,
+        "detail": "got 3, expected 3"
+      },
+      {
+        "name": "beat_13_alpha_string",
+        "ok": true,
+        "detail": "got string 3, expected 3"
+      },
+      {
+        "name": "beat_13_real_pitch",
+        "ok": true,
+        "detail": "got 41, expected 41"
+      },
+      {
+        "name": "beat_13_tie_flag",
+        "ok": true,
+        "detail": "got false, expected false"
+      },
+      {
+        "name": "beat_14_bar",
+        "ok": true,
+        "detail": "got bar index 3"
+      },
+      {
+        "name": "beat_14_duration",
+        "ok": true,
+        "detail": "got 8"
+      },
+      {
+        "name": "beat_14_rest_flag",
+        "ok": true,
+        "detail": "got false"
+      },
+      {
+        "name": "beat_14_single_note",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "beat_14_fret",
+        "ok": true,
+        "detail": "got 3, expected 3"
+      },
+      {
+        "name": "beat_14_alpha_string",
+        "ok": true,
+        "detail": "got string 3, expected 3"
+      },
+      {
+        "name": "beat_14_real_pitch",
+        "ok": true,
+        "detail": "got 41, expected 41"
+      },
+      {
+        "name": "beat_14_tie_flag",
+        "ok": true,
+        "detail": "got true, expected true"
+      },
+      {
+        "name": "beat_15_bar",
+        "ok": true,
+        "detail": "got bar index 3"
+      },
+      {
+        "name": "beat_15_duration",
+        "ok": true,
+        "detail": "got 16"
+      },
+      {
+        "name": "beat_15_rest_flag",
+        "ok": true,
+        "detail": "got false"
+      },
+      {
+        "name": "beat_15_single_note",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "beat_15_fret",
+        "ok": true,
+        "detail": "got 3, expected 3"
+      },
+      {
+        "name": "beat_15_alpha_string",
+        "ok": true,
+        "detail": "got string 3, expected 3"
+      },
+      {
+        "name": "beat_15_real_pitch",
+        "ok": true,
+        "detail": "got 41, expected 41"
+      },
+      {
+        "name": "beat_15_tie_flag",
+        "ok": true,
+        "detail": "got true, expected true"
+      },
+      {
+        "name": "beat_16_bar",
+        "ok": true,
+        "detail": "got bar index 3"
+      },
+      {
+        "name": "beat_16_duration",
+        "ok": true,
+        "detail": "got 16"
+      },
+      {
+        "name": "beat_16_rest_flag",
+        "ok": true,
+        "detail": "got true"
+      },
+      {
+        "name": "beat_16_rest_has_no_notes",
+        "ok": true,
+        "detail": "got 0"
+      },
+      {
+        "name": "beat_17_bar",
+        "ok": true,
+        "detail": "got bar index 3"
+      },
+      {
+        "name": "beat_17_duration",
+        "ok": true,
+        "detail": "got 8"
+      },
+      {
+        "name": "beat_17_rest_flag",
+        "ok": true,
+        "detail": "got false"
+      },
+      {
+        "name": "beat_17_single_note",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "beat_17_fret",
+        "ok": true,
+        "detail": "got 5, expected 5"
+      },
+      {
+        "name": "beat_17_alpha_string",
+        "ok": true,
+        "detail": "got string 3, expected 3"
+      },
+      {
+        "name": "beat_17_real_pitch",
+        "ok": true,
+        "detail": "got 43, expected 43"
+      },
+      {
+        "name": "beat_17_tie_flag",
+        "ok": true,
+        "detail": "got false, expected false"
+      },
+      {
+        "name": "beat_18_bar",
+        "ok": true,
+        "detail": "got bar index 3"
+      },
+      {
+        "name": "beat_18_duration",
+        "ok": true,
+        "detail": "got 16"
+      },
+      {
+        "name": "beat_18_rest_flag",
+        "ok": true,
+        "detail": "got false"
+      },
+      {
+        "name": "beat_18_single_note",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "beat_18_fret",
+        "ok": true,
+        "detail": "got 5, expected 5"
+      },
+      {
+        "name": "beat_18_alpha_string",
+        "ok": true,
+        "detail": "got string 3, expected 3"
+      },
+      {
+        "name": "beat_18_real_pitch",
+        "ok": true,
+        "detail": "got 43, expected 43"
+      },
+      {
+        "name": "beat_18_tie_flag",
+        "ok": true,
+        "detail": "got true, expected true"
+      },
+      {
+        "name": "beat_19_bar",
+        "ok": true,
+        "detail": "got bar index 3"
+      },
+      {
+        "name": "beat_19_duration",
+        "ok": true,
+        "detail": "got 8"
+      },
+      {
+        "name": "beat_19_rest_flag",
+        "ok": true,
+        "detail": "got true"
+      },
+      {
+        "name": "beat_19_rest_has_no_notes",
+        "ok": true,
+        "detail": "got 0"
+      },
+      {
+        "name": "beat_20_bar",
+        "ok": true,
+        "detail": "got bar index 3"
+      },
+      {
+        "name": "beat_20_duration",
+        "ok": true,
+        "detail": "got 16"
+      },
+      {
+        "name": "beat_20_rest_flag",
+        "ok": true,
+        "detail": "got true"
+      },
+      {
+        "name": "beat_20_rest_has_no_notes",
+        "ok": true,
+        "detail": "got 0"
+      },
+      {
+        "name": "beat_21_bar",
+        "ok": true,
+        "detail": "got bar index 3"
+      },
+      {
+        "name": "beat_21_duration",
+        "ok": true,
+        "detail": "got 8"
+      },
+      {
+        "name": "beat_21_rest_flag",
+        "ok": true,
+        "detail": "got false"
+      },
+      {
+        "name": "beat_21_single_note",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "beat_21_fret",
+        "ok": true,
+        "detail": "got 5, expected 5"
+      },
+      {
+        "name": "beat_21_alpha_string",
+        "ok": true,
+        "detail": "got string 3, expected 3"
+      },
+      {
+        "name": "beat_21_real_pitch",
+        "ok": true,
+        "detail": "got 43, expected 43"
+      },
+      {
+        "name": "beat_21_tie_flag",
+        "ok": true,
+        "detail": "got false, expected false"
+      },
+      {
+        "name": "beat_22_bar",
+        "ok": true,
+        "detail": "got bar index 3"
+      },
+      {
+        "name": "beat_22_duration",
+        "ok": true,
+        "detail": "got 4"
+      },
+      {
+        "name": "beat_22_rest_flag",
+        "ok": true,
+        "detail": "got false"
+      },
+      {
+        "name": "beat_22_single_note",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "beat_22_fret",
+        "ok": true,
+        "detail": "got 2, expected 2"
+      },
+      {
+        "name": "beat_22_alpha_string",
+        "ok": true,
+        "detail": "got string 2, expected 2"
+      },
+      {
+        "name": "beat_22_real_pitch",
+        "ok": true,
+        "detail": "got 35, expected 35"
+      },
+      {
+        "name": "beat_22_tie_flag",
+        "ok": true,
+        "detail": "got false, expected false"
+      },
+      {
+        "name": "beat_23_bar",
+        "ok": true,
+        "detail": "got bar index 4"
+      },
+      {
+        "name": "beat_23_duration",
+        "ok": true,
+        "detail": "got 8"
+      },
+      {
+        "name": "beat_23_rest_flag",
+        "ok": true,
+        "detail": "got false"
+      },
+      {
+        "name": "beat_23_single_note",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "beat_23_fret",
+        "ok": true,
+        "detail": "got 2, expected 2"
+      },
+      {
+        "name": "beat_23_alpha_string",
+        "ok": true,
+        "detail": "got string 2, expected 2"
+      },
+      {
+        "name": "beat_23_real_pitch",
+        "ok": true,
+        "detail": "got 35, expected 35"
+      },
+      {
+        "name": "beat_23_tie_flag",
+        "ok": true,
+        "detail": "got true, expected true"
+      },
+      {
+        "name": "beat_24_bar",
+        "ok": true,
+        "detail": "got bar index 4"
+      },
+      {
+        "name": "beat_24_duration",
+        "ok": true,
+        "detail": "got 16"
+      },
+      {
+        "name": "beat_24_rest_flag",
+        "ok": true,
+        "detail": "got false"
+      },
+      {
+        "name": "beat_24_single_note",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "beat_24_fret",
+        "ok": true,
+        "detail": "got 2, expected 2"
+      },
+      {
+        "name": "beat_24_alpha_string",
+        "ok": true,
+        "detail": "got string 2, expected 2"
+      },
+      {
+        "name": "beat_24_real_pitch",
+        "ok": true,
+        "detail": "got 35, expected 35"
+      },
+      {
+        "name": "beat_24_tie_flag",
+        "ok": true,
+        "detail": "got true, expected true"
+      },
+      {
+        "name": "beat_25_bar",
+        "ok": true,
+        "detail": "got bar index 4"
+      },
+      {
+        "name": "beat_25_duration",
+        "ok": true,
+        "detail": "got 16"
+      },
+      {
+        "name": "beat_25_rest_flag",
+        "ok": true,
+        "detail": "got true"
+      },
+      {
+        "name": "beat_25_rest_has_no_notes",
+        "ok": true,
+        "detail": "got 0"
+      },
+      {
+        "name": "beat_26_bar",
+        "ok": true,
+        "detail": "got bar index 4"
+      },
+      {
+        "name": "beat_26_duration",
+        "ok": true,
+        "detail": "got 2"
+      },
+      {
+        "name": "beat_26_rest_flag",
+        "ok": true,
+        "detail": "got false"
+      },
+      {
+        "name": "beat_26_single_note",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "beat_26_fret",
+        "ok": true,
+        "detail": "got 2, expected 2"
+      },
+      {
+        "name": "beat_26_alpha_string",
+        "ok": true,
+        "detail": "got string 3, expected 3"
+      },
+      {
+        "name": "beat_26_real_pitch",
+        "ok": true,
+        "detail": "got 40, expected 40"
+      },
+      {
+        "name": "beat_26_tie_flag",
+        "ok": true,
+        "detail": "got false, expected false"
+      },
+      {
+        "name": "beat_27_bar",
+        "ok": true,
+        "detail": "got bar index 4"
+      },
+      {
+        "name": "beat_27_duration",
+        "ok": true,
+        "detail": "got 4"
+      },
+      {
+        "name": "beat_27_rest_flag",
+        "ok": true,
+        "detail": "got false"
+      },
+      {
+        "name": "beat_27_single_note",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "beat_27_fret",
+        "ok": true,
+        "detail": "got 5, expected 5"
+      },
+      {
+        "name": "beat_27_alpha_string",
+        "ok": true,
+        "detail": "got string 3, expected 3"
+      },
+      {
+        "name": "beat_27_real_pitch",
+        "ok": true,
+        "detail": "got 43, expected 43"
+      },
+      {
+        "name": "beat_27_tie_flag",
+        "ok": true,
+        "detail": "got false, expected false"
+      },
+      {
+        "name": "beat_28_bar",
+        "ok": true,
+        "detail": "got bar index 5"
+      },
+      {
+        "name": "beat_28_duration",
+        "ok": true,
+        "detail": "got 8"
+      },
+      {
+        "name": "beat_28_rest_flag",
+        "ok": true,
+        "detail": "got false"
+      },
+      {
+        "name": "beat_28_single_note",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "beat_28_fret",
+        "ok": true,
+        "detail": "got 5, expected 5"
+      },
+      {
+        "name": "beat_28_alpha_string",
+        "ok": true,
+        "detail": "got string 3, expected 3"
+      },
+      {
+        "name": "beat_28_real_pitch",
+        "ok": true,
+        "detail": "got 43, expected 43"
+      },
+      {
+        "name": "beat_28_tie_flag",
+        "ok": true,
+        "detail": "got true, expected true"
+      },
+      {
+        "name": "beat_29_bar",
+        "ok": true,
+        "detail": "got bar index 5"
+      },
+      {
+        "name": "beat_29_duration",
+        "ok": true,
+        "detail": "got 16"
+      },
+      {
+        "name": "beat_29_rest_flag",
+        "ok": true,
+        "detail": "got false"
+      },
+      {
+        "name": "beat_29_single_note",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "beat_29_fret",
+        "ok": true,
+        "detail": "got 5, expected 5"
+      },
+      {
+        "name": "beat_29_alpha_string",
+        "ok": true,
+        "detail": "got string 3, expected 3"
+      },
+      {
+        "name": "beat_29_real_pitch",
+        "ok": true,
+        "detail": "got 43, expected 43"
+      },
+      {
+        "name": "beat_29_tie_flag",
+        "ok": true,
+        "detail": "got true, expected true"
+      },
+      {
+        "name": "beat_30_bar",
+        "ok": true,
+        "detail": "got bar index 5"
+      },
+      {
+        "name": "beat_30_duration",
+        "ok": true,
+        "detail": "got 16"
+      },
+      {
+        "name": "beat_30_rest_flag",
+        "ok": true,
+        "detail": "got true"
+      },
+      {
+        "name": "beat_30_rest_has_no_notes",
+        "ok": true,
+        "detail": "got 0"
+      },
+      {
+        "name": "beat_31_bar",
+        "ok": true,
+        "detail": "got bar index 5"
+      },
+      {
+        "name": "beat_31_duration",
+        "ok": true,
+        "detail": "got 2"
+      },
+      {
+        "name": "beat_31_rest_flag",
+        "ok": true,
+        "detail": "got false"
+      },
+      {
+        "name": "beat_31_single_note",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "beat_31_fret",
+        "ok": true,
+        "detail": "got 2, expected 2"
+      },
+      {
+        "name": "beat_31_alpha_string",
+        "ok": true,
+        "detail": "got string 3, expected 3"
+      },
+      {
+        "name": "beat_31_real_pitch",
+        "ok": true,
+        "detail": "got 40, expected 40"
+      },
+      {
+        "name": "beat_31_tie_flag",
+        "ok": true,
+        "detail": "got false, expected false"
+      },
+      {
+        "name": "beat_32_bar",
+        "ok": true,
+        "detail": "got bar index 5"
+      },
+      {
+        "name": "beat_32_duration",
+        "ok": true,
+        "detail": "got 4"
+      },
+      {
+        "name": "beat_32_rest_flag",
+        "ok": true,
+        "detail": "got false"
+      },
+      {
+        "name": "beat_32_single_note",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "beat_32_fret",
+        "ok": true,
+        "detail": "got 3, expected 3"
+      },
+      {
+        "name": "beat_32_alpha_string",
+        "ok": true,
+        "detail": "got string 2, expected 2"
+      },
+      {
+        "name": "beat_32_real_pitch",
+        "ok": true,
+        "detail": "got 36, expected 36"
+      },
+      {
+        "name": "beat_32_tie_flag",
+        "ok": true,
+        "detail": "got false, expected false"
+      },
+      {
+        "name": "beat_33_bar",
+        "ok": true,
+        "detail": "got bar index 6"
+      },
+      {
+        "name": "beat_33_duration",
+        "ok": true,
+        "detail": "got 8"
+      },
+      {
+        "name": "beat_33_rest_flag",
+        "ok": true,
+        "detail": "got false"
+      },
+      {
+        "name": "beat_33_single_note",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "beat_33_fret",
+        "ok": true,
+        "detail": "got 3, expected 3"
+      },
+      {
+        "name": "beat_33_alpha_string",
+        "ok": true,
+        "detail": "got string 2, expected 2"
+      },
+      {
+        "name": "beat_33_real_pitch",
+        "ok": true,
+        "detail": "got 36, expected 36"
+      },
+      {
+        "name": "beat_33_tie_flag",
+        "ok": true,
+        "detail": "got true, expected true"
+      },
+      {
+        "name": "beat_34_bar",
+        "ok": true,
+        "detail": "got bar index 6"
+      },
+      {
+        "name": "beat_34_duration",
+        "ok": true,
+        "detail": "got 16"
+      },
+      {
+        "name": "beat_34_rest_flag",
+        "ok": true,
+        "detail": "got false"
+      },
+      {
+        "name": "beat_34_single_note",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "beat_34_fret",
+        "ok": true,
+        "detail": "got 3, expected 3"
+      },
+      {
+        "name": "beat_34_alpha_string",
+        "ok": true,
+        "detail": "got string 2, expected 2"
+      },
+      {
+        "name": "beat_34_real_pitch",
+        "ok": true,
+        "detail": "got 36, expected 36"
+      },
+      {
+        "name": "beat_34_tie_flag",
+        "ok": true,
+        "detail": "got true, expected true"
+      },
+      {
+        "name": "beat_35_bar",
+        "ok": true,
+        "detail": "got bar index 6"
+      },
+      {
+        "name": "beat_35_duration",
+        "ok": true,
+        "detail": "got 16"
+      },
+      {
+        "name": "beat_35_rest_flag",
+        "ok": true,
+        "detail": "got true"
+      },
+      {
+        "name": "beat_35_rest_has_no_notes",
+        "ok": true,
+        "detail": "got 0"
+      },
+      {
+        "name": "beat_36_bar",
+        "ok": true,
+        "detail": "got bar index 6"
+      },
+      {
+        "name": "beat_36_duration",
+        "ok": true,
+        "detail": "got 2"
+      },
+      {
+        "name": "beat_36_rest_flag",
+        "ok": true,
+        "detail": "got false"
+      },
+      {
+        "name": "beat_36_single_note",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "beat_36_fret",
+        "ok": true,
+        "detail": "got 0, expected 0"
+      },
+      {
+        "name": "beat_36_alpha_string",
+        "ok": true,
+        "detail": "got string 2, expected 2"
+      },
+      {
+        "name": "beat_36_real_pitch",
+        "ok": true,
+        "detail": "got 33, expected 33"
+      },
+      {
+        "name": "beat_36_tie_flag",
+        "ok": true,
+        "detail": "got false, expected false"
+      },
+      {
+        "name": "beat_37_bar",
+        "ok": true,
+        "detail": "got bar index 6"
+      },
+      {
+        "name": "beat_37_duration",
+        "ok": true,
+        "detail": "got 4"
+      },
+      {
+        "name": "beat_37_rest_flag",
+        "ok": true,
+        "detail": "got false"
+      },
+      {
+        "name": "beat_37_single_note",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "beat_37_fret",
+        "ok": true,
+        "detail": "got 3, expected 3"
+      },
+      {
+        "name": "beat_37_alpha_string",
+        "ok": true,
+        "detail": "got string 2, expected 2"
+      },
+      {
+        "name": "beat_37_real_pitch",
+        "ok": true,
+        "detail": "got 36, expected 36"
+      },
+      {
+        "name": "beat_37_tie_flag",
+        "ok": true,
+        "detail": "got false, expected false"
+      },
+      {
+        "name": "beat_38_bar",
+        "ok": true,
+        "detail": "got bar index 7"
+      },
+      {
+        "name": "beat_38_duration",
+        "ok": true,
+        "detail": "got 8"
+      },
+      {
+        "name": "beat_38_rest_flag",
+        "ok": true,
+        "detail": "got false"
+      },
+      {
+        "name": "beat_38_single_note",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "beat_38_fret",
+        "ok": true,
+        "detail": "got 3, expected 3"
+      },
+      {
+        "name": "beat_38_alpha_string",
+        "ok": true,
+        "detail": "got string 2, expected 2"
+      },
+      {
+        "name": "beat_38_real_pitch",
+        "ok": true,
+        "detail": "got 36, expected 36"
+      },
+      {
+        "name": "beat_38_tie_flag",
+        "ok": true,
+        "detail": "got true, expected true"
+      },
+      {
+        "name": "beat_39_bar",
+        "ok": true,
+        "detail": "got bar index 7"
+      },
+      {
+        "name": "beat_39_duration",
+        "ok": true,
+        "detail": "got 16"
+      },
+      {
+        "name": "beat_39_rest_flag",
+        "ok": true,
+        "detail": "got false"
+      },
+      {
+        "name": "beat_39_single_note",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "beat_39_fret",
+        "ok": true,
+        "detail": "got 3, expected 3"
+      },
+      {
+        "name": "beat_39_alpha_string",
+        "ok": true,
+        "detail": "got string 2, expected 2"
+      },
+      {
+        "name": "beat_39_real_pitch",
+        "ok": true,
+        "detail": "got 36, expected 36"
+      },
+      {
+        "name": "beat_39_tie_flag",
+        "ok": true,
+        "detail": "got true, expected true"
+      },
+      {
+        "name": "beat_40_bar",
+        "ok": true,
+        "detail": "got bar index 7"
+      },
+      {
+        "name": "beat_40_duration",
+        "ok": true,
+        "detail": "got 16"
+      },
+      {
+        "name": "beat_40_rest_flag",
+        "ok": true,
+        "detail": "got true"
+      },
+      {
+        "name": "beat_40_rest_has_no_notes",
+        "ok": true,
+        "detail": "got 0"
+      },
+      {
+        "name": "beat_41_bar",
+        "ok": true,
+        "detail": "got bar index 7"
+      },
+      {
+        "name": "beat_41_duration",
+        "ok": true,
+        "detail": "got 2"
+      },
+      {
+        "name": "beat_41_rest_flag",
+        "ok": true,
+        "detail": "got false"
+      },
+      {
+        "name": "beat_41_single_note",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "beat_41_fret",
+        "ok": true,
+        "detail": "got 5, expected 5"
+      },
+      {
+        "name": "beat_41_alpha_string",
+        "ok": true,
+        "detail": "got string 2, expected 2"
+      },
+      {
+        "name": "beat_41_real_pitch",
+        "ok": true,
+        "detail": "got 38, expected 38"
+      },
+      {
+        "name": "beat_41_tie_flag",
+        "ok": true,
+        "detail": "got false, expected false"
+      },
+      {
+        "name": "beat_42_bar",
+        "ok": true,
+        "detail": "got bar index 7"
+      },
+      {
+        "name": "beat_42_duration",
+        "ok": true,
+        "detail": "got 4"
+      },
+      {
+        "name": "beat_42_rest_flag",
+        "ok": true,
+        "detail": "got false"
+      },
+      {
+        "name": "beat_42_single_note",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "beat_42_fret",
+        "ok": true,
+        "detail": "got 3, expected 3"
+      },
+      {
+        "name": "beat_42_alpha_string",
+        "ok": true,
+        "detail": "got string 1, expected 1"
+      },
+      {
+        "name": "beat_42_real_pitch",
+        "ok": true,
+        "detail": "got 31, expected 31"
+      },
+      {
+        "name": "beat_42_tie_flag",
+        "ok": true,
+        "detail": "got false, expected false"
+      },
+      {
+        "name": "beat_43_bar",
+        "ok": true,
+        "detail": "got bar index 8"
+      },
+      {
+        "name": "beat_43_duration",
+        "ok": true,
+        "detail": "got 8"
+      },
+      {
+        "name": "beat_43_rest_flag",
+        "ok": true,
+        "detail": "got false"
+      },
+      {
+        "name": "beat_43_single_note",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "beat_43_fret",
+        "ok": true,
+        "detail": "got 3, expected 3"
+      },
+      {
+        "name": "beat_43_alpha_string",
+        "ok": true,
+        "detail": "got string 1, expected 1"
+      },
+      {
+        "name": "beat_43_real_pitch",
+        "ok": true,
+        "detail": "got 31, expected 31"
+      },
+      {
+        "name": "beat_43_tie_flag",
+        "ok": true,
+        "detail": "got true, expected true"
+      },
+      {
+        "name": "beat_44_bar",
+        "ok": true,
+        "detail": "got bar index 8"
+      },
+      {
+        "name": "beat_44_duration",
+        "ok": true,
+        "detail": "got 8"
+      },
+      {
+        "name": "beat_44_rest_flag",
+        "ok": true,
+        "detail": "got false"
+      },
+      {
+        "name": "beat_44_single_note",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "beat_44_fret",
+        "ok": true,
+        "detail": "got 3, expected 3"
+      },
+      {
+        "name": "beat_44_alpha_string",
+        "ok": true,
+        "detail": "got string 1, expected 1"
+      },
+      {
+        "name": "beat_44_real_pitch",
+        "ok": true,
+        "detail": "got 31, expected 31"
+      },
+      {
+        "name": "beat_44_tie_flag",
+        "ok": true,
+        "detail": "got false, expected false"
+      },
+      {
+        "name": "beat_45_bar",
+        "ok": true,
+        "detail": "got bar index 8"
+      },
+      {
+        "name": "beat_45_duration",
+        "ok": true,
+        "detail": "got 16"
+      },
+      {
+        "name": "beat_45_rest_flag",
+        "ok": true,
+        "detail": "got false"
+      },
+      {
+        "name": "beat_45_single_note",
+        "ok": true,
+        "detail": "got 1"
+      },
+      {
+        "name": "beat_45_fret",
+        "ok": true,
+        "detail": "got 3, expected 3"
+      },
+      {
+        "name": "beat_45_alpha_string",
+        "ok": true,
+        "detail": "got string 1, expected 1"
+      },
+      {
+        "name": "beat_45_real_pitch",
+        "ok": true,
+        "detail": "got 31, expected 31"
+      },
+      {
+        "name": "beat_45_tie_flag",
+        "ok": true,
+        "detail": "got true, expected true"
+      },
+      {
+        "name": "beat_46_bar",
+        "ok": true,
+        "detail": "got bar index 8"
+      },
+      {
+        "name": "beat_46_duration",
+        "ok": true,
+        "detail": "got 2"
+      },
+      {
+        "name": "beat_46_rest_flag",
+        "ok": true,
+        "detail": "got true"
+      },
+      {
+        "name": "beat_46_rest_has_no_notes",
+        "ok": true,
+        "detail": "got 0"
+      },
+      {
+        "name": "beat_47_bar",
+        "ok": true,
+        "detail": "got bar index 8"
+      },
+      {
+        "name": "beat_47_duration",
+        "ok": true,
+        "detail": "got 8"
+      },
+      {
+        "name": "beat_47_rest_flag",
+        "ok": true,
+        "detail": "got true"
+      },
+      {
+        "name": "beat_47_rest_has_no_notes",
+        "ok": true,
+        "detail": "got 0"
+      },
+      {
+        "name": "beat_48_bar",
+        "ok": true,
+        "detail": "got bar index 8"
+      },
+      {
+        "name": "beat_48_duration",
+        "ok": true,
+        "detail": "got 16"
+      },
+      {
+        "name": "beat_48_rest_flag",
+        "ok": true,
+        "detail": "got true"
+      },
+      {
+        "name": "beat_48_rest_has_no_notes",
+        "ok": true,
+        "detail": "got 0"
+      },
+      {
+        "name": "note_attack_count",
+        "ok": true,
+        "detail": "got 18, expected 18"
+      },
+      {
+        "name": "logical_note_count_declared",
+        "ok": true,
+        "detail": "score counters differ"
+      }
+    ],
+    "track_count": 1,
+    "staff_count": 1,
+    "string_count": 4,
+    "tuning_high_to_low": [
+      43,
+      38,
+      33,
+      28
+    ],
+    "tuning_low_to_high": [
+      28,
+      33,
+      38,
+      43
+    ],
+    "tuning_name": "Bass Standard Tuning",
+    "show_tablature": true,
+    "show_standard_notation": true,
+    "tempo": 100,
+    "time_signature": [
+      4,
+      4
+    ],
+    "bar_count": 9,
+    "notated_beat_count": 48,
+    "note_attack_count": 18,
+    "tied_note_beat_count": 17,
+    "pitch_string_fret_checks": 35,
+    "logical_note_count": 18,
+    "source_note_count": 18,
+    "track_name": "四弦贝斯 · 主旋律改编",
+    "title": "Music2Bass · 主旋律 Bass 改编",
+    "alphatab_version": "1.9.0",
+    "file_bytes": 3783,
+    "zip_header": [
+      80,
+      75,
+      3,
+      4
+    ],
+    "alpha_tex": "\\title \"Music2Bass · 主旋律 Bass 改编\"\n\\subtitle \"demo_band.wav\"\n\\tempo 100\n\\ts 4 4\n\\tuning G2 D2 A1 E1\n\\staff{score tabs}\n\\clef bass\n.\n:4 r :2 2.2 :4 5.2 | :8 -.2 :16 -.2 :16 r :2 2.2 :4 3.3 | :8 -.3 :16 -.3 :16 r :2 0.3 :4 3.2 | :8 -.2 :16 -.2 :16 r :8 5.2 :16 -.2 :8 r :16 r :8 5.2 :4 2.3 | :8 -.3 :16 -.3 :16 r :2 2.2 :4 5.2 | :8 -.2 :16 -.2 :16 r :2 2.2 :4 3.3 | :8 -.3 :16 -.3 :16 r :2 0.3 :4 3.3 | :8 -.3 :16 -.3 :16 r :2 5.3 :4 3.4 | :8 -.4 :8 3.4 :16 -.4 :2 r :8 r :16 r |\n"
+  },
+  "container": {
+    "valid": true,
+    "zip_readable": true,
+    "entries": [
+      "VERSION",
+      "Content/",
+      "Content/BinaryStylesheet",
+      "Content/PartConfiguration",
+      "Content/LayoutConfiguration",
+      "Content/score.gpif"
+    ],
+    "version_entry": "7.0",
+    "gpif_xml_valid": true,
+    "gp_version": "8.1.3",
+    "encoding": "GP8",
+    "gpif_track_count": 1,
+    "gpif_bytes": 32050,
+    "gpif_tuning_low_to_high": [
+      28,
+      33,
+      38,
+      43
+    ],
+    "gpif_tuning_label": "Bass Standard Tuning",
+    "gpif_instrument": "Bass"
+  },
+  "checked_at": "2026-12-23T11:24:42.715Z"
+}

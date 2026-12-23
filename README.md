@@ -1,8 +1,8 @@
 # Music2Bass
 
-本地双模式音乐工作台：上传一段音频，既可以拆成六条独立音轨并转录原贝斯，也可以让一条新的规则型贝斯线替换原低音层，生成保留人声、主旋律、和弦伴奏与鼓的 **Bass Version**。页面内直接试听、A/B 对比、预览并用本地音色**演奏四线 Tab**、重排谱面并下载 `.gp`；下载文件名自动为「上传文件名去扩展名 + 乐器/用途后缀」。
+本地三模式音乐工作台：上传一段音频，可以拆成六条独立音轨并转录原贝斯（模式 A），用一条和声规则型贝斯线替换原低音层（模式 B），或者把歌曲的主旋律提取出来、折叠到四弦贝斯音区，生成**主旋律 Bass 改编版**（模式 C）。页面内直接试听、A/B 对比、用本地音色**演奏四线 Tab**（橙色谱线竖线在谱面上移动）、重排谱面并下载 `.gp`；下载文件名自动为「上传文件名去扩展名 + 乐器/用途后缀」。
 
-> **当前验证状态摘要（v0.1.2）**：快速测试 35 passed；真实模型双模式测试 1 passed（Demucs `htdemucs_6s` + Basic Pitch ONNX，真实 worker 进程）；无前端构建的 Playwright 浏览器 E2E 1 passed（含本地音色 Tab 演奏预览、自定义进度条与当前音符/小节/弦/品实时指示、上传文件名+乐器名下载）；干净环境重装后三项均重新跑过。Guitar Pro 8 桌面程序**未安装，因此没有用 GP8 实际打开验证**；全部 `.gp` 通过 alphaTab 1.9.0 重新加载与独立 ZIP/GPIF 检查。自动生成/混音的主观听感仍需人工用耳朵验收，本环境只完成了真实播放器播放、Tab 合成器演奏、A/B 状态同步、PCM/能量/频谱/事件/峰值等自动验证。
+> **当前验证状态摘要（v0.2.0）**：快速测试 **43 passed**；真实模型三模式测试 **1 passed**（Demucs `htdemucs_6s` + Basic Pitch ONNX，真实 worker 进程）；无前端构建的 Playwright 浏览器 E2E **1 passed**（三种模式上传、模式 C 主旋律贝斯改编、Tab 演奏时橙色谱线竖线在谱面上移动、当前音符/小节/弦/品实时指示、上传文件名+乐器名下载）；Guitar Pro 8 桌面程序**未安装，因此没有用 GP8 实际打开验证**；全部 `.gp` 通过 alphaTab 1.9.0 重新加载与独立 ZIP/GPIF 检查。自动生成/混音的主观听感仍需人工用耳朵验收，本环境只完成了真实播放器播放、Tab 合成器演奏、A/B 状态同步、PCM/能量/频谱/事件/峰值等自动验证。分轨质量改进有合成 ground-truth 基准，模式 B 和弦置信度有真实样本前后对比；没有商业曲目/主观听感指标。
 
 ## 入口与产物
 
@@ -11,20 +11,21 @@
 - 示例交付物（由真实服务与真实 worker 生成）：
   - 模式 A：[examples/stems/bass.gp](examples/stems/bass.gp)、[examples/stems/stems.zip](examples/stems/stems.zip)、[examples/stems/notes.json](examples/stems/notes.json)、[examples/stems/score.json](examples/stems/score.json)、[examples/stems/gp_validation.json](examples/stems/gp_validation.json)
   - 模式 B：[examples/bass_remix/bass_version.wav](examples/bass_remix/bass_version.wav)、[examples/bass_remix/generated_bass.wav](examples/bass_remix/generated_bass.wav)、[examples/bass_remix/accompaniment.wav](examples/bass_remix/accompaniment.wav)、[examples/bass_remix/bass.gp](examples/bass_remix/bass.gp)、[examples/bass_remix/harmony.json](examples/bass_remix/harmony.json)、[examples/bass_remix/mix_report.json](examples/bass_remix/mix_report.json)
+  - 模式 C：[examples/melody_bass/bass_version.wav](examples/melody_bass/bass_version.wav)、[examples/melody_bass/generated_bass.wav](examples/melody_bass/generated_bass.wav)、[examples/melody_bass/accompaniment.wav](examples/melody_bass/accompaniment.wav)、[examples/melody_bass/bass.gp](examples/melody_bass/bass.gp)、[examples/melody_bass/melody.json](examples/melody_bass/melody.json)、[examples/melody_bass/arrangement.json](examples/melody_bass/arrangement.json)、[examples/melody_bass/notes.json](examples/melody_bass/notes.json)
   - 汇总：[examples/report.json](examples/report.json)；每个目录的 `metadata.json` 记录任务 ID、真实阶段耗时、警告、模型和产物清单。
 - 验证证据：[docs/verification/](docs/verification/) 中有真实模型测试报告、浏览器 E2E 报告和浏览器截图。
 
-## 两种模式实际怎么工作
+## 三种模式实际怎么工作
 
 ### 模式 A：分离音轨（`mode=stems`）
 
 状态序列：`queued → separating → transcribing → scoring → exporting → succeeded`（任一阶段可 `failed`）。
 
 1. **上传与校验**：`POST /api/jobs` 流式校验大小上限（默认 50 MB），用随锁安装的 FFmpeg 7.1 将文件**完整解码**为 44.1 kHz、立体声、16-bit PCM 的 `original.wav`；采样长度需在 1 秒–5 分钟之间。只有扩展名或损坏的文件会返回可读错误，不创建任务。
-2. **真实六轨分离**：独立 worker 进程从 SQLite 队列认领任务，调用 Demucs 4.1.0 的 `htdemucs_6s`（Hugging Face `adefossez/HTDemucs-6s`，权重存本机 `models/demucs_hf`）。保存**全部六条**原始增益 stem：`vocals`、`drums`、`bass`、`guitar`、`piano`、`other`，逐条检查存在、PCM16/44.1 kHz/双声道、采样长度与原曲一致。若任一原始 stem 峰值超过 0.98，只对所有 stem 统一乘同一系数避免 PCM16 削波，相对增益不变。`stems.zip` 打包这六条 WAV。
+2. **真实六轨分离（v0.2.0 增强）**：独立 worker 进程从 SQLite 队列认领任务，调用 Demucs 4.1.0 的 `htdemucs_6s`（Hugging Face `adefossez/HTDemucs-6s`，权重存本机 `models/demucs_hf`）。默认使用 **两次随机移位集成（`shifts=2`、`overlap=0.25`，固定随机种子 0）**，由 Demucs 平均两次移位推理以降低分离噪声；`processing` 元数据中的 `separation` 记录 `shifts/overlap/quality_profile=enhanced_shift_ensemble`。保存**全部六条**原始增益 stem：`vocals`、`drums`、`bass`、`guitar`、`piano`、`other`，逐条检查存在、PCM16/44.1 kHz/双声道、采样长度与原曲一致。若任一原始 stem 峰值超过 0.98，只对所有 stem 统一乘同一系数避免 PCM16 削波，相对增益不变。`stems.zip` 打包这六条 WAV。质量基准见下文“分离与改写质量改进”。
 3. **真实贝斯转录**：在 `stems/bass.wav` 上运行 Basic Pitch 0.4.0 的 ICASSP 2022 ONNX 模型（`nmp.onnx`，ONNX Runtime CPU）。模型封装在 `music2bass/transcription.py`，可整体替换。推理使用可配置的 onset/frame 阈值与 60 ms 最短音长；之后按可配置置信度、力度和四弦音域 `E1–G4`（MIDI 28–67）过滤并记录各类过滤数量。
 4. **单音目标线**：45 ms 内的近同拍音符视为一个同时发声簇，只保留最适合低音线的一个（低音区适配度 > 置信度 > 时值），其余写入 `POLYPHONIC_NOTES_REMOVED`；与前音重叠的下一音会收短前音尾并写 `OVERLAPPING_NOTES_RESOLVED`，被舍弃事件明细持久化。不会静默丢音。
-5. **无可记谱贝斯**：如果 bass 轨接近静音，或过滤/单音化后没有任何音符，任务在 `transcribing` 阶段失败，错误码 `NO_BASS_DETECTED`，消息明确建议改用「改写为 Bass Version」；不会生成 `bass.gp` 或空谱来冒充成功。
+5. **无可记谱贝斯**：如果 bass 轨接近静音，或过滤/单音化后没有任何音符，任务在 `transcribing` 阶段失败，错误码 `NO_BASS_DETECTED`，消息建议改用「主旋律改成贝斯」或「改写为 Bass Version」；不会生成 `bass.gp` 或空谱来冒充成功。
 6. **默认定速排谱**：模式 A 不做节拍/和弦分析，转录目标事件先按 **100 BPM、4/4、最近十六分音符网格**排谱（`RESCORE_DEFAULT_GRID` 警告），随后可只重排谱面。`notes.json` 是不可变的目标事件源；量化后同网格碰撞会按置信度/时值/音高择优并记录 `QUANTIZATION_COLLISION_RESOLVED`，因此最终谱面音符数可能略少于 `notes.json` 事件数，结果和报告中会保留警告与来源数量。
 
 ### 模式 B：改写为 Bass Version（`mode=bass_remix`）
@@ -32,11 +33,11 @@
 状态序列：`queued → separating → analyzing → generating_bass → mixing → scoring → exporting → succeeded`（任一阶段可 `failed`）。
 
 1. **分轨**：与模式 A 共用同一真实 `htdemucs_6s` 六轨分离阶段。之后只把**非贝斯 stem**（`vocals`、`drums`、`guitar`、`piano`、`other`，以及模型可能给出的其他轨）送入伴奏与混音；`bass` stem 被明确排除。
-2. **节拍与和声分析（`analyzing`）**：对上传原曲预览（保留完整和弦信息，不含 Demucs 分轨相位伪影）用 librosa 0.11：
-   - `beat_track` 跟踪拍点 → 最小二乘拟合恒定节拍间隔 → 取整为整数 BPM（Guitar Pro 谱面不支持小数速度），首拍为拟合截距；
+2. **节拍与和声分析（`analyzing`，v0.2.0 增强）**：用 librosa 0.11：
+   - **节拍/下拍重音仍从完整原曲预览**用 `beat_track` 跟踪拍点 → 最小二乘拟合恒定节拍间隔 → 取整为整数 BPM（Guitar Pro 谱面不支持小数速度），首拍为拟合截距；
    - 下拍相位由「onset 强拍重音 + 拍间 chroma 和声变化」联合评分，在 4 个相位中选一个；
    - 单拍号固定 **4/4**、单一恒定 BPM；不处理变速、变拍、自由速度、摇摆或三连音；这些假设写入 `harmony.json` 并产生 `CONSTANT_TEMPO_TIME_ASSUMED` 警告；
-   - `chroma_cqt` + 24 个大小三和弦模板余弦相似度 + Viterbi 平滑（stay bonus 0.085）；4/4 下以半小节（2 拍）为时窗；输出带 `start_sec/end_sec/root/root_pc/quality/symbol/confidence` 的连续和弦分段；调性用 24 个 Krumhansl 调性轮廓相关估计。
+   - **和弦/调性色度改用分离后的非贝斯、非鼓谐波 stem 混合**（`vocals+guitar+piano+other`，`chroma_source=non_bass_harmonic_stems`；失败/静音时回退原曲并在 `analysis.chroma_source_fallback` 记录）。这避免旧贝斯和鼓错误地左右和弦性质/根音；节拍仍来自完整混音保持鼓点稳定。`chroma_cqt` + 24 个大小三和弦模板余弦相似度 + **按调性置信度加权的调内三和弦先验**（根/三/五音在估计调内小幅加分）+ Viterbi 平滑（stay bonus 0.085）；4/4 下以半小节（2 拍）为时窗；输出带 `start_sec/end_sec/root/root_pc/quality/symbol/confidence` 的连续和弦分段；调性用 24 个 Krumhansl 调性轮廓相关估计。真实合成样带的和弦平均置信度由 v0.1.2 的约 0.722 提升到约 **0.955**，仍识别为 C–Am–F–G 循环（详值见 `docs/verification/real_models_report.json`）。
    - **置信度策略**：平均和弦置信度 ≥ 0.5 为正常路径；< 0.5 但调性中心可靠（调性置信 ≥ 0.45、调性轮廓相关 ≥ 0.45、领先优势 ≥ 0.015）时，退化为每小节调性主和弦的保守根音/五度路径，置 `conservative_mode=true` 并写入显著的 `LOW_HARMONY_CONFIDENCE`；两者都不可靠时明确失败 `HARMONY_UNRELIABLE`，不生成结果。
 3. **确定性规则编配（`generating_bass`）**：`music2bass/bassline.py` 的 `BasslineGenerator`，无随机数、无付费 API、无生成式模型：
    - 每个小节强拍、以及小节内每个和弦变化处，都发出当前和弦的根音；
@@ -50,7 +51,19 @@
    - 自动验证交付的 PCM16 文件：有效 PCM、44.1 kHz、双声道、采样帧数与输入一致、三者非静音、峰值安全、`generated_bass` 在每个生成事件起音附近都有能量，且写盘后仍满足 PCM 加法恒等式；任何一项失败任务即 `failed`，不会把分轨重命名冒充 Bass Version。`mix_report.json` 记录所有增益、峰值、RMS、相位相关、事件检查和文件校验。
    - 注：`generated_bass.wav` 是**最终混音增益下**的新贝斯单轨（因此单独试听时比伴奏轻约 10 dB，这是正常混音分轨电平）；三者严格满足加法关系。
 
-### 两种模式共用：量化、四弦指法、`.gp` 导出与回读
+### 模式 C：主旋律改成贝斯（`mode=melody_bass`，v0.2.0 新增）
+
+状态序列：`queued → separating → analyzing → transcribing → arranging → mixing → scoring → exporting → succeeded`（任一阶段可 `failed`）。
+
+1. **分轨**：与模式 A/B 共用增强版 `htdemucs_6s`（`shifts=2`）。只把旋律候选音轨送去转录：`vocals`、`piano`、`guitar`、`other`；`drums` 与旧 `bass` 不参与主旋律提取。非贝斯 stem 仍全部进入伴奏/混音（原 `bass` 明确排除）。
+2. **节拍与和声（`analyzing`）**：使用与模式 B 相同的增强节拍/和声分析（节拍来自原曲，chroma 来自非贝斯谐波 stem + 调内三和弦先验）。模式 C 的主旋律提取不依赖和弦正确性，因此该模式把和弦/调性阈值设为 0：和弦只作为可选标签；当 `harmony_confidence < 0.5` 时不把和弦标签附到音符并写 `MELODY_HARMONY_LOW_CONFIDENCE` 警告，仍可用节拍网格完成改编。
+3. **主旋律候选提取（`transcribing`）**：对每个达到能量门槛的旋律音轨单独运行 Basic Pitch ONNX（`onset=0.45`、`frame=0.28`、最短 70 ms、MIDI `55–88` 即 G3–E6、confidence ≥ 0.28、velocity ≥ 24，`melodia_trick=True`）。候选音轨 RMS 门槛为 `max(2e-4, 2% × 最强旋律 stem RMS)`；能量太低的 stem 被跳过并在 `melody.json.excluded` 写明原因，全静音时写 `MELODIC_STEMS_SILENT` 并由编排阶段明确失败 `NO_MELODY_DETECTED`（不会输出空谱）。每个 stem 的候选音符数、原始事件数、RMS、得分写入 `melody.json`；真实样带中选择 `other`（其他伴奏），因为它是实际承载主旋律/旋律混合的最强来源。
+4. **上声部主旋律推断**：Basic Pitch 是多音模型，直接输出和弦/伴奏/泛音。`music2bass/melody.py` 对每个 stem 的旋律候选先合并相邻同音高碎片，再用**加权区间动态规划**选一条非重叠的连贯旋律线：以置信度、时值（0.65 次幂）和上声部音区权重（每高一个八度权重 ×`2^1.5`）为收益，对高于 `A5`（MIDI 81）的疑似八度泛音乘 0.5 惩罚，并奖励与上一音同音高/小音程的连续性。各候选 stem 的最高分路径比较，最高分者为“主旋律来源”。输出 `melody.json.selected_notes`（源音高/时值/置信度）与 `candidate_scores`。这是启发式自动扒谱，不是 Demucs 分轨或人工校对。
+5. **贝斯音区改编（`arranging`）**：将主旋律 MIDI 按十二平均律移调到一个八度以内的全局移调，使其落在 `E1–G3`（MIDI 28–55），并尽量靠近 `E2`（40）；若原旋律跨度超过 27 半音，则逐音做八度折叠并写 `MELODY_OCTAVE_FOLDED`（可能出现跳进）。保留原有音程/节奏轮廓；音高类别不变，不加入和弦根音/五度填充，不改变速度/时长。样例：`other` 的主旋律源 MIDI `69–79`（A4–G5）全局下移 **−36 半音**，改编为贝斯 MIDI `33–43`（A1–G2），每个改编音同时记录 `melody_source_midi/string/fret/role="melody"` 与可选和弦标签。最终输出 16–18 个左右的旋律贝斯音（随 Demucs 随机移位/转录片段有少量波动），全部经指法 DP 分配到四弦标准定弦。
+6. **混音与交付**：同一批改编后的事件写入 `notes.json`（`source="MelodyBassArranger"`, `role="melody"`）→ 本地合成器渲染新贝斯 → 与全部非贝斯 stem 按原有增益安全混音 → `bass_version.wav`、`generated_bass.wav`、`accompaniment.wav`；`bass.gp`/`score.json`/`gp_validation.json` 由同一事件排谱和回读。额外留下 `melody.json`、`arrangement.json` 供核对来源与映射；下载名遵循文件名规则（如 `demo_band_melody.json`、`demo_band_arrangement.json`、`demo_band_bass.wav`）。警告 `MELODY_BASS_ARRANGED` 概括来源、音符数与音区；结果页显著展示“主旋律自动改编初稿，可试听后下载”。
+7. **只重排谱面**：模式 C 同享 `rescore`（只改 `score.json`/`bass.gp`/验证报告，不改任何音频、`notes.json`、`melody.json`、`arrangement.json`）。
+
+### 三种模式共用：量化、四弦指法、`.gp` 导出与回读
 
 - 统一分辨率：`PPQ=960`，十六分音符 = 240 tick；`score.json` 包含 BPM、拍号、小节、每小节事件（含生成的休止）、事件小节内位置/时值、MIDI、内部弦索引、品位、延音组、跨小节/时值拆分连音线、警告和版本信息。
 - 起音与时值量化到最近十六分网格，最小时值十六分；跨小节延音拆成带 `tie_from_prev/tie_to_next` 的分段；所有间隙生成休止，逐小节验证时值之和 == 小节长度；同网格碰撞/量化重叠会记录警告。
@@ -58,6 +71,21 @@
 - **alphaTab 1.9.0（Node CLI）导出**：`score.json → alphaTex（\tuning G2 D2 A1 E1、\staff{score tabs}、\clef bass、逐拍弦品/休止/连音线）→ ScoreLoader → Gp7Exporter → bass.gp`。alphaTab 文本/模型内部弦号与最终 GP 回读映射均在代码里显式换算并验证；GPIF 容器内定弦为低到高 `28 33 38 43`，alphaTab 回读 `staff.tuning` 为高到低 `[43,38,33,28]`，两者是同一套标准定弦。
 - **导出后独立校验**：Node 用 alphaTab 重新加载生成的 `.gp`，断言 1 条轨、1 个 staff、4 根弦、标准定弦、`showTablature=true`、`showStandardNotation=true`、非打击乐、速度、拍号、小节数，以及**逐拍**时值、休止、品位、弦号、真实 MIDI 音高（`fret + tuning == midi`）、连音目标标志与攻击数量都与 `score.json` 展开一致；Python 再用 `zipfile + ElementTree` 检查 ZIP 完整性、`Content/score.gpif`、`GPIF` 根、`GPVersion 8.x`、一条 GPIF Track、Tuning Pitches 与 Instrument=Bass。校验失败任务不会成功。`gp_validation.json` 保存完整检查明细。
 - **`POST /api/jobs/{id}/rescore`**：请求 `{bpm, time_signature, max_fret?, octave_up?}`。只读既有 `notes.json`，重新量化、重算指法、写 `score.json` 并导出/回读新的 `bass.gp`、刷新谱面产物；**不运行**分离、转录、和弦分析或混音，也不写 `notes.json` 或任何音频。接口用每任务锁串行化、先写临时文件、所有校验通过后再原子替换公开谱面；失败保留旧 `.gp`。响应结果带 `rescore_notice: "仅重排谱面，不改变已生成音频，notes.json 未被改写。"`、新 `score_revision`；`processing.json`、阶段历史、音频哈希与 `notes.json` bytes/mtime 均保持不变（测试断言）。
+
+## 分离与改写质量改进（v0.2.0）
+
+- **分离：默认启用双移位集成**。`Settings.demucs_shifts` 默认从 1 改为 **2**（`M2B_DEMUCS_SHIFTS=2`，`overlap=0.25` 不变），并在推理前固定 `torch.manual_seed(0)` 以保证可复现；对 20.55 秒原创样带用 `generate_sample.render_demo()` 的内部 ground-truth 分轨做基准（CPU，20.55 秒合成信号，取最优标量后的单声道 SI-SDR）：
+  
+  | 配置（htdemucs_6s） | bass SI-SDR / 相关 | drums SI-SDR / 相关 | 推理时间 |
+  |---|---|---|---:|
+  | shifts=1, overlap=0.25（旧默认） | 16.558 dB / 0.9889 | 18.738 dB / 0.9933 | 13.60 s |
+  | **shifts=2, overlap=0.25（新默认）** | **16.880 dB / 0.9897（+0.322 dB）** | **18.835 dB / 0.9934（+0.097 dB）** | 18.13 s（约 1.33×） |
+  | shifts=2, overlap=0.5 | 16.988 dB / 0.9899 | 18.739 dB / 0.9933 | 25.69 s（约 1.9×） |
+  
+  overlap=0.5 的额外收益较小且显著增加耗时，故默认用 `shifts=2, overlap=0.25`；仍可通过环境变量调优，基准可用 `scripts/benchmark_separation.py` 重跑。基准（含局限说明）在 [docs/verification/separation_quality_report.json](docs/verification/separation_quality_report.json)。这是单个合成 fixture，只量化 bass/drums 与其对应 ground-truth，不代表商业录音上的绝对质量；最终听感仍需人工验收。真实模型报告中三个模式均记录 `shifts=2/quality_profile=enhanced_shift_ensemble`，真实运行的 separating 耗时约 23–28 秒/模式（本机 CPU，暖缓存后）。
+- **模式 B 改写：先净化和声来源，再用和弦先验**。色度改从非贝斯/非鼓的谐波 stem 混合提取，节拍仍用完整原曲；识别时加入按调性置信度加权的调内三和弦先验。同一真实样带运行中 `harmony_confidence` 从 v0.1.2 的 **0.72231** 提升到 **0.954899**，8 个和弦分段仍准确为 `C, Am, F, G, C, Am, F, G`（起始/结束边界保持在 3.0/5.4/7.8/… 秒），调性 C major / 置信 1.0。详见 [real_models_report.json](docs/verification/real_models_report.json) 的 `bass_remix` 段。
+- **“改写不准确”的主旋律方案**：新增模式 C 让贝斯线跟随真实主旋律轮廓（`other`/`vocals`/`piano`/`guitar` 候选经 DP 选上声部、保留时值与音高类别、整体八度映射到贝斯音区），而不是只按和弦根音/五度生成。真实样带上模式 C 从 `other` 选出 17 个主旋律音（MIDI 69–79），整体 −36 半音映射为 A1–G2 的 17 个可演奏贝斯音，全部经 alphaTab 回读；同时保留 A/B 对比让用户检查。模式 B 的和弦根音/五度规则仍保留作为快速简单版；两者都是**自动初稿，不宣称人工扒谱/商业级准确度**。没有使用生成式模型、也没有替换/新增下载模型。
+- **模型/数据规模未变**：仍然是 Demucs `htdemucs_6s` + Basic Pitch ONNX；没有新增权重文件或第三方服务。改进集中在推理配置、色度来源/先验、新增主旋律候选与改编算法、以及可解释的报告字段。
 
 ## 安装与启动（Windows PowerShell）
 
@@ -110,21 +138,21 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\stop.ps1
 
 ### 配置（环境变量）
 
-`M2B_DATA_DIR`（默认 `data`）、`M2B_MODEL_DIR`（默认 `models`）、`M2B_MAX_UPLOAD_MB=50`、`M2B_MIN_DURATION_SEC=1`、`M2B_MAX_DURATION_SEC=300`、`M2B_WORKER_POLL_SEC=0.75`、`M2B_DEMUCS_MODEL=htdemucs_6s`、`M2B_DEMUCS_DEVICE=cpu`（可设 `cuda`，本机 CPU wheel 会自动回退并写警告）、`M2B_DEMUCS_SHIFTS=1`、`M2B_DEMUCS_OVERLAP=0.25`、`M2B_TRANSCRIPTION_ONSET_THRESHOLD=0.5`、`M2B_TRANSCRIPTION_FRAME_THRESHOLD=0.3`、`M2B_TRANSCRIPTION_MIN_NOTE_MS=60`、`M2B_TRANSCRIPTION_MIN_CONFIDENCE=0.2`、`M2B_TRANSCRIPTION_MIN_VELOCITY=12`、`M2B_HARMONY_CONFIDENCE_THRESHOLD=0.5`、`M2B_KEY_CONFIDENCE_THRESHOLD=0.45`、`M2B_MIX_PEAK_LIMIT=0.94`、`M2B_BASS_RMS_RATIO=0.32`、`M2B_BASS_PEAK_CAP=0.72`、`M2B_FFMPEG`、`M2B_NODE`。阈值也可直接在 `Settings`/`HarmonyConfig`/`SynthConfig` 中改；改变后任务报告会记录使用值。
+`M2B_DATA_DIR`（默认 `data`）、`M2B_MODEL_DIR`（默认 `models`）、`M2B_MAX_UPLOAD_MB=50`、`M2B_MIN_DURATION_SEC=1`、`M2B_MAX_DURATION_SEC=300`、`M2B_WORKER_POLL_SEC=0.75`、`M2B_DEMUCS_MODEL=htdemucs_6s`、`M2B_DEMUCS_DEVICE=cpu`（可设 `cuda`，本机 CPU wheel 会自动回退并写警告）、`M2B_DEMUCS_SHIFTS=2`（v0.2.0 默认双移位；设为 1 可更快、质量略低）、`M2B_DEMUCS_OVERLAP=0.25`、`M2B_TRANSCRIPTION_ONSET_THRESHOLD=0.5`、`M2B_TRANSCRIPTION_FRAME_THRESHOLD=0.3`、`M2B_TRANSCRIPTION_MIN_NOTE_MS=60`、`M2B_TRANSCRIPTION_MIN_CONFIDENCE=0.2`、`M2B_TRANSCRIPTION_MIN_VELOCITY=12`、`M2B_HARMONY_CONFIDENCE_THRESHOLD=0.5`、`M2B_KEY_CONFIDENCE_THRESHOLD=0.45`、`M2B_MIX_PEAK_LIMIT=0.94`、`M2B_BASS_RMS_RATIO=0.32`、`M2B_BASS_PEAK_CAP=0.72`、`M2B_FFMPEG`、`M2B_NODE`。阈值也可直接在 `Settings`/`HarmonyConfig`/`MelodyConfig`/`SynthConfig` 中改；改变后任务报告会记录使用值。
 
 ## REST API 速查
 
 | 方法与路径 | 行为 |
 |---|---|
-| `POST /api/jobs` | `multipart/form-data`：`file`、`mode=stems\|bass_remix`；校验并解码、落盘、建 queued 任务，返回 **202** 与任务 JSON（`id/status/stage/progress/mode/stages/stage_history/...`）。未知模式 400 `UNKNOWN_MODE`；扩展名不在 WAV/MP3/FLAC/M4A/OGG 为 415；无效/空/损坏/过短/过长分别 422 `INVALID_AUDIO`/`EMPTY_FILE`/`AUDIO_TOO_SHORT`/`AUDIO_TOO_LONG`；超大为 413 `FILE_TOO_LARGE`；依赖缺失为 503 `DEPENDENCY_NOT_READY`。 |
+| `POST /api/jobs` | `multipart/form-data`：`file`、`mode=stems\|bass_remix\|melody_bass`；校验并解码、落盘、建 queued 任务，返回 **202** 与任务 JSON（`id/status/stage/progress/mode/stages/stage_history/...`）。未知模式 400 `UNKNOWN_MODE`；扩展名不在 WAV/MP3/FLAC/M4A/OGG 为 415；无效/空/损坏/过短/过长分别 422 `INVALID_AUDIO`/`EMPTY_FILE`/`AUDIO_TOO_SHORT`/`AUDIO_TOO_LONG`；超大为 413 `FILE_TOO_LARGE`；依赖缺失为 503 `DEPENDENCY_NOT_READY`。 |
 | `GET /api/jobs/{id}` | 持久化的 `status`（与阶段同名）、`stage`、`progress`、`mode`、`error`、`warnings`、`bpm`、`time_signature`、`note_count`、`score_revision`、`stages`、`stage_history`；未知任务 404。 |
-| `GET /api/jobs/{id}/result` | 仅成功后返回 200；返回模式、BPM、拍号、`tuning`（`open_midi=[28,33,38,43]`，低到高）、音符数、警告、`artifacts` 与按用途分组的 `groups`。每个 artifact 含稳定 `key`、`label`、`type`、`format`、`group`、`filename`、`size_bytes`、`download_url`、`preview_url`；前端不自拼路径。未成功返回 409 `JOB_NOT_SUCCEEDED`。 |
+| `GET /api/jobs/{id}/result` | 仅成功后返回 200；返回模式、BPM、拍号、`tuning`（`open_midi=[28,33,38,43]`，低到高）、音符数、警告、`artifacts` 与按用途分组的 `groups`；模式 C 额外有 `arrangement`（主旋律来源、音符数、八度映射、候选得分）。每个 artifact 含稳定 `key`、`label`、`type`、`format`、`group`、`filename`、`size_bytes`、`download_url`、`preview_url`；前端不自拼路径。未成功返回 409 `JOB_NOT_SUCCEEDED`。 |
 | `GET /api/jobs/{id}/artifacts/{name}` | **只**允许该任务 DB 产物白名单的稳定键名（`[a-z0-9_]`），数据库映射到任务目录内文件并再次 `commonpath` 校验。音频/所有文件支持单段 `Range` 与 `206 Partial Content`、`Accept-Ranges`、`Content-Range`、HEAD，越界/多段 416；不支持的名字/路径穿越一律 404。下载加 `?download=1` 返回 `Content-Disposition: attachment`。 |
 | `POST /api/jobs/{id}/rescore` | JSON `{ "bpm": 120, "time_signature": "3/4", "max_fret": 24, "octave_up": false }`；成功返回更新后的完整 result JSON。BPM 必须为 30–300 整数（`INVALID_BPM`）；非法拍号/品数 422；超出可演奏范围为 422 `OUT_OF_RANGE_NOTES`（`details.notes` 列出具体音名/MIDI/时间）；未成功或未知任务 409/404；校验失败 500 且旧产物不变。 |
-| `GET /health` | API 与依赖就绪状态：`status=ok\|degraded`、`ready.{core,stems,bass_remix}`、逐项 `ffmpeg/node/alphatab/demucs/basic_pitch/audio_stack/database` 版本/权重/路径检查、限制与模式可用性。 |
+| `GET /health` | API 与依赖就绪状态：`status=ok\|degraded`、`ready.{core,stems,bass_remix,melody_bass}`、`modes.{stems,bass_remix,melody_bass}`、逐项 `ffmpeg/node/alphatab/demucs/basic_pitch/audio_stack/database` 版本/权重/路径检查、限制与模式可用性。 |
 | `GET /`、`/static/*` | 原生前端与本地 vendored alphaTab/Bravura 字体；`/docs` 为 FastAPI OpenAPI 文档。 |
 
-产物稳定键名：`original`；模式 A：`stem_vocals`、`stem_drums`、`stem_bass`、`stem_guitar`、`stem_piano`、`stem_other`、`stems_zip`；模式 B：`bass_version`、`generated_bass`、`accompaniment`；两者共用：`bass_gp`、`notes_json`、`score_json`、`gp_validation_json`；模式 B 另有 `harmony_json`、`mix_report_json`。任务目录为 `data/jobs/<uuid>/`，原始显示文件名只进 DB 与页面文本（经过 basename/控制字符清洗），不拼入路径；上传原件保存为 `input/original.<ext>`，解码预览为 `original.wav`。外部命令全部通过参数数组 + `subprocess.run`/`run_command`，不使用 shell 字符串。
+产物稳定键名：`original`；模式 A：`stem_vocals`、`stem_drums`、`stem_bass`、`stem_guitar`、`stem_piano`、`stem_other`、`stems_zip`；模式 B：`bass_version`、`generated_bass`、`accompaniment`、`harmony_json`、`mix_report_json`；模式 C：`bass_version`、`generated_bass`、`accompaniment`、`harmony_json`、`melody_json`、`arrangement_json`、`mix_report_json`；三者共用：`bass_gp`、`notes_json`、`score_json`、`gp_validation_json`。任务目录为 `data/jobs/<uuid>/`，原始显示文件名只进 DB 与页面文本（经过 basename/控制字符清洗），不拼入路径；上传原件保存为 `input/original.<ext>`，解码预览为 `original.wav`。历史任务表的 `mode CHECK` 约束会在启动时自动迁移以允许 `melody_bass`（原任务与 artifacts 保留）。外部命令全部通过参数数组 + `subprocess.run`/`run_command`，不使用 shell 字符串。
 
 ### 下载文件名：上传文件名 + 乐器/用途后缀
 
@@ -145,14 +173,15 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\stop.ps1
 
 ## 前端与预览
 
-- 入口页面含两种**明确可见、可键盘操作**的 radio 模式卡（默认“分离音轨”，可切换“改写为 Bass Version”），各有通俗说明；模式 B 在表单、结果页、notices 中多次注明“自动编配初稿，可试听后下载”；并明确新 `.gp` 对应新贝斯线而非原贝斯转录。
-- 文件选择/拖拽、客户端格式与大小提示、服务端错误逐字展示、真实阶段进度条（`role=progressbar`）、阶段步骤列表（`aria-current=step`）、失败面板（错误码/阶段/可读原因/音符明细）；模式 A 的 `NO_BASS_DETECTED` 提供一键切到 Bass Version 的按钮。任务 ID 写入 `?job=<uuid>`，刷新/新页面恢复任务、结果、播放器、A/B 与谱面。
+- 入口页面含三种**明确可见、可键盘操作**的 radio 模式卡（默认“分离音轨”，可切换“改写为 Bass Version”和“主旋律改成贝斯”），各有通俗说明；模式 B 与模式 C 在表单、结果页、notices 中多次注明自动初稿及需试听核对；并明确各自的新 `.gp` 不代表原贝斯转录。模式 C 卡说明主旋律来源、上声部推断、八度折叠到四弦贝斯及可能的泛音/八度误判。
+- 文件选择/拖拽、客户端格式与大小提示、服务端错误逐字展示、真实阶段进度条（`role=progressbar`）、阶段步骤列表（`aria-current=step`）、失败面板（错误码/阶段/可读原因/音符明细）；模式 A 的 `NO_BASS_DETECTED` 提供一键切到「主旋律改成贝斯」的按钮。任务 ID 写入 `?job=<uuid>`，刷新/新页面恢复任务、结果、播放器、A/B 与谱面。
 - **模式 A 试听**：原曲 + 六条 stem 各自的原生 `<audio controls>` 和独立下载按钮；播放器设置 `preload=metadata`、`controlslist=nodownload`，`play()` 后 `currentTime` 实际前进（E2E 验证）。
 - **模式 B 试听**：原曲 / Bass Version 的 **A/B 对比**：两个原生 `<audio controls>`，同一时间只显示当前一侧；切换按钮暂停当前一侧、把 `currentTime` 同步到另一侧（含 `loadedmetadata` 暂存逻辑）、保持播放/暂停状态。E2E 在实际播放中测得 A 3.44 s → B 从 3.84 s 继续播放，反向暂停于 6.25 s 两侧精确一致。另有“单独的新贝斯”“非贝斯伴奏”两个独立原生播放器与下载按钮。
+- **模式 C 试听与结果**：与模式 B 相同的 A/B（A=原曲，B=主旋律 Bass 改编版）+“单独的主旋律贝斯”+“非贝斯伴奏”四个原生播放器；结果统计额外显示**主旋律来源**（如“其他伴奏”）、源旋律音数 → 贝斯音数以及八度映射（如全局八度移调 −36 半音）；下载区含新的 `*_melody.json`、`*_arrangement.json` 与同样的 `*_bass_version.wav` / `*_bass.wav` / `*_accompaniment.wav` / `*_bass.gp`。
 - **四线谱预览与演奏**：本地 `frontend/vendor/alphatab/alphaTab.min.js` + `font/Bravura.woff2`，从白名单 URL 取 `.gp`，用 `ScoreLoader.loadScoreFromBytes` 回读，前端先行检查 PK 头、单轨单 staff、4 弦标准定弦、`showTablature`，再用 `AlphaTabApi`（Page 布局、`StaveProfile.Tab`、`useWorkers=false`）实际渲染 SVG 四线指板谱；失败显示可读错误和“重新加载谱面”按钮，不用表格替代。桌面 1440px 和移动 390px 下均验证能渲染与滚动；视口宽度变化会重新排版。
-- **Tab 演奏预览**：同一 alphaTab 实例启用内置 MIDI 合成器（`PlayerMode.EnabledSynthesizer`、`WebAudioScriptProcessor` 输出），加载本地 `frontend/vendor/alphatab/soundfont/sonivox.sf2`（1.35 MB，Apache-2.0，无外部请求）。谱面上方提供“播放谱面 / 暂停演奏 / 重新演奏”、停止并回到开头、`0:00 / 总时长` 时间与状态文本、速度选择（0.5× / 0.75× / 1.0× / 1.25× / 1.5×）和循环开关；演奏时显示 alphaTab 小节/节拍光标与当前音符高亮（`enableCursor` / `enableAnimatedBeatCursor` / `enableElementHighlighting`），点击谱面可跳转进度，谱面容器自动滚动跟随当前小节（内容超高时容器内滚动）。播放的是**当前目标贝斯线谱面**（模式 A 为原贝斯转录谱；模式 B 为新编配贝斯线谱，不是完整 Bass Version 混音）。SoundFont 加载/准备期间按钮禁用并显示进度，加载失败或浏览器音频错误以可读文本显示在播放器状态区；重新排谱加载新 `.gp` 会重建谱面播放器（音频 A/B 播放器不受影响）。重新加载页面后本地音色播放器自动恢复就绪。
-- **Tab 演奏进度条与“演奏到哪个音符”**：控制条内新增一条醒目的自定义进度条（渐变填充、圆形滑块、每个小节开始处的刻度，`role=progressbar` + `aria-valuenow`），底层仍保留透明原生 `input[type=range]` 支持鼠标/触屏拖动、键盘方向键与无障碍焦点环；进度条随 alphaTab `playerPositionChanged` 的当前时间实时前进，暂停保留位置，停止归零。同一事件还携带 MIDI tick：前端并行读取白名单 `score_json`，把每个小节的事件（音符/休止）展开为按 tick 排序的区间并用二分查找定位当前事件，映射回 `score.json` 的 MIDI、弦名、品位、拍位和和弦信息。谱面上方的“当前演奏音符”面板实时显示：**音名（如 `C2` / `A1`）**、小节号、第几拍（支持十六分音符的小数拍）、弦（`E1/A1/D2/G2`）、品位，以及模式 B 的和弦名与根音/五度角色；连音延续显示“延音”，休止显示“休止 / 等待下一音”，暂停保留当前音符并标记“已暂停”，停止后恢复“准备就绪”。初始状态还显示总小节数和记谱音符数。E2E 在两种模式下暂停后把进度条精确拖到第一个音符的中点，断言面板显示该音符的真实音名、小节、拍位、弦、品（模式 B 另含和弦名），并检查自定义进度条的填充宽度、滑块位置、`aria-valuenow` 与停止归零。
-- 结果区展示 BPM、拍号、定弦、音符数、小节数、模式 A 的模型信息或模式 B 的调性估计/和弦均值置信/保守路径提示、全部 warnings。重新排谱表单（BPM 30–300 整数、拍号 4/4·3/4·2/4·6/8、最大品数 0–24）注明“仅重排谱面，不改变已生成音频”；成功后结果统计/下载链接/谱面刷新，**原播放器 DOM 节点、播放位置、A/B 状态不被重建或暂停**（E2E 以 marker 断言）。
+- **Tab 演奏预览**：同一 alphaTab 实例启用内置 MIDI 合成器（`PlayerMode.EnabledSynthesizer`、`WebAudioScriptProcessor` 输出），加载本地 `frontend/vendor/alphatab/soundfont/sonivox.sf2`（1.35 MB，Apache-2.0，无外部请求）。谱面上方提供“播放谱面 / 暂停演奏 / 重新演奏”、停止并回到开头、`0:00 / 总时长` 时间与状态文本、速度选择（0.5× / 0.75× / 1.0× / 1.25× / 1.5×）和循环开关；点击谱面或使用隐藏的键盘 `input[type=range]` 跳转进度，谱面容器自动滚动跟随当前小节（内容超高时容器内滚动）。播放的是**当前目标贝斯线谱面**（模式 A 为原贝斯转录谱；模式 B 为新编配贝斯线谱；模式 C 为主旋律改编后的贝斯线谱）。SoundFont 加载/准备期间按钮禁用并显示进度，加载失败或浏览器音频错误以可读文本显示在播放器状态区；重新排谱加载新 `.gp` 会重建谱面播放器（音频 A/B 播放器不受影响）。重新加载页面后本地音色播放器自动恢复就绪。
+- **Tab 演奏进度条 = 谱面上的橙色谱线竖线**：v0.2.0 移除了水平进度条，改为把 alphaTab 的 `.at-cursor-beat` 设为醒目的橙色渐变竖线（约 3px 宽、覆盖当前四线谱高度、带柔光），`.at-cursor-bar` 给当前小节淡橙底色；播放时竖线随 `playerPositionChanged` 沿当前谱表横向移动，到下一小节/下一行自动换行并滚动跟随；暂停时竖线停驻并保持可见，停止后隐藏，重新播放从当前小节继续。竖线的 x/y 随播放实时改变、暂停时坐标不变，均由 Playwright E2E 实测（模式 A/B/C 均验证，包括 `.is-tab-playing` / `.is-tab-paused` 类与可见性）。同一播放事件携带 MIDI tick：前端并行读取白名单 `score_json`，把每小节事件（音符/休止）展开成按 tick 排序区间并用二分查找定位当前事件，映射回 MIDI、弦名、品位、拍位与和弦信息。谱面上方“当前演奏音符”面板实时显示：**音名（如 `C2` / `A1`）**、小节号、第几拍（支持十六分音符的小数拍）、弦（`E1/A1/D2/G2`）、品位，以及模式 B 的和弦名与根音/五度角色、模式 C 的和弦与“主旋律改编”标签；连音延续显示“延音”，休止显示“休止 / 等待下一音”，暂停保留当前音符并标记“已暂停”，停止后恢复准备就绪。初始状态显示总小节数和记谱音符数。E2E 在三种模式下暂停后跳转到第一个音符的中点，断言面板显示该音符的真实音名、小节、拍位、弦、品（模式 B 含和弦名），并验证竖线在播放中移动、暂停时静止、停止后隐藏；隐藏键盘 range 仍可寻址跳转。
+- 结果区展示 BPM、拍号、定弦、音符数、小节数；模式 A 显示模型信息，模式 B 显示调性估计/和弦均值置信/保守路径提示，模式 C 另显示主旋律来源与八度映射；全部 warnings 可见。重新排谱表单（BPM 30–300 整数、拍号 4/4·3/4·2/4·6/8、最大品数 0–24）注明“仅重排谱面，不改变已生成音频”；成功后结果统计/下载链接/谱面刷新，**原播放器 DOM 节点、播放位置、A/B 状态不被重建或暂停**（E2E 以 marker 断言）。
 - 下载区按原曲/独立音轨/Bass Version 与分轨试听/四线谱面分组，调试 JSON 默认折叠在 `<details>`；所有链接来自后端 artifact `download_url`。布局响应式、可键盘操作、`skip-link`、`:focus-visible`、`aria-live`、降低动效媒体查询，样式/脚本全部同源静态文件。UI 不使用 `innerHTML` 插入服务器文本内容。
 
 ## 测试与验收
@@ -161,68 +190,52 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\stop.ps1
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\test.ps1              # 快速单元 + API 集成
-powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\test.ps1 -RealModels   # 真实 Demucs+Basic Pitch 双模式
+powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\test.ps1 -RealModels   # 真实 Demucs+Basic Pitch 三模式
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\test.ps1 -Browser      # Playwright 浏览器 E2E
 powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\test.ps1 -All          # 全部
 ```
 
 或直接 `.venv\Scripts\python.exe -m pytest -q` / `-m "not slow and not e2e"` / `-m slow` / `-m e2e`。
 
-### 重装环境验证（2026-12-22，v0.1.2，本机）
+### 验证环境与结果（2026-12-23，v0.2.0，本机）
 
-实际把 `.venv`、`node_modules`、`models` 与生成元数据移到备份目录并删除测试临时目录后，按 README 的 `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup.ps1` 重装（保留 `data/` 中已完成的示例任务）：
+本轮在 v0.1.2 已重建的依赖环境上运行（新建的 `.venv` 83 个锁定包与 `node_modules`；模型权重复用上一轮全新下载并通过 SHA-256 校验的本地备份，权重未变；没有把 v0.2.0 描述为再次成功下载模型）。硬件/版本同下：AMD Ryzen 7 5800H、31.9 GiB RAM、Windows 11 专业版 10.0.26200 x64；`torch 2.5.1+cpu`（`torch.cuda.is_available()==False`）；Python 3.11.15、Demucs 4.1.0、Basic Pitch 0.4.0 ONNX、onnxruntime 1.20.1、librosa 0.11.0、FFmpeg 7.1-essentials、Node v22.23.1、npm 10.9.8、alphaTab 1.9.0。测试命令与结果：
 
-- `uv venv` 新建 CPython 3.11.15 `.venv`；`uv pip sync` 安装 83 个锁定包（35.35 s，本地 uv 缓存命中，日志提示可设 `UV_LINK_MODE=copy` 消除硬链接警告）；`basic-pitch==0.4.0` `--no-deps` 安装成功；`uv pip install --no-deps -e .` 安装 `music2bass==0.1.2` 成功。
-- `npm ci` 安装 `@coderline/alphatab@1.9.0` 成功（`added 1 package in 850ms`）；alphaTab 浏览器包、worker、Bravura 字体/许可证、本地 `soundfont/sonivox.sf2` 与 SoundFont 许可证/说明已重新复制到 `frontend/vendor/alphatab/`。
-- 模型权重：本轮从 Hugging Face 重新下载时网络停在 0 字节（未完成），因此终止该次下载、删除部分文件，复用 v0.1.1 在相同机器上全新下载并通过 SHA-256 校验后备份的 `models/`（`basic_pitch/nmp.onnx` 230,444 字节、`demucs_hf/.../5c90dfd2.safetensors` 54,885,744 字节），随后执行 `setup.ps1 -SkipNode -SkipModels` 同步其余依赖/静态资源。权重内容未变，本轮真实模型测试使用的仍是这两个校验过的权重文件；未把本轮描述为“模型重新下载成功”。
-- 新环境 `/health`：`status=ok`，`version=0.1.2`，`ffmpeg/node/alphatab/demucs/basic_pitch/audio_stack/database` 全部 ok。
-- 随后重新运行：
-  - `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\test.ps1` → **35 passed, 2 deselected, 1 warning in 51.36 s**（警告仅为 Starlette TestClient 的 anyio 弃用提示）。
-  - `... .\scripts\test.ps1 -RealModels` → **1 passed, 36 deselected, 1 warning in 62.67 s**（真实模型测试；细节见下）。
-  - `... .\scripts\test.ps1 -Browser` → **1 passed, 36 deselected, 1 warning in 62.42 s**（Playwright headless Chrome；含 Tab 演奏预览、自定义进度条、当前音符实时指示、新下载文件名、无控制台错误、无页面异常、无外部网络请求）。
-  - `music2bass.bat --no-browser` 一键启动成功、重复运行正确识别已在运行并返回 0、`music2bass.bat stop` 成功停止 API 与 worker 并清理 PID 文件；`/health` 返回 `ok`/`version=0.1.2`，本地 SoundFont 静态资源返回 200（1,351,896 字节）。
-- 运行中的真实服务在 v0.1.1 轮次已重新生成/覆盖 `examples/`（`metadata.json` 记录新的 `download_filename`）；v0.1.2 仅改动前端预览展示与版本号，未改变示例产物。
+- `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\test.ps1` → **43 passed, 2 deselected, 1 warning in 45.07 s**（最终代码复跑；警告仅为 Starlette TestClient 的 anyio 弃用提示；含新增的旋律改编、色度来源、模式 C 管线/重排、旧库迁移、质量默认值测试）。
+- `... .\scripts\test.ps1 -RealModels` → **1 passed, 1 warning in 117.54 s**（三种模式依次在独立 worker 进程中真实执行；报告进程内总耗时 **114.72 s**；细节见下）。
+- `... .\scripts\test.ps1 -Browser` → **1 passed, 1 warning in 120.31 s**（Playwright headless Chrome；三种模式真实上传；报告进程内 **119.37 s**；`external_requests=[]`、`console_errors=[]`、`page_errors=[]`）。
+- `music2bass.bat --no-browser` 一键启动、重复运行识别已在运行、`music2bass.bat stop` 成功停止；`/health` 返回 `status=ok`、`version=0.2.0`、`modes` 三项全部 true；本地 SoundFont 静态资源返回 200（1,351,896 字节）。v0.2.0 用运行中的真实服务重新生成/覆盖 `examples/`（含新增 `examples/melody_bass/`）。
+- 移动端 390×844 另用 Playwright 检查：文档宽度 = 视口宽度 = 390（无横向溢出）；橙色谱线竖线可见、在 Tab 上移动，当前音符面板/控件均在屏内；截图 `docs/verification/mobile_tab_player.png`。
 
-### 自动化测试清单（37 个测试函数；其中 35 快速 + 1 slow + 1 e2e）
+### 自动化测试清单（45 个测试函数；其中 43 快速 + 1 slow + 1 e2e）
 
-- **指法**（`tests/test_scoring.py`）：空弦四弦映射、全序列 DP 可演奏与确定性、换把/把位成本、最高 24 品、四弦超范围 `OUT_OF_RANGE_NOTES` 带音符明细、低音 D1 显式 `octave_up` 升到 D2 并写 `OCTAVE_UP_APPLIED`、高音升八度仍失败、低 `max_fret` 失败。
-- **量化/排谱**：休止、跨小节连音线、小节边界、4/4、3/4、2/4、6/8 每小节时长完整且无丢音；同网格碰撞按置信择优并报告；量化后重叠收短并报告；非法 BPM/拍号错误。
-- **指法 + alphaTab 导出回读**（`tests/test_gp_export.py`）：真实 `Gp7Exporter` `.gp`；alphaTab 1.9.0 重新加载逐项断言轨数、staff、四弦高到低定弦、Tab、拍号、BPM、小节、逐拍时值/休止/品位/弦号/真实 MIDI/连音/D.C. 攻击数；独立 ZIP+XML/GPIF 断言 `GPVersion 8.x`、一条 Track、Tuning `28 33 38 43`、Instrument=Bass；含带引号/反斜杠标题、3/4、6/8 参数化测试。
-- **BasslineGenerator 与和声策略**（`tests/test_bassline.py`、`tests/test_harmony_transcription.py`）：固定拍网格/拍号/和弦分段两次输出完全一致；每个和弦变化与小节强拍有根音；持续和弦中拍五度；所有音属于当前和弦（根/五度）且在合法四弦范围；12 个半音根音覆盖；缺失网格/和弦报错；`resolve_harmony_policy` 的高置信正常路径、低和弦置信 + 可靠调性→保守 tonic 路径 + `LOW_HARMONY_CONFIDENCE`、两者都低→`HARMONY_UNRELIABLE`；真实 librosa 对 100 BPM 合成 triad 进行曲恢复 BPM/调性/C–Am–F–G；静音、白噪声、稀疏 click 噪声真实输入明确失败；Basic Pitch `_monophonize` 低音区优先/重叠收尾/舍弃音全部记录；缺失模型文件明确依赖错误。
-- **合成与混音**（`tests/test_synth_mix.py`）：固定事件两次合成数组逐位相同、PCM WAV 逐字节相同、44.1 kHz/16-bit/双声道/长度正确、非静音、峰值 0.65、FFT 验证三个事件的基频；全非贝斯 stem 以同一单位相对增益相加（报告增益验证）、不含原 73.42 Hz 旧贝斯能量、人声/吉他/钢琴/其他 330/440/523.25/659.25 Hz 成分在伴奏和最终混音中保留、新贝斯存在且 RMS≈目标 −10 dB、`bass_version == accompaniment + generated_bass`（内存与 PCM16 写盘后 <4/32768）；整体增益防削波与 `MIX_HEADROOM_GAIN`；空/长度不一/静音伴奏明确失败。
-- **管线 + API**（`tests/test_pipeline_api.py`，8 个测试，使用可替换的确定性假分轨/假转录/假和声来快速验证编排、真实合成器、真实排谱、真实 alphaTab 导出）：模式 A/B 的完整阶段历史（模式 B 精确为 `separating→analyzing→generating_bass→mixing→scoring→exporting`）、分组产物键与文件/PCM/zip/GP 校验、模式 B 混音/和声/notes 契约、`NO_BASS_DETECTED` 在 `transcribing` 失败且无 `bass.gp`/空 `notes.json`；上传 400/415/422（invalid/empty/short/long）/413/503 依赖缺失与“不创建任务”；合法上传 202 仅 queued 不跑模型、原件安全名与 `input/original.<ext>`、`result` 未成功 409；产物白名单阻止未知名/编码路径穿越、Range 206/后缀/开放范围/416/多段 416/HEAD/download attachment；新 app 实例模拟重启后已完成任务仍可查询/下载；`rescore` 改 BPM/拍号后 GP 字节更新且回读为 120/3/4、`notes.json` bytes 与 **mtime** 不变、stem 哈希/`processing.json`/`timings`/阶段历史不变、无模型阶段重跑、非法参数/`OUT_OF_RANGE_NOTES` 保留旧 GP 与原 revision；启动恢复把运行中任务标成 `failed/INTERRUPTED` 并保留失败阶段、禁止 rescore、result 返回 409。**新增第 8 个测试**：上传 `巡演 样带 (demo).wav`，验证模式 A 所有 stem 为 `<base>_vocals.wav` … `<base>_other.wav`、zip/gp/json 的乐器/用途后缀，模式 B 的 `generated_bass` 为 `<base>_bass.wav`、`bass_version` 与 `accompaniment` 文件名；断言 RFC 5987 `Content-Disposition` 保留 Unicode 文件名、清理 Windows 非法字符、超长基名截断不超 120 字符，并验证任务目录仍为 UUID。
-- **真实模型端到端**（`tests/test_real_models_e2e.py`，`slow`）：见下。
-- **浏览器端到端**（`tests/test_browser_e2e.py`，`e2e`）：自启 uvicorn + 独立 worker + 临时 SQLite/数据目录，Playwright headless Chrome：真实上传两种模式→等待真实 worker→等结果与原生播放器→实际 `play()` 与 `currentTime` 前进→滚动后 alphaTab SVG 真实出现→**等本地 SoundFont 就绪，验证空闲/播放/暂停/停止状态下的自定义进度条（填充宽度、滑块位置、`aria-valuenow`、小节刻度）和“当前演奏音符”读数（音名、小节、拍位、弦、品；模式 B 另有和弦/根音）：暂停后把进度条拖到第一个音符中点，断言面板显示该音符的真实字段；播放中填充/滑块/`aria-valuenow` 一致，停止归零，并切换 1.5× 速度；模式 A 与模式 B 均验证；模式 B 断言谱面演奏光标 DOM 存在**→下载新版文件名 `demo_band_stems.zip`/`demo_band_bass.gp`/`demo_band_bass_version.wav`/`demo_band_bass.wav`/`demo_band_accompaniment.wav` 并校验 zip/GPIF/PCM、Chrome `suggested_filename` 正确→模式 B A/B 播放中切换与暂停中切换的位置/状态保持→页面重排谱面（120 BPM、3/4）后 GPIF 实际为 `<Time>3/4</Time>`、`<Value>120 2</Value>`，音频 DOM marker/currentTime/暂停状态原样保留，且新谱面播放器重新就绪→新页面带 `?job=` 刷新恢复结果、r2 谱面、4 个原生 audio、A/B 与就绪的 Tab 播放器→断言页面只加载两份本地 script（alphaTab + app.js）、无 React/Vue/angular 全局、无外部 HTTP(S) 请求、无控制台错误/页面异常。见 `docs/verification/browser_e2e_report.json` 与 7 张截图（含移动端 390px）。
+- **指法 / 量化 / GP 导出**（`tests/test_scoring.py`、`tests/test_gp_export.py`、`tests/test_synth_mix.py` 等）：保留 v0.1.x 的空弦映射、DP 指法、十六分网格、跨小节连音、GP7 导出/逐拍回读、PCM/混音恒等式、Range/白名单/存档/重排等全部断言。
+- **BasslineGenerator 与和声策略**（`tests/test_bassline.py`、`tests/test_harmony_transcription.py`）：保留根音/五度、调性保守路径、噪声失败等测试；新增 `test_harmony_uses_non_bass_harmonic_chroma_with_original_beat_tracking`，验证原曲含误导性旧贝斯时仍用非贝斯谐波源恢复 C–Am–F–G、`chroma_source=non_bass_harmonic_stems`，并提供静音 chord_audio 回退 `original_mix_fallback`。
+- **主旋律提取与改编**（`tests/test_melody_arrangement.py`，4 个测试）：加权区间 DP 合并持续音、抑制低音伴奏与高八度泛音；来源 stem 选择、全局 −36 半音轮廓保持、弦/品/拍位与和弦上下文；超宽旋律逐音八度折叠及 `MELODY_OCTAVE_FOLDED`；低 RMS stem 跳过、全静音返回 `MELODIC_STEMS_SILENT` 与 `NO_MELODY_DETECTED`。
+- **管线 + API**（`tests/test_pipeline_api.py`，11 个测试）：三种模式的阶段历史、产物键/下载名、PCM/zip/GP 校验；模式 C 的 `melody.json`/`arrangement.json`/notes/score 契约、`arrangement` 结果和 `rescore` 后 `notes.json` 不变；旧两模式 SQLite CHECK 表自动迁移并保留 job/artifact；`melody_bass` 健康就绪；默认 `demucs_shifts=2` 且可被环境变量覆盖；Unicode 文件名、RFC 5987、白名单、持久化、重启恢复等原有测试。
+- **真实模型端到端**（`tests/test_real_models_e2e.py`，`slow`）：见下，三种模式（含模式 C 主旋律→贝斯→混音→GP）全部通过 API + 独立 worker 验证并在新 app 实例中回读。
+- **浏览器端到端**（`tests/test_browser_e2e.py`，`e2e`）：自启 uvicorn + 独立 worker + 临时 SQLite/数据目录。真实上传三种模式；断言三个模式卡/说明；模式 A/B/C 均 alphaTab 真实渲染、原生 audio 播放；**验证橙色谱线竖线**：`.at-cursor-beat` 在播放时 opacity=1、黄色到橙色渐变背景（`backgroundImage != none`）、约 3px 宽且覆盖约 92–93px 高四线谱，播放 ~0.35 s 后 x/y 移动；暂停时 `.is-tab-paused` 且坐标保持；停止时隐藏（opacity=0），页面不存在旧的水平 `#tab-progress-bar`；三种模式均把隐藏的键盘 range 定位到第一个音符中点，断言当前音符面板的音名、小节、拍位、弦、品（模式 B 另有 C 和弦根音；模式 C 显示“C 和弦 · 主旋律改编”）；切换 1.5× 速度。原有 A/B 播放/暂停切换、重排（120 BPM/3/4）验证与 A/B DOM 保持、新页面 `?job=` 恢复、下载真实文件（`demo_band_stems.zip`、`demo_band_bass.gp`、三个 WAV、模式 C 的 `demo_band_melody.json` 和 `demo_band_arrangement.json` 从 debug chip 真实下载并解析）、ZIP/GPIF/Chrome `suggested_filename` 断言全部通过。见 `docs/verification/browser_e2e_report.json` 与 9 张截图（`e2e_00`…`e2e_07` + mobile）。
 
-### 真实模型端到端结果与耗时
+### 真实模型端到端结果与耗时（v0.2.0）
 
-证据：[docs/verification/real_models_report.json](docs/verification/real_models_report.json)、[examples/report.json](examples/report.json)。测试命令 `.\scripts\test.ps1 -RealModels` 通过 API 上传 + 独立 `python -m music2bass.worker --once` 进程真实执行，含重启 API 实例后持久化查询。
+证据：[docs/verification/real_models_report.json](docs/verification/real_models_report.json)、[examples/report.json](examples/report.json)、[docs/verification/separation_quality_report.json](docs/verification/separation_quality_report.json)。测试命令 `.\scripts	est.ps1 -RealModels` 通过 API 上传 + 独立 `python -m music2bass.worker --once` 进程真实执行，含重启 API 实例后持久化查询。样本 20.55 秒、44.1 kHz 双声道、906,255 帧；pytest 整体 117.54 s，报告任务与 worker/persistence 总 114.72 s：
 
-**硬件/环境（实测）**：AMD Ryzen 7 5800H（8 核 16 逻辑线程）、31.9 GiB（34,204,610,560 字节）RAM、Windows 11 专业版 10.0.26200 x64；NVIDIA GeForce RTX 3070 Laptop GPU 存在但安装的是 `torch 2.5.1+cpu`（`torch.cuda.is_available() == False`），所有分轨均在 CPU 上跑。Python 3.11.15、Demucs 4.1.0、Basic Pitch 0.4.0 ONNX、onnxruntime 1.20.1、librosa 0.11.0、FFmpeg 7.1-essentials、Node v22.23.1、npm 10.9.8、alphaTab 1.9.0。
+| 阶段（真实日志） | 模式 A：分离 | 模式 B：Bass Version | 模式 C：主旋律改成贝斯 |
+|---|---:|---:|---:|
+| separating（htdemucs_6s，shifts=2） | 27.683 s | 26.404 s | 27.230 s |
+| analyzing（librosa 节拍/和弦） | — | 5.283 s | 5.416 s |
+| transcribing（Basic Pitch ONNX） | 3.780 s | — | 2.510 s（三个候选音轨合计/本机暖缓存） |
+| generating_bass / arranging | — | <0.001 s | 0.003 s |
+| synth_render + mixing | — | 0.077 + 0.263 s | 0.066 + 0.248 s |
+| scoring + exporting（回读 + ZIP/GPIF） | 0.001 + 0.409 s | 0.000 + 0.380 s | 0.000 + 0.465 s |
+| 任务处理合计（不含上传/轮询/web） | **33.509 s** | **32.838 s** | **36.440 s** |
 
-重装环境后的真实模型测试（样本 20.55 秒，44.1 kHz 双声道，906,255 帧，pytest 整体 62.67 s，含冷启动文件扫描等）：
-
-| 阶段 | 模式 A（真实日志） | 模式 B（真实日志） |
-|---|---:|---:|
-| separating（htdemucs_6s，CPU） | 28.799 s（冷启动首次；暖缓存后测 9.3–28.8 s） | 14.353 s |
-| transcribing（Basic Pitch ONNX） | 4.502 s（冷启动；暖缓存 2.3–4.5 s） | — |
-| analyzing（librosa 节拍/调性/和弦） | — | 4.076 s（暖缓存 2.7–5.5 s） |
-| generating_bass（规则生成） | — | <0.001 s |
-| synth_render + mixing + 写盘/PCM 校验 | — | 0.068 + 0.303 s |
-| scoring + exporting（含 Node alphaTab 回读 + ZIP/GPIF） | 0.001 + 0.319 s | 0.000 + 0.304 s |
-| 任务处理合计（不含上传/轮询/web） | **34.788 s** | **19.471 s** |
-| 测试整体（含两次 worker 启动/上传/断言/重启） | **60.60 s** |  |
-
-- 模式 A 本次运行：六个 stem 非静音、PCM16/44.1k/双声道/906,255 帧；Basic Pitch 原始 68 事件→过滤 22 极短 + 4 低置信 → 单音化 5 拥挤簇丢弃 + 4 重叠收尾（含 2 个完全重叠移除）→ 35 目标事件 → 十六分网格碰撞后谱面 34 逻辑音、34 attacks；`bass.gp` 464 条 alphaTab 回读断言通过、GPIF 8.1.3、1 Track、Tuning `28 33 38 43`/Bass；`stems.zip` 6 个 WAV。具体事件数/警告随 Demucs `shifts=1` 的随机时移略有变化（多次真实运行在 33–40 谱面音、`TRANSCRIPTION_FILTERED`/`POLYPHONIC_NOTES_REMOVED`/`OVERLAPPING_NOTES_RESOLVED` 警告）；全部文件名已按新规则为 `demo_band_<乐器>.wav`/`demo_band_bass.gp` 等（报告 `artifact_files.filename` 逐项断言）。
-- 模式 B 本次运行：100 BPM、4/4、C major（调性置信 1.00、和弦均值置信 0.722、非保守模式）；和弦 `C(0–3.0s), Am(3.0–5.4), F(5.4–7.8), G(7.8–10.2), C(10.2–12.6), Am(12.6–15.0), F(15.0–17.4), G(17.4–20.55)`（含起始 pre-roll C，前 8 个完整和弦符号与合成样带一致）；17 个新贝斯事件（9 根音 + 8 五度）；`bass_version.wav` 峰值 0.768、RMS 0.1121、无硬削波；`accompaniment.wav` 峰值 0.735、RMS 0.1074；`generated_bass.wav`（下载名 `demo_band_bass.wav`）峰值 0.0762、RMS 0.0344；新贝斯/伴奏 RMS = −9.897 dB；相位相关 −0.022（未反转）；写盘后 PCM 恒等式最大误差 3.052e−5；`bass_version` 相对输入长度 906,255 帧一致；`bass.gp` 256 条回读断言通过、17 attacks / 30 个记谱发声拍（延音线拆拍）、GPIF 8.1.3/单轨/四弦标准定弦；`mix_report.json` 证实只用了 `['drums','guitar','other','piano','vocals']` 且 `all_non_bass_stems_present=true`。
-- 示例生成（v0.1.1 代码、暖缓存真实运行服务）：模式 A 总 26.772 s（separating 20.835、transcribe 3.942、export 0.504）；模式 B 总 15.181 s（separating 10.485、analyzing 3.199、synth 0.090、mix 0.447、export 0.428）；示例 `metadata.json` 已记录新模式下载名（`demo_band_vocals.wav`、`demo_band_bass.wav`、`demo_band_bass.gp` 等）。示例产物本身以稳定的静态文件名保存在 `examples/`（`bass_version.wav`、`generated_bass.wav` 等）；下载文件名由在线服务动态给出。
-- **耗时说明**：以上仅针对 20.55 秒合成样带的 CPU 实测；首跑包括算子编译/模型冷加载/Defender 扫描等，时间波动明显（同一阶段 separating 9–43 s、transcribing 2–7 s 均有观测），没有对 5 分钟音频或 GPU 做性能承诺。无 GPU 时 UI 和 README 已提示较慢；缺依赖会 503/失败而非假成功。
-
-浏览器 E2E 重装环境后（命令 `.\scripts\test.ps1 -Browser`，pytest 62.42 s；报告记录 59.73 s 进程内耗时）：
-
-- 模式 A 上传→四线谱可渲染 21.24 s；7 个原生 `<audio controls>`；实际原生播放进度 1.4999 s（`paused=false`, `readyState=4`, duration=20.55）；alphaTab 生成 5 个 SVG。**Tab 进度条与当前音符**：空闲时“待播放 / 准备就绪 / 共 9 小节 · 40 个记谱音符”，进度条 `aria-valuenow=0`、填充 0%、8 个小节刻度；播放约 1.7 s 后状态 `正在演奏 · 1.0× 速度`，进度 83/1000（`aria-valuenow=8.3`、填充/滑块 8.3%），面板显示 `C2 · 第 1 小节 · 第 3.5 拍 · A1 弦 · 3 品`；切换 1.5× 后状态正确；暂停显示 `已暂停 C2`；把进度条拖到第一个音符中点（4.9%）后显示 `已暂停 C2 · 第 1 小节 · 第 2 拍 · A1 弦 · 3 品`，填充/滑块/aria 都为 4.9%；停止后 `aria-valuenow=0`、填充/滑块 0%、显示“待播放 / 准备就绪”。真正下载 `demo_band_stems.zip`（11,582,898 bytes）与 `demo_band_bass.gp`（4,033 bytes），ZIP/GPIF/Tuning 解析通过，`suggested_filename` 断言通过。
-- 模式 B 上传→四线谱可渲染 12.97 s；4 个原生 audio；**Tab 演奏预览**播放中状态 `正在演奏 · 1.0× 速度`，进度 71/1000（7.1%）、填充/滑块 7.1%，显示 `C2 · 第 1 小节 · 第 2 拍 · A1 弦 · 3 品 · C 和弦根音`，alphaTab 光标 DOM 存在（`hasCursor=true`）；暂停后拖到第一个音符中点（5.6%）仍显示该音符并标记“已暂停”；A/B 播放中切换与暂停于 6.25 s 切换保持不变；真实下载 `demo_band_bass_version.wav`、`demo_band_bass.wav`（单独新贝斯）、`demo_band_accompaniment.wav` 均 906,255 帧/PCM16/44.1k/双声道，Chrome `suggested_filename` 与页面文件名一致；页面提交重排（BPM 120、3/4、max_fret 24）→ revision r2、下载的新 `demo_band_bass.gp` ZIP/GPIF 中实际为 120 BPM、3/4、标准定弦、单轨，重排后新谱面播放器重新就绪；重排前后 A/B audio DOM marker 保持、`currentTime=4.0`、暂停状态不变；新页面 `?job=` 恢复成功且 Tab 播放器可用；`external_requests=[]`、`console_errors=[]`、`page_errors=[]`。截图见 `docs/verification/e2e_00_upload.png` … `e2e_05_mode_b_result.png`。
-- 桌面 1440px 与移动 390px 通过 Playwright 检查：移动端文档宽度/视口宽度均 390px（无横向溢出），Tab 控件、进度条和“当前演奏音符”面板均在屏内；实测播放时显示 `正在演奏 G2 · 第 1 小节 · 第 4 拍 · G2 弦 · 0 品 · C 和弦五度`、`aria-valuenow=8.7`（对应滑块 87），截图 `docs/verification/mobile_tab_player.png`。E2E 自动化本身用 1440×1000。
+- **模式 A**：原始 Basic Pitch 77 事件 → 过滤 21 极短 + 10 低置信 → 39 个候选（后续按单音目标线处理）→ 量化后 36 个逻辑音/36 attacks；`bass.gp` 通过 **496 条** alphaTab 回读断言，GPIF 8.1.3、1 Track、Tuning `28 33 38 43`/Bass；六个 stem 非静音、PCM16/44.1k/双声道/906,255 帧；`stems.zip` 含 6 个 WAV。`separation` 记录 `shifts=2, overlap=0.25, quality_profile=enhanced_shift_ensemble, shift_ensemble_seed=0`。具体转录数随随机移位略有波动；警告含 `TRANSCRIPTION_FILTERED`/`POLYPHONIC_NOTES_REMOVED`/`OVERLAPPING_NOTES_RESOLVED`。
+- **模式 B**：100 BPM、4/4、C major（调性置信 1.0、和弦均值置信 **0.954899**，v0.1.2 为 0.72231；非保守路径）；chords `C(0–3.0s), Am(3.0–5.4), F(5.4–7.8), G(7.8–10.2), C(10.2–12.6), Am(12.6–15.0), F(15.0–17.4), G(17.4–20.55)`；17 个新贝斯事件（9 根音 + 8 五度）；`bass_version.wav` 峰值 0.770、RMS 0.1116；`accompaniment.wav` 峰值 0.737、RMS 0.1070；`generated_bass.wav`（下载名 `demo_band_bass.wav`）峰值 0.0759、RMS 0.0342；新贝斯/伴奏 RMS = −9.897 dB；相位相关 −0.0215（未反转）；写盘后 PCM 恒等式最大误差 3.052e−5；`bass.gp` 通过 256 条回读断言、17 attacks / 30 个记谱发声拍、GPIF 8.1.3/单轨/四弦标准定弦；`mix_report.json` 证实只用 `['vocals','drums','guitar','piano','other']`、原 bass 排除。
+- **模式 C**：主旋律来源 `other`（其他伴奏）；候选统计 `piano` 13 个 lead-path 音（score 1.6471）、`guitar` 5（2.589）、`other` 17（36.3651）→ 选 `other`；17 个主旋律音 MIDI 69–79（A4–G5）→ 全局八度移调 **−36 半音** → 17 个贝斯音 MIDI 33–43（A1–G2），角色全部 `melody`，无逐音八度折叠；`arrangement.json` 记录每个改编音的 `melody_source_midi/chord_symbol/melody_octave_shift`；`bass.gp` 通过 **332 条**回读断言、17 attacks；`notes.json` 的 17 个事件与 `melody.json.selected_notes` 一一对应；`bass_version`/`generated_bass`/`accompaniment` 均非静音、PCM16/44.1k/双声道/906,255 帧；警告 `MELODY_BASS_ARRANGED` + `CONSTANT_TEMPO_TIME_ASSUMED`；混音报告证实原 bass 排除。具体源可能随分轨随机性有差异，报告保存了本次真实候选得分。
+- **示例**：v0.2.0 真实运行服务生成/覆盖 `examples/`（模式 A/B/C；模式 C 目录包含 `melody.json`、`arrangement.json`、`bass_version.wav`、`generated_bass.wav`、`accompaniment.wav`、`bass.gp`、`notes.json`、`score.json`、`harmony.json`、`mix_report.json`、`gp_validation.json`、`metadata.json`）；各 `metadata.json` 记录真实耗时、警告、质量配置、候选与映射。
+- **耗时说明**：以上是 20.55 秒合成样带的 CPU 实测（shifts=2 后 separating 约 26–28 秒/模式，较旧默认更慢）；没有对长音频、GPU 或商业录音做质量/性能承诺。无 GPU 时 UI/README 已提示较慢；缺依赖会 503/失败而非假成功。
+- **浏览器 E2E（v0.2.0）**：三种模式上传→四线谱可渲染分别 35.80 s（A）/25.38 s（B）/24.42 s（C）。**竖线播放头**：模式 A 播放约 1.7 s 时 `cursor={x:740.88,y:492.45,width:3,height:92,opacity:1, backgroundImage:linear-gradient(...)}`，0.35 s 后坐标变化；暂停后静止、停止后 opacity=0；模式 B/C 同样验证（C 播放时显示 `G2 · 第 1 小节 · 第 4 拍 · D2 弦 · 5 品 · C 和弦 · 主旋律改编`，竖线约 3×93px）。模式 A 跳转至第一个音符中点显示 `C2 · 第 1 小节 · 第 1.75 拍 · A1 弦 · 3 品`。模式 C 浏览器轮次来源 `other`，18 个源旋律音 → 18 个贝斯音、−36 半音、曲目 MIDI 33–43，候选得分 piano 2.0149/guitar 0.2965/other 34.9158。真实下载 `demo_band_stems.zip`（11,582,496 bytes）与 `demo_band_bass.gp`（4,078 bytes）；模式 C 还从 debug chip 真实下载 `demo_band_melody.json`、`demo_band_arrangement.json` 并解析。A/B 实时切换、重排 r2 120 BPM/3/4 的 GPIF 实测、新页面恢复全部通过；`external_requests=[]`、`console_errors=[]`、`page_errors=[]`。截图见 `docs/verification/e2e_00_upload.png` … `e2e_07_mode_c_result.png`。
 
 ### Guitar Pro 8 与人工验收清单
 
@@ -244,7 +257,8 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\test.ps1 -All     
 9. **音频格式与限制**：输入限 WAV/MP3/FLAC/M4A/OGG，默认 50 MB、1 秒–5 分钟，解码后统一 44.1 kHz 双声道 PCM16；不支持多轨工程文件/视频文件（视频只读取首条音频但扩展名会被拒）；解码/时长校验同步发生在 `POST /api/jobs`，模型工作只在 worker 中。
 10. **部署假设**：本地单用户、单 API 进程 + 默认单 worker；启动时把所有处于运行中阶段的任务标为失败（单实例假设），没有多租户鉴权/限流/任务取消/删除接口；适合 localhost，若要暴露公网需自行加认证/HTTPS/反向代理。`model` 初始化在 worker 进程内，处理多个任务可复用 OS 文件缓存但每个新 worker 冷启动仍需模型加载。CPU-only 环境无 GPU 优化。
 11. **GP8 未实测**：见上；所有 `.gp` 仅有 alphaTab 1.9.0 回读 + ZIP/GPIF 结构证据，不声称已在 Guitar Pro 8 桌面打开。
-12. **Tab 演奏预览是谱面合成试听**：使用 alphaTab 内置 MIDI 合成器 + 本地 SONiVOX SoundFont、`WebAudioScriptProcessor` 兼容输出，音色与页面中 `generated_bass.wav` 的本地合成器音色不同；只演奏当前目标贝斯线谱面（不是整首乐队混音），播放时间轴包含开头休止/小节取整（示例 20.55 秒音频的谱面演奏约 21.6 秒），可调速度/循环只影响预览，不改交付音频或 `.gp` 速度。浏览器自动播放策略通常要求用户先点击“播放谱面”；WebAudio 被禁用、音频设备异常或 SoundFont 缺失时播放器状态区会显示错误。无头 Chrome E2E 验证了合成器状态、进度、光标、暂停/跳转/停止与本地 SoundFont 加载，不评估实际扬声器响度/音色，桌面与移动设备的实际外放听感仍需人工验收。重新排谱会重建谱面播放器（A/B 音频播放器保持），刷新恢复后需重新点击播放（SoundFont 播放器自动重新就绪）。**当前音符读数来自排谱后的 `score_json` 与 alphaTab tick 的映射，不是实时音高检测**：它显示记谱事件（含连音分段与休止），音名为 MIDI 十二平均律拼写，拍位四舍五入到 0.01 拍；速度变化时总时长显示当前速度下的播放时间轴（例如 1.5× 时约 0:14），进度百分比与音符定位仍按谱面位置一致。
+12. **Tab 演奏预览是谱面合成试听**：使用 alphaTab 内置 MIDI 合成器 + 本地 SONiVOX SoundFont、`WebAudioScriptProcessor` 兼容输出，音色与页面中 `generated_bass.wav` 的本地合成器音色不同；只演奏当前目标贝斯线谱面（不是整首乐队混音），播放时间轴包含开头休止/小节取整（示例 20.55 秒音频的谱面演奏约 21.6 秒），可调速度/循环只影响预览，不改交付音频或 `.gp` 速度。浏览器自动播放策略通常要求用户先点击“播放谱面”；WebAudio 被禁用、音频设备异常或 SoundFont 缺失时播放器状态区会显示错误。无头 Chrome E2E 验证了合成器状态、竖直播放线移动/暂停静止/停止隐藏、暂停/跳转/停止与本地 SoundFont 加载，不评估实际扬声器响度/音色，桌面与移动设备的实际外放听感仍需人工验收。重新排谱会重建谱面播放器（A/B 音频播放器保持），刷新恢复后需重新点击播放（SoundFont 播放器自动重新就绪）。**当前音符读数来自排谱后的 `score_json` 与 alphaTab tick 的映射，不是实时音高检测**：它显示记谱事件（含连音分段与休止），音名为 MIDI 十二平均律拼写，拍位四舍五入到 0.01 拍；速度变化时总时长显示当前速度下的播放时间轴（例如 1.5× 时约 0:14），音符定位按谱面 tick 一致。橙色谱线竖线是当前演奏位置的可视化（alphaTab `.at-cursor-beat`），不是音频波形/响度指示；在暂停、停止和切换谱面刷新时有 CSS 状态切换，需保持该元素有足以辨认的宽度/对比度。
+13. **模式 C 主旋律提取是启发式初稿**：Basic Pitch 是通用多音转录模型，不是主旋律分离模型；上声部/时值/连续性加权 DP 与泛音惩罚只提供可解释的自动推断，歌曲中若有高音伴奏、厚重和声、混响、转调、快速花腔或多声部对唱，可能选错旋律来源或音符；八度折叠只保持音高类别与节奏轮廓，不保证调性/和声功能或听感自然。真实样带中它给出了接近合成 LEAD 的行进（A4–G5 源音经 −36 映射到 A1–G2），但仍属于自动初稿，不能宣称人工扒谱准确度。模式 C 不改变上传/分轨/转录模型；分离质量基准仅在单个合成 fixture 上量化了 SI-SDR 的相对提升，对商业曲目的改善幅度和主观听感仍需另行试听评估。
 
 ## 目录结构
 
@@ -253,24 +267,24 @@ music2bass/
   music2bass.bat              Windows 一键启动/停止脚本
   music2bass/                 Python 包
     config.py database.py audio.py errors.py constants.py
-    separator.py transcription.py harmony.py bassline.py synth.py
+    separator.py transcription.py melody.py harmony.py bassline.py synth.py
     scoring.py gp_export.py pipeline.py worker.py api.py
   scripts/
     setup.ps1 start.ps1 stop.ps1 test.ps1
-    download_models.py generate_sample.py build_examples.py gp_export.mjs
+    download_models.py generate_sample.py build_examples.py benchmark_separation.py gp_export.mjs
   frontend/
     index.html styles.css app.js favicon.svg
     vendor/alphatab/          # alphaTab 1.9.0 浏览器包 + Bravura 字体 + 本地 SoundFont/许可证
-  tests/                      37 个 pytest 测试（单元/API/真实模型/浏览器 E2E）
+  tests/                      45 个 pytest 测试（单元/API/真实模型/浏览器 E2E）
   samples/demo_band.wav       原创合成样带
   examples/                   真实链路示例交付物 + report.json
-  docs/verification/          干净安装后运行的真实报告与截图证据
+  docs/verification/          真实模型/浏览器/分离质量报告与截图证据
   models/                     仅本机缓存，git 忽略
   data/                       jobs/<uuid>/、SQLite、日志、PID（git 忽略）
   requirements.lock requirements-basic-pitch.lock package.json package-lock.json pyproject.toml
 ```
 
-任务目录示例（`data/jobs/<uuid>/`）：`input/original.<ext>`、`original.wav`、`stems/{vocals,drums,bass,guitar,piano,other}.wav`、`stems.zip`、`notes.json`、`harmony.json`（B）、`score.json`、`bass.gp`、`gp_validation.json`、`bass_version.wav`、`generated_bass.wav`、`accompaniment.wav`、`mix_report.json`（B）、`processing.json`、`logs/job.log`。
+任务目录示例（`data/jobs/<uuid>/`）：`input/original.<ext>`、`original.wav`、`stems/{vocals,drums,bass,guitar,piano,other}.wav`、`stems.zip`、`notes.json`、`harmony.json`（B/C）、`melody.json`、`arrangement.json`（C）、`score.json`、`bass.gp`、`gp_validation.json`、`bass_version.wav`、`generated_bass.wav`、`accompaniment.wav`、`mix_report.json`（B/C）、`processing.json`、`logs/job.log`。
 
 ## 许可与归属
 

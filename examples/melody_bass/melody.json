@@ -1,0 +1,216 @@
+{
+  "version": 1,
+  "format": "music2bass-melody-v1",
+  "mode": "melody_bass",
+  "source_stem": "other",
+  "source_label": "其他伴奏",
+  "duration_sec": 20.55,
+  "candidate_scores": [
+    {
+      "stem": "piano",
+      "label": "钢琴",
+      "rms": 0.008165,
+      "candidate_count": 16,
+      "raw_events": 176,
+      "lead_path_notes": 12,
+      "lead_score": 1.6215,
+      "lead_register": [
+        55,
+        60
+      ],
+      "selected": false
+    },
+    {
+      "stem": "guitar",
+      "label": "吉他",
+      "rms": 0.002003,
+      "candidate_count": 2,
+      "raw_events": 76,
+      "lead_path_notes": 2,
+      "lead_score": 0.2922,
+      "lead_register": [
+        60,
+        60
+      ],
+      "selected": false
+    },
+    {
+      "stem": "other",
+      "label": "其他伴奏",
+      "rms": 0.072246,
+      "candidate_count": 261,
+      "raw_events": 414,
+      "lead_path_notes": 18,
+      "lead_score": 35.5804,
+      "lead_register": [
+        67,
+        79
+      ],
+      "selected": true
+    }
+  ],
+  "selected_notes": [
+    {
+      "start_sec": 0.592109,
+      "end_sec": 1.764717,
+      "midi": 76,
+      "confidence": 0.69054,
+      "velocity": 93
+    },
+    {
+      "start_sec": 1.787937,
+      "end_sec": 2.892168,
+      "midi": 79,
+      "confidence": 0.677398,
+      "velocity": 91
+    },
+    {
+      "start_sec": 3.008268,
+      "end_sec": 4.18216,
+      "midi": 76,
+      "confidence": 0.687974,
+      "velocity": 97
+    },
+    {
+      "start_sec": 4.18216,
+      "end_sec": 5.273498,
+      "midi": 72,
+      "confidence": 0.670101,
+      "velocity": 90
+    },
+    {
+      "start_sec": 5.401207,
+      "end_sec": 6.540269,
+      "midi": 69,
+      "confidence": 0.755986,
+      "velocity": 104
+    },
+    {
+      "start_sec": 6.551879,
+      "end_sec": 7.689657,
+      "midi": 77,
+      "confidence": 0.451061,
+      "velocity": 64
+    },
+    {
+      "start_sec": 7.782537,
+      "end_sec": 8.225,
+      "midi": 79,
+      "confidence": 0.387564,
+      "velocity": 56
+    },
+    {
+      "start_sec": 8.654569,
+      "end_sec": 8.944818,
+      "midi": 79,
+      "confidence": 0.387362,
+      "velocity": 73
+    },
+    {
+      "start_sec": 8.991258,
+      "end_sec": 10.08388,
+      "midi": 71,
+      "confidence": 0.596005,
+      "velocity": 89
+    },
+    {
+      "start_sec": 10.19998,
+      "end_sec": 11.349367,
+      "midi": 76,
+      "confidence": 0.615707,
+      "velocity": 92
+    },
+    {
+      "start_sec": 11.395807,
+      "end_sec": 12.500039,
+      "midi": 79,
+      "confidence": 0.638267,
+      "velocity": 89
+    },
+    {
+      "start_sec": 12.569699,
+      "end_sec": 13.765527,
+      "midi": 76,
+      "confidence": 0.561444,
+      "velocity": 98
+    },
+    {
+      "start_sec": 13.800356,
+      "end_sec": 14.858148,
+      "midi": 72,
+      "confidence": 0.460668,
+      "velocity": 97
+    },
+    {
+      "start_sec": 14.997468,
+      "end_sec": 16.14814,
+      "midi": 69,
+      "confidence": 0.565103,
+      "velocity": 103
+    },
+    {
+      "start_sec": 16.19458,
+      "end_sec": 17.274307,
+      "midi": 72,
+      "confidence": 0.480465,
+      "velocity": 92
+    },
+    {
+      "start_sec": 17.390407,
+      "end_sec": 18.552689,
+      "midi": 74,
+      "confidence": 0.518004,
+      "velocity": 87
+    },
+    {
+      "start_sec": 18.552689,
+      "end_sec": 19.469877,
+      "midi": 67,
+      "confidence": 0.37423,
+      "velocity": 76
+    },
+    {
+      "start_sec": 19.469877,
+      "end_sec": 19.99361,
+      "midi": 67,
+      "confidence": 0.501844,
+      "velocity": 88
+    }
+  ],
+  "candidate_stats": {
+    "piano": {
+      "raw_events": 176,
+      "removed_short": 28,
+      "removed_range": 112,
+      "removed_low_confidence": 20,
+      "removed_low_velocity": 0,
+      "candidates": 16
+    },
+    "guitar": {
+      "raw_events": 76,
+      "removed_short": 14,
+      "removed_range": 56,
+      "removed_low_confidence": 4,
+      "removed_low_velocity": 0,
+      "candidates": 2
+    },
+    "other": {
+      "raw_events": 414,
+      "removed_short": 4,
+      "removed_range": 128,
+      "removed_low_confidence": 21,
+      "removed_low_velocity": 0,
+      "candidates": 261
+    }
+  },
+  "excluded": {
+    "vocals": "rms_below_floor:0.000985<0.00144492"
+  },
+  "rms": {
+    "vocals": 0.000985,
+    "piano": 0.008165,
+    "guitar": 0.002003,
+    "other": 0.072246
+  },
+  "warnings": []
+}

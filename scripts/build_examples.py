@@ -42,6 +42,22 @@ MODES = {
             "gp_validation_json": "gp_validation.json",
         },
     },
+    "melody_bass": {
+        "folder": "melody_bass",
+        "artifacts": {
+            "bass_version": "bass_version.wav",
+            "generated_bass": "generated_bass.wav",
+            "accompaniment": "accompaniment.wav",
+            "bass_gp": "bass.gp",
+            "notes_json": "notes.json",
+            "harmony_json": "harmony.json",
+            "melody_json": "melody.json",
+            "arrangement_json": "arrangement.json",
+            "score_json": "score.json",
+            "mix_report_json": "mix_report.json",
+            "gp_validation_json": "gp_validation.json",
+        },
+    },
 }
 
 
@@ -128,7 +144,10 @@ def main() -> int:
             "stage_history": status["stage_history"],
             "separation": {
                 k: proc["separation"][k]
-                for k in ("model", "device", "demucs_version", "torch_version", "inference_seconds", "uniform_stem_gain")
+                for k in (
+                    "model", "device", "demucs_version", "torch_version", "shifts", "overlap",
+                    "quality_profile", "inference_seconds", "uniform_stem_gain",
+                )
             },
             "files": receipts,
         }
@@ -139,9 +158,16 @@ def main() -> int:
                 "filters": proc["transcription"]["filters"],
             }
             metadata["gp_export"] = proc["score"]["gp_export"]
-        else:
+        elif mode == "bass_remix":
             metadata["harmony"] = result["harmony"]
             metadata["generation"] = proc["generation"]
+            metadata["synthesis"] = proc["synthesis"]
+            metadata["mixing"] = proc["mixing"]
+            metadata["gp_export"] = proc["score"]["gp_export"]
+        else:
+            metadata["harmony"] = result["harmony"]
+            metadata["melody"] = proc["melody"]
+            metadata["arrangement"] = proc["arrangement"]
             metadata["synthesis"] = proc["synthesis"]
             metadata["mixing"] = proc["mixing"]
             metadata["gp_export"] = proc["score"]["gp_export"]
@@ -170,6 +196,8 @@ def main() -> int:
     for filename in ("bass_version.wav", "generated_bass.wav", "accompaniment.wav"):
         info = sf.info(str(output / "bass_remix" / filename))
         print(filename, info.frames, info.samplerate, info.channels, info.subtype)
+        info_melody = sf.info(str(output / "melody_bass" / filename))
+        print("melody_bass/" + filename, info_melody.frames, info_melody.samplerate, info_melody.channels, info_melody.subtype)
     (output / "report.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
     )

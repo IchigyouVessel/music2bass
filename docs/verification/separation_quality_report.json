@@ -1,0 +1,61 @@
+{
+  "kind": "demucs_quality_benchmark",
+  "date": "2026-12-23",
+  "device": "cpu",
+  "model": "htdemucs_6s",
+  "sample": "synthetic demo_band.wav (20.55 s) with known internal ground-truth stems from scripts/generate_sample.py render_demo()",
+  "metric": "SI-SDR after optimal scalar for a stem estimate vs its known internal ground-truth stem; evaluated on mono mix; one deterministic synthetic fixture, not a commercial-music quality claim",
+  "results": [
+    {
+      "shifts": 1,
+      "overlap": 0.25,
+      "seconds": 13.6,
+      "bass_vs_ground_truth_bass": {
+        "sdr_db": 16.558,
+        "corr": 0.9889,
+        "scale": 1.0384
+      },
+      "drums_vs_ground_truth_drums": {
+        "sdr_db": 18.738,
+        "corr": 0.9933,
+        "scale": 1.0003
+      }
+    },
+    {
+      "shifts": 2,
+      "overlap": 0.25,
+      "seconds": 18.13,
+      "bass_vs_ground_truth_bass": {
+        "sdr_db": 16.88,
+        "corr": 0.9897,
+        "scale": 1.0368
+      },
+      "drums_vs_ground_truth_drums": {
+        "sdr_db": 18.835,
+        "corr": 0.9934,
+        "scale": 1.0012
+      }
+    },
+    {
+      "shifts": 2,
+      "overlap": 0.5,
+      "seconds": 25.69,
+      "bass_vs_ground_truth_bass": {
+        "sdr_db": 16.988,
+        "corr": 0.9899,
+        "scale": 1.0354
+      },
+      "drums_vs_ground_truth_drums": {
+        "sdr_db": 18.739,
+        "corr": 0.9933,
+        "scale": 1.0045
+      }
+    }
+  ],
+  "decision": "default shifts=2, overlap=0.25 (~1.33x inference time on fixture; bass SI-SDR +0.322 dB, drums +0.097 dB); overlap=0.5 gave only +0.11 dB bass for ~1.9x time and no drums gain so not default",
+  "limitations": [
+    "single synthetic fixture with sine-based stems and no guitar/vocal ground truth mapping to Demucs classes",
+    "no human listening test and no GP8 desktop test",
+    "Demucs output shift-ensemble quality can vary by recording; tune via M2B_DEMUCS_SHIFTS / M2B_DEMUCS_OVERLAP"
+  ]
+}

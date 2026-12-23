@@ -1,0 +1,243 @@
+{
+  "version": 1,
+  "format": "music2bass-melody-bass-arrangement-v1",
+  "strategy": "upper_voice_weighted_interval_dp_then_global_octave_shift",
+  "source_stem": "other",
+  "source_label": "其他伴奏",
+  "source_melody_count": 18,
+  "output_note_count": 18,
+  "mapping": {
+    "mode": "global_octave_shift",
+    "global_octave_shift_semitones": -36,
+    "per_note_octave_folded": 0,
+    "source_midi_low_high": [
+      67,
+      79
+    ],
+    "bass_midi_low_high": [
+      31,
+      43
+    ],
+    "target_register_midi": [
+      28,
+      55
+    ],
+    "target_center_midi": 40.0
+  },
+  "notes": [
+    {
+      "start_sec": 0.592109,
+      "end_sec": 1.764717,
+      "midi": 40,
+      "melody_source_midi": 76,
+      "chord_symbol": "C",
+      "melody_octave_shift": -36
+    },
+    {
+      "start_sec": 1.787937,
+      "end_sec": 2.892168,
+      "midi": 43,
+      "melody_source_midi": 79,
+      "chord_symbol": "C",
+      "melody_octave_shift": -36
+    },
+    {
+      "start_sec": 3.008268,
+      "end_sec": 4.18216,
+      "midi": 40,
+      "melody_source_midi": 76,
+      "chord_symbol": "Am",
+      "melody_octave_shift": -36
+    },
+    {
+      "start_sec": 4.18216,
+      "end_sec": 5.273498,
+      "midi": 36,
+      "melody_source_midi": 72,
+      "chord_symbol": "Am",
+      "melody_octave_shift": -36
+    },
+    {
+      "start_sec": 5.401207,
+      "end_sec": 6.540269,
+      "midi": 33,
+      "melody_source_midi": 69,
+      "chord_symbol": "F",
+      "melody_octave_shift": -36
+    },
+    {
+      "start_sec": 6.551879,
+      "end_sec": 7.689657,
+      "midi": 41,
+      "melody_source_midi": 77,
+      "chord_symbol": "F",
+      "melody_octave_shift": -36
+    },
+    {
+      "start_sec": 7.782537,
+      "end_sec": 8.225,
+      "midi": 43,
+      "melody_source_midi": 79,
+      "chord_symbol": "F",
+      "melody_octave_shift": -36
+    },
+    {
+      "start_sec": 8.654569,
+      "end_sec": 8.944818,
+      "midi": 43,
+      "melody_source_midi": 79,
+      "chord_symbol": "G",
+      "melody_octave_shift": -36
+    },
+    {
+      "start_sec": 8.991258,
+      "end_sec": 10.08388,
+      "midi": 35,
+      "melody_source_midi": 71,
+      "chord_symbol": "G",
+      "melody_octave_shift": -36
+    },
+    {
+      "start_sec": 10.19998,
+      "end_sec": 11.349367,
+      "midi": 40,
+      "melody_source_midi": 76,
+      "chord_symbol": "G",
+      "melody_octave_shift": -36
+    },
+    {
+      "start_sec": 11.395807,
+      "end_sec": 12.500039,
+      "midi": 43,
+      "melody_source_midi": 79,
+      "chord_symbol": "C",
+      "melody_octave_shift": -36
+    },
+    {
+      "start_sec": 12.569699,
+      "end_sec": 13.765527,
+      "midi": 40,
+      "melody_source_midi": 76,
+      "chord_symbol": "C",
+      "melody_octave_shift": -36
+    },
+    {
+      "start_sec": 13.800356,
+      "end_sec": 14.858148,
+      "midi": 36,
+      "melody_source_midi": 72,
+      "chord_symbol": "Am",
+      "melody_octave_shift": -36
+    },
+    {
+      "start_sec": 14.997468,
+      "end_sec": 16.14814,
+      "midi": 33,
+      "melody_source_midi": 69,
+      "chord_symbol": "Am",
+      "melody_octave_shift": -36
+    },
+    {
+      "start_sec": 16.19458,
+      "end_sec": 17.274307,
+      "midi": 36,
+      "melody_source_midi": 72,
+      "chord_symbol": "F",
+      "melody_octave_shift": -36
+    },
+    {
+      "start_sec": 17.390407,
+      "end_sec": 18.552689,
+      "midi": 38,
+      "melody_source_midi": 74,
+      "chord_symbol": "F",
+      "melody_octave_shift": -36
+    },
+    {
+      "start_sec": 18.552689,
+      "end_sec": 19.469877,
+      "midi": 31,
+      "melody_source_midi": 67,
+      "chord_symbol": "G",
+      "melody_octave_shift": -36
+    },
+    {
+      "start_sec": 19.469877,
+      "end_sec": 19.99361,
+      "midi": 31,
+      "melody_source_midi": 67,
+      "chord_symbol": "G",
+      "melody_octave_shift": -36
+    }
+  ],
+  "candidate_scores": [
+    {
+      "stem": "piano",
+      "label": "钢琴",
+      "rms": 0.008165,
+      "candidate_count": 16,
+      "raw_events": 176,
+      "lead_path_notes": 12,
+      "lead_score": 1.6215,
+      "lead_register": [
+        55,
+        60
+      ],
+      "selected": false
+    },
+    {
+      "stem": "guitar",
+      "label": "吉他",
+      "rms": 0.002003,
+      "candidate_count": 2,
+      "raw_events": 76,
+      "lead_path_notes": 2,
+      "lead_score": 0.2922,
+      "lead_register": [
+        60,
+        60
+      ],
+      "selected": false
+    },
+    {
+      "stem": "other",
+      "label": "其他伴奏",
+      "rms": 0.072246,
+      "candidate_count": 261,
+      "raw_events": 414,
+      "lead_path_notes": 18,
+      "lead_score": 35.5804,
+      "lead_register": [
+        67,
+        79
+      ],
+      "selected": true
+    }
+  ],
+  "warnings": [
+    {
+      "code": "MELODY_BASS_ARRANGED",
+      "message": "已将主旋律来源「其他伴奏 · other」自动改编为贝斯线：18 个主旋律音符映射到 18 个贝斯音符，音区 31–43 MIDI；自动提取的主旋律为初稿，需试听核对。",
+      "details": {
+        "source_stem": "other",
+        "mode": "global_octave_shift",
+        "global_octave_shift_semitones": -36,
+        "per_note_octave_folded": 0,
+        "source_midi_low_high": [
+          67,
+          79
+        ],
+        "bass_midi_low_high": [
+          31,
+          43
+        ],
+        "target_register_midi": [
+          28,
+          55
+        ],
+        "target_center_midi": 40.0,
+        "lead_score": 35.5804
+      }
+    }
+  ]
+}

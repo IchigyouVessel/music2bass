@@ -2,7 +2,7 @@
   "validated": true,
   "node": {
     "validated": true,
-    "checks_count": 488,
+    "checks_count": 464,
     "checks": [
       {
         "name": "one_track",
@@ -152,7 +152,7 @@
       {
         "name": "notated_beat_count",
         "ok": true,
-        "detail": "got 60, expected 60"
+        "detail": "got 56, expected 56"
       },
       {
         "name": "beat_1_bar",
@@ -262,7 +262,7 @@
       {
         "name": "beat_4_duration",
         "ok": true,
-        "detail": "got 16"
+        "detail": "got 8"
       },
       {
         "name": "beat_4_rest_flag",
@@ -302,27 +302,47 @@
       {
         "name": "beat_5_duration",
         "ok": true,
-        "detail": "got 16"
+        "detail": "got 4"
       },
       {
         "name": "beat_5_rest_flag",
         "ok": true,
-        "detail": "got true"
+        "detail": "got false"
       },
       {
-        "name": "beat_5_rest_has_no_notes",
+        "name": "beat_5_single_note",
         "ok": true,
-        "detail": "got 0"
+        "detail": "got 1"
+      },
+      {
+        "name": "beat_5_fret",
+        "ok": true,
+        "detail": "got 3, expected 3"
+      },
+      {
+        "name": "beat_5_alpha_string",
+        "ok": true,
+        "detail": "got string 2, expected 2"
+      },
+      {
+        "name": "beat_5_real_pitch",
+        "ok": true,
+        "detail": "got 36, expected 36"
+      },
+      {
+        "name": "beat_5_tie_flag",
+        "ok": true,
+        "detail": "got false, expected false"
       },
       {
         "name": "beat_6_bar",
         "ok": true,
-        "detail": "got bar index 0"
+        "detail": "got bar index 1"
       },
       {
         "name": "beat_6_duration",
         "ok": true,
-        "detail": "got 4"
+        "detail": "got 8"
       },
       {
         "name": "beat_6_rest_flag",
@@ -352,7 +372,7 @@
       {
         "name": "beat_6_tie_flag",
         "ok": true,
-        "detail": "got false, expected false"
+        "detail": "got true, expected true"
       },
       {
         "name": "beat_7_bar",
@@ -362,7 +382,7 @@
       {
         "name": "beat_7_duration",
         "ok": true,
-        "detail": "got 8"
+        "detail": "got 16"
       },
       {
         "name": "beat_7_rest_flag",
@@ -392,7 +412,7 @@
       {
         "name": "beat_7_tie_flag",
         "ok": true,
-        "detail": "got true, expected true"
+        "detail": "got false, expected false"
       },
       {
         "name": "beat_8_bar",
@@ -402,7 +422,7 @@
       {
         "name": "beat_8_duration",
         "ok": true,
-        "detail": "got 8"
+        "detail": "got 16"
       },
       {
         "name": "beat_8_rest_flag",
@@ -762,7 +782,7 @@
       {
         "name": "beat_17_duration",
         "ok": true,
-        "detail": "got 16"
+        "detail": "got 8"
       },
       {
         "name": "beat_17_rest_flag",
@@ -802,17 +822,37 @@
       {
         "name": "beat_18_duration",
         "ok": true,
-        "detail": "got 16"
+        "detail": "got 8"
       },
       {
         "name": "beat_18_rest_flag",
         "ok": true,
-        "detail": "got true"
+        "detail": "got false"
       },
       {
-        "name": "beat_18_rest_has_no_notes",
+        "name": "beat_18_single_note",
         "ok": true,
-        "detail": "got 0"
+        "detail": "got 1"
+      },
+      {
+        "name": "beat_18_fret",
+        "ok": true,
+        "detail": "got 1, expected 1"
+      },
+      {
+        "name": "beat_18_alpha_string",
+        "ok": true,
+        "detail": "got string 1, expected 1"
+      },
+      {
+        "name": "beat_18_real_pitch",
+        "ok": true,
+        "detail": "got 29, expected 29"
+      },
+      {
+        "name": "beat_18_tie_flag",
+        "ok": true,
+        "detail": "got false, expected false"
       },
       {
         "name": "beat_19_bar",
@@ -822,7 +862,7 @@
       {
         "name": "beat_19_duration",
         "ok": true,
-        "detail": "got 8"
+        "detail": "got 4"
       },
       {
         "name": "beat_19_rest_flag",
@@ -857,12 +897,12 @@
       {
         "name": "beat_20_bar",
         "ok": true,
-        "detail": "got bar index 2"
+        "detail": "got bar index 3"
       },
       {
         "name": "beat_20_duration",
         "ok": true,
-        "detail": "got 4"
+        "detail": "got 8"
       },
       {
         "name": "beat_20_rest_flag",
@@ -892,7 +932,7 @@
       {
         "name": "beat_20_tie_flag",
         "ok": true,
-        "detail": "got false, expected false"
+        "detail": "got true, expected true"
       },
       {
         "name": "beat_21_bar",
@@ -932,7 +972,7 @@
       {
         "name": "beat_21_tie_flag",
         "ok": true,
-        "detail": "got true, expected true"
+        "detail": "got false, expected false"
       },
       {
         "name": "beat_22_bar",
@@ -942,7 +982,7 @@
       {
         "name": "beat_22_duration",
         "ok": true,
-        "detail": "got 16"
+        "detail": "got 4"
       },
       {
         "name": "beat_22_rest_flag",
@@ -957,7 +997,7 @@
       {
         "name": "beat_22_fret",
         "ok": true,
-        "detail": "got 1, expected 1"
+        "detail": "got 3, expected 3"
       },
       {
         "name": "beat_22_alpha_string",
@@ -967,7 +1007,7 @@
       {
         "name": "beat_22_real_pitch",
         "ok": true,
-        "detail": "got 29, expected 29"
+        "detail": "got 31, expected 31"
       },
       {
         "name": "beat_22_tie_flag",
@@ -982,7 +1022,7 @@
       {
         "name": "beat_23_duration",
         "ok": true,
-        "detail": "got 16"
+        "detail": "got 8"
       },
       {
         "name": "beat_23_rest_flag",
@@ -1012,7 +1052,7 @@
       {
         "name": "beat_23_tie_flag",
         "ok": true,
-        "detail": "got false, expected false"
+        "detail": "got true, expected true"
       },
       {
         "name": "beat_24_bar",
@@ -1022,7 +1062,7 @@
       {
         "name": "beat_24_duration",
         "ok": true,
-        "detail": "got 4"
+        "detail": "got 8"
       },
       {
         "name": "beat_24_rest_flag",
@@ -1062,7 +1102,7 @@
       {
         "name": "beat_25_duration",
         "ok": true,
-        "detail": "got 8"
+        "detail": "got 4"
       },
       {
         "name": "beat_25_rest_flag",
@@ -1092,12 +1132,12 @@
       {
         "name": "beat_25_tie_flag",
         "ok": true,
-        "detail": "got true, expected true"
+        "detail": "got false, expected false"
       },
       {
         "name": "beat_26_bar",
         "ok": true,
-        "detail": "got bar index 3"
+        "detail": "got bar index 4"
       },
       {
         "name": "beat_26_duration",
@@ -1132,17 +1172,17 @@
       {
         "name": "beat_26_tie_flag",
         "ok": true,
-        "detail": "got false, expected false"
+        "detail": "got true, expected true"
       },
       {
         "name": "beat_27_bar",
         "ok": true,
-        "detail": "got bar index 3"
+        "detail": "got bar index 4"
       },
       {
         "name": "beat_27_duration",
         "ok": true,
-        "detail": "got 4"
+        "detail": "got 16"
       },
       {
         "name": "beat_27_rest_flag",
@@ -1182,7 +1222,7 @@
       {
         "name": "beat_28_duration",
         "ok": true,
-        "detail": "got 8"
+        "detail": "got 4"
       },
       {
         "name": "beat_28_rest_flag",
@@ -1202,17 +1242,17 @@
       {
         "name": "beat_28_alpha_string",
         "ok": true,
-        "detail": "got string 1, expected 1"
+        "detail": "got string 2, expected 2"
       },
       {
         "name": "beat_28_real_pitch",
         "ok": true,
-        "detail": "got 31, expected 31"
+        "detail": "got 36, expected 36"
       },
       {
         "name": "beat_28_tie_flag",
         "ok": true,
-        "detail": "got true, expected true"
+        "detail": "got false, expected false"
       },
       {
         "name": "beat_29_bar",
@@ -1222,7 +1262,7 @@
       {
         "name": "beat_29_duration",
         "ok": true,
-        "detail": "got 16"
+        "detail": "got 8"
       },
       {
         "name": "beat_29_rest_flag",
@@ -1242,17 +1282,17 @@
       {
         "name": "beat_29_alpha_string",
         "ok": true,
-        "detail": "got string 1, expected 1"
+        "detail": "got string 2, expected 2"
       },
       {
         "name": "beat_29_real_pitch",
         "ok": true,
-        "detail": "got 31, expected 31"
+        "detail": "got 36, expected 36"
       },
       {
         "name": "beat_29_tie_flag",
         "ok": true,
-        "detail": "got false, expected false"
+        "detail": "got true, expected true"
       },
       {
         "name": "beat_30_bar",
@@ -1262,7 +1302,7 @@
       {
         "name": "beat_30_duration",
         "ok": true,
-        "detail": "got 4"
+        "detail": "got 16"
       },
       {
         "name": "beat_30_rest_flag",
@@ -1292,7 +1332,7 @@
       {
         "name": "beat_30_tie_flag",
         "ok": true,
-        "detail": "got false, expected false"
+        "detail": "got true, expected true"
       },
       {
         "name": "beat_31_bar",
@@ -1332,7 +1372,7 @@
       {
         "name": "beat_31_tie_flag",
         "ok": true,
-        "detail": "got true, expected true"
+        "detail": "got false, expected false"
       },
       {
         "name": "beat_32_bar",
@@ -1342,7 +1382,7 @@
       {
         "name": "beat_32_duration",
         "ok": true,
-        "detail": "got 16"
+        "detail": "got 4"
       },
       {
         "name": "beat_32_rest_flag",
@@ -1372,17 +1412,17 @@
       {
         "name": "beat_32_tie_flag",
         "ok": true,
-        "detail": "got true, expected true"
+        "detail": "got false, expected false"
       },
       {
         "name": "beat_33_bar",
         "ok": true,
-        "detail": "got bar index 4"
+        "detail": "got bar index 5"
       },
       {
         "name": "beat_33_duration",
         "ok": true,
-        "detail": "got 16"
+        "detail": "got 8"
       },
       {
         "name": "beat_33_rest_flag",
@@ -1412,17 +1452,17 @@
       {
         "name": "beat_33_tie_flag",
         "ok": true,
-        "detail": "got false, expected false"
+        "detail": "got true, expected true"
       },
       {
         "name": "beat_34_bar",
         "ok": true,
-        "detail": "got bar index 4"
+        "detail": "got bar index 5"
       },
       {
         "name": "beat_34_duration",
         "ok": true,
-        "detail": "got 16"
+        "detail": "got 8"
       },
       {
         "name": "beat_34_rest_flag",
@@ -1457,7 +1497,7 @@
       {
         "name": "beat_35_bar",
         "ok": true,
-        "detail": "got bar index 4"
+        "detail": "got bar index 5"
       },
       {
         "name": "beat_35_duration",
@@ -1477,7 +1517,7 @@
       {
         "name": "beat_35_fret",
         "ok": true,
-        "detail": "got 3, expected 3"
+        "detail": "got 0, expected 0"
       },
       {
         "name": "beat_35_alpha_string",
@@ -1487,7 +1527,7 @@
       {
         "name": "beat_35_real_pitch",
         "ok": true,
-        "detail": "got 36, expected 36"
+        "detail": "got 33, expected 33"
       },
       {
         "name": "beat_35_tie_flag",
@@ -1517,7 +1557,7 @@
       {
         "name": "beat_36_fret",
         "ok": true,
-        "detail": "got 3, expected 3"
+        "detail": "got 0, expected 0"
       },
       {
         "name": "beat_36_alpha_string",
@@ -1527,7 +1567,7 @@
       {
         "name": "beat_36_real_pitch",
         "ok": true,
-        "detail": "got 36, expected 36"
+        "detail": "got 33, expected 33"
       },
       {
         "name": "beat_36_tie_flag",
@@ -1542,7 +1582,7 @@
       {
         "name": "beat_37_duration",
         "ok": true,
-        "detail": "got 16"
+        "detail": "got 8"
       },
       {
         "name": "beat_37_rest_flag",
@@ -1557,7 +1597,7 @@
       {
         "name": "beat_37_fret",
         "ok": true,
-        "detail": "got 3, expected 3"
+        "detail": "got 0, expected 0"
       },
       {
         "name": "beat_37_alpha_string",
@@ -1567,7 +1607,7 @@
       {
         "name": "beat_37_real_pitch",
         "ok": true,
-        "detail": "got 36, expected 36"
+        "detail": "got 33, expected 33"
       },
       {
         "name": "beat_37_tie_flag",
@@ -1582,7 +1622,7 @@
       {
         "name": "beat_38_duration",
         "ok": true,
-        "detail": "got 16"
+        "detail": "got 4"
       },
       {
         "name": "beat_38_rest_flag",
@@ -1617,12 +1657,12 @@
       {
         "name": "beat_39_bar",
         "ok": true,
-        "detail": "got bar index 5"
+        "detail": "got bar index 6"
       },
       {
         "name": "beat_39_duration",
         "ok": true,
-        "detail": "got 4"
+        "detail": "got 8"
       },
       {
         "name": "beat_39_rest_flag",
@@ -1652,12 +1692,12 @@
       {
         "name": "beat_39_tie_flag",
         "ok": true,
-        "detail": "got false, expected false"
+        "detail": "got true, expected true"
       },
       {
         "name": "beat_40_bar",
         "ok": true,
-        "detail": "got bar index 5"
+        "detail": "got bar index 6"
       },
       {
         "name": "beat_40_duration",
@@ -1692,17 +1732,17 @@
       {
         "name": "beat_40_tie_flag",
         "ok": true,
-        "detail": "got true, expected true"
+        "detail": "got false, expected false"
       },
       {
         "name": "beat_41_bar",
         "ok": true,
-        "detail": "got bar index 5"
+        "detail": "got bar index 6"
       },
       {
         "name": "beat_41_duration",
         "ok": true,
-        "detail": "got 8"
+        "detail": "got 4"
       },
       {
         "name": "beat_41_rest_flag",
@@ -1717,17 +1757,17 @@
       {
         "name": "beat_41_fret",
         "ok": true,
-        "detail": "got 0, expected 0"
+        "detail": "got 1, expected 1"
       },
       {
         "name": "beat_41_alpha_string",
         "ok": true,
-        "detail": "got string 2, expected 2"
+        "detail": "got string 1, expected 1"
       },
       {
         "name": "beat_41_real_pitch",
         "ok": true,
-        "detail": "got 33, expected 33"
+        "detail": "got 29, expected 29"
       },
       {
         "name": "beat_41_tie_flag",
@@ -1737,12 +1777,12 @@
       {
         "name": "beat_42_bar",
         "ok": true,
-        "detail": "got bar index 5"
+        "detail": "got bar index 6"
       },
       {
         "name": "beat_42_duration",
         "ok": true,
-        "detail": "got 4"
+        "detail": "got 8"
       },
       {
         "name": "beat_42_rest_flag",
@@ -1757,22 +1797,22 @@
       {
         "name": "beat_42_fret",
         "ok": true,
-        "detail": "got 0, expected 0"
+        "detail": "got 1, expected 1"
       },
       {
         "name": "beat_42_alpha_string",
         "ok": true,
-        "detail": "got string 2, expected 2"
+        "detail": "got string 1, expected 1"
       },
       {
         "name": "beat_42_real_pitch",
         "ok": true,
-        "detail": "got 33, expected 33"
+        "detail": "got 29, expected 29"
       },
       {
         "name": "beat_42_tie_flag",
         "ok": true,
-        "detail": "got false, expected false"
+        "detail": "got true, expected true"
       },
       {
         "name": "beat_43_bar",
@@ -1797,22 +1837,22 @@
       {
         "name": "beat_43_fret",
         "ok": true,
-        "detail": "got 0, expected 0"
+        "detail": "got 1, expected 1"
       },
       {
         "name": "beat_43_alpha_string",
         "ok": true,
-        "detail": "got string 2, expected 2"
+        "detail": "got string 1, expected 1"
       },
       {
         "name": "beat_43_real_pitch",
         "ok": true,
-        "detail": "got 33, expected 33"
+        "detail": "got 29, expected 29"
       },
       {
         "name": "beat_43_tie_flag",
         "ok": true,
-        "detail": "got true, expected true"
+        "detail": "got false, expected false"
       },
       {
         "name": "beat_44_bar",
@@ -1822,7 +1862,7 @@
       {
         "name": "beat_44_duration",
         "ok": true,
-        "detail": "got 8"
+        "detail": "got 4"
       },
       {
         "name": "beat_44_rest_flag",
@@ -1837,17 +1877,17 @@
       {
         "name": "beat_44_fret",
         "ok": true,
-        "detail": "got 0, expected 0"
+        "detail": "got 1, expected 1"
       },
       {
         "name": "beat_44_alpha_string",
         "ok": true,
-        "detail": "got string 2, expected 2"
+        "detail": "got string 1, expected 1"
       },
       {
         "name": "beat_44_real_pitch",
         "ok": true,
-        "detail": "got 33, expected 33"
+        "detail": "got 29, expected 29"
       },
       {
         "name": "beat_44_tie_flag",
@@ -1857,12 +1897,12 @@
       {
         "name": "beat_45_bar",
         "ok": true,
-        "detail": "got bar index 6"
+        "detail": "got bar index 7"
       },
       {
         "name": "beat_45_duration",
         "ok": true,
-        "detail": "got 4"
+        "detail": "got 16"
       },
       {
         "name": "beat_45_rest_flag",
@@ -1892,12 +1932,12 @@
       {
         "name": "beat_45_tie_flag",
         "ok": true,
-        "detail": "got false, expected false"
+        "detail": "got true, expected true"
       },
       {
         "name": "beat_46_bar",
         "ok": true,
-        "detail": "got bar index 6"
+        "detail": "got bar index 7"
       },
       {
         "name": "beat_46_duration",
@@ -1932,32 +1972,52 @@
       {
         "name": "beat_46_tie_flag",
         "ok": true,
-        "detail": "got true, expected true"
+        "detail": "got false, expected false"
       },
       {
         "name": "beat_47_bar",
         "ok": true,
-        "detail": "got bar index 6"
+        "detail": "got bar index 7"
       },
       {
         "name": "beat_47_duration",
         "ok": true,
-        "detail": "got 16"
+        "detail": "got 8"
       },
       {
         "name": "beat_47_rest_flag",
         "ok": true,
-        "detail": "got true"
+        "detail": "got false"
       },
       {
-        "name": "beat_47_rest_has_no_notes",
+        "name": "beat_47_single_note",
         "ok": true,
-        "detail": "got 0"
+        "detail": "got 1"
+      },
+      {
+        "name": "beat_47_fret",
+        "ok": true,
+        "detail": "got 1, expected 1"
+      },
+      {
+        "name": "beat_47_alpha_string",
+        "ok": true,
+        "detail": "got string 1, expected 1"
+      },
+      {
+        "name": "beat_47_real_pitch",
+        "ok": true,
+        "detail": "got 29, expected 29"
+      },
+      {
+        "name": "beat_47_tie_flag",
+        "ok": true,
+        "detail": "got false, expected false"
       },
       {
         "name": "beat_48_bar",
         "ok": true,
-        "detail": "got bar index 6"
+        "detail": "got bar index 7"
       },
       {
         "name": "beat_48_duration",
@@ -1977,7 +2037,7 @@
       {
         "name": "beat_48_fret",
         "ok": true,
-        "detail": "got 1, expected 1"
+        "detail": "got 3, expected 3"
       },
       {
         "name": "beat_48_alpha_string",
@@ -1987,7 +2047,7 @@
       {
         "name": "beat_48_real_pitch",
         "ok": true,
-        "detail": "got 29, expected 29"
+        "detail": "got 31, expected 31"
       },
       {
         "name": "beat_48_tie_flag",
@@ -1997,7 +2057,7 @@
       {
         "name": "beat_49_bar",
         "ok": true,
-        "detail": "got bar index 6"
+        "detail": "got bar index 7"
       },
       {
         "name": "beat_49_duration",
@@ -2017,7 +2077,7 @@
       {
         "name": "beat_49_fret",
         "ok": true,
-        "detail": "got 1, expected 1"
+        "detail": "got 3, expected 3"
       },
       {
         "name": "beat_49_alpha_string",
@@ -2027,7 +2087,7 @@
       {
         "name": "beat_49_real_pitch",
         "ok": true,
-        "detail": "got 29, expected 29"
+        "detail": "got 31, expected 31"
       },
       {
         "name": "beat_49_tie_flag",
@@ -2042,7 +2102,7 @@
       {
         "name": "beat_50_duration",
         "ok": true,
-        "detail": "got 8"
+        "detail": "got 16"
       },
       {
         "name": "beat_50_rest_flag",
@@ -2057,7 +2117,7 @@
       {
         "name": "beat_50_fret",
         "ok": true,
-        "detail": "got 1, expected 1"
+        "detail": "got 3, expected 3"
       },
       {
         "name": "beat_50_alpha_string",
@@ -2067,12 +2127,12 @@
       {
         "name": "beat_50_real_pitch",
         "ok": true,
-        "detail": "got 29, expected 29"
+        "detail": "got 31, expected 31"
       },
       {
         "name": "beat_50_tie_flag",
         "ok": true,
-        "detail": "got true, expected true"
+        "detail": "got false, expected false"
       },
       {
         "name": "beat_51_bar",
@@ -2087,32 +2147,12 @@
       {
         "name": "beat_51_rest_flag",
         "ok": true,
-        "detail": "got false"
+        "detail": "got true"
       },
       {
-        "name": "beat_51_single_note",
+        "name": "beat_51_rest_has_no_notes",
         "ok": true,
-        "detail": "got 1"
-      },
-      {
-        "name": "beat_51_fret",
-        "ok": true,
-        "detail": "got 1, expected 1"
-      },
-      {
-        "name": "beat_51_alpha_string",
-        "ok": true,
-        "detail": "got string 1, expected 1"
-      },
-      {
-        "name": "beat_51_real_pitch",
-        "ok": true,
-        "detail": "got 29, expected 29"
-      },
-      {
-        "name": "beat_51_tie_flag",
-        "ok": true,
-        "detail": "got false, expected false"
+        "detail": "got 0"
       },
       {
         "name": "beat_52_bar",
@@ -2122,7 +2162,7 @@
       {
         "name": "beat_52_duration",
         "ok": true,
-        "detail": "got 16"
+        "detail": "got 4"
       },
       {
         "name": "beat_52_rest_flag",
@@ -2157,12 +2197,12 @@
       {
         "name": "beat_53_bar",
         "ok": true,
-        "detail": "got bar index 7"
+        "detail": "got bar index 8"
       },
       {
         "name": "beat_53_duration",
         "ok": true,
-        "detail": "got 4"
+        "detail": "got 8"
       },
       {
         "name": "beat_53_rest_flag",
@@ -2192,17 +2232,17 @@
       {
         "name": "beat_53_tie_flag",
         "ok": true,
-        "detail": "got false, expected false"
+        "detail": "got true, expected true"
       },
       {
         "name": "beat_54_bar",
         "ok": true,
-        "detail": "got bar index 7"
+        "detail": "got bar index 8"
       },
       {
         "name": "beat_54_duration",
         "ok": true,
-        "detail": "got 8"
+        "detail": "got 4"
       },
       {
         "name": "beat_54_rest_flag",
@@ -2232,212 +2272,52 @@
       {
         "name": "beat_54_tie_flag",
         "ok": true,
-        "detail": "got true, expected true"
+        "detail": "got false, expected false"
       },
       {
         "name": "beat_55_bar",
         "ok": true,
-        "detail": "got bar index 7"
+        "detail": "got bar index 8"
       },
       {
         "name": "beat_55_duration",
         "ok": true,
-        "detail": "got 8"
+        "detail": "got 2"
       },
       {
         "name": "beat_55_rest_flag",
         "ok": true,
-        "detail": "got false"
-      },
-      {
-        "name": "beat_55_single_note",
-        "ok": true,
-        "detail": "got 1"
-      },
-      {
-        "name": "beat_55_fret",
-        "ok": true,
-        "detail": "got 3, expected 3"
-      },
-      {
-        "name": "beat_55_alpha_string",
-        "ok": true,
-        "detail": "got string 1, expected 1"
-      },
-      {
-        "name": "beat_55_real_pitch",
-        "ok": true,
-        "detail": "got 31, expected 31"
-      },
-      {
-        "name": "beat_55_tie_flag",
-        "ok": true,
-        "detail": "got false, expected false"
-      },
-      {
-        "name": "beat_56_bar",
-        "ok": true,
-        "detail": "got bar index 7"
-      },
-      {
-        "name": "beat_56_duration",
-        "ok": true,
-        "detail": "got 4"
-      },
-      {
-        "name": "beat_56_rest_flag",
-        "ok": true,
-        "detail": "got false"
-      },
-      {
-        "name": "beat_56_single_note",
-        "ok": true,
-        "detail": "got 1"
-      },
-      {
-        "name": "beat_56_fret",
-        "ok": true,
-        "detail": "got 3, expected 3"
-      },
-      {
-        "name": "beat_56_alpha_string",
-        "ok": true,
-        "detail": "got string 1, expected 1"
-      },
-      {
-        "name": "beat_56_real_pitch",
-        "ok": true,
-        "detail": "got 31, expected 31"
-      },
-      {
-        "name": "beat_56_tie_flag",
-        "ok": true,
-        "detail": "got false, expected false"
-      },
-      {
-        "name": "beat_57_bar",
-        "ok": true,
-        "detail": "got bar index 8"
-      },
-      {
-        "name": "beat_57_duration",
-        "ok": true,
-        "detail": "got 8"
-      },
-      {
-        "name": "beat_57_rest_flag",
-        "ok": true,
-        "detail": "got false"
-      },
-      {
-        "name": "beat_57_single_note",
-        "ok": true,
-        "detail": "got 1"
-      },
-      {
-        "name": "beat_57_fret",
-        "ok": true,
-        "detail": "got 3, expected 3"
-      },
-      {
-        "name": "beat_57_alpha_string",
-        "ok": true,
-        "detail": "got string 1, expected 1"
-      },
-      {
-        "name": "beat_57_real_pitch",
-        "ok": true,
-        "detail": "got 31, expected 31"
-      },
-      {
-        "name": "beat_57_tie_flag",
-        "ok": true,
-        "detail": "got true, expected true"
-      },
-      {
-        "name": "beat_58_bar",
-        "ok": true,
-        "detail": "got bar index 8"
-      },
-      {
-        "name": "beat_58_duration",
-        "ok": true,
-        "detail": "got 4"
-      },
-      {
-        "name": "beat_58_rest_flag",
-        "ok": true,
-        "detail": "got false"
-      },
-      {
-        "name": "beat_58_single_note",
-        "ok": true,
-        "detail": "got 1"
-      },
-      {
-        "name": "beat_58_fret",
-        "ok": true,
-        "detail": "got 3, expected 3"
-      },
-      {
-        "name": "beat_58_alpha_string",
-        "ok": true,
-        "detail": "got string 1, expected 1"
-      },
-      {
-        "name": "beat_58_real_pitch",
-        "ok": true,
-        "detail": "got 31, expected 31"
-      },
-      {
-        "name": "beat_58_tie_flag",
-        "ok": true,
-        "detail": "got false, expected false"
-      },
-      {
-        "name": "beat_59_bar",
-        "ok": true,
-        "detail": "got bar index 8"
-      },
-      {
-        "name": "beat_59_duration",
-        "ok": true,
-        "detail": "got 2"
-      },
-      {
-        "name": "beat_59_rest_flag",
-        "ok": true,
         "detail": "got true"
       },
       {
-        "name": "beat_59_rest_has_no_notes",
+        "name": "beat_55_rest_has_no_notes",
         "ok": true,
         "detail": "got 0"
       },
       {
-        "name": "beat_60_bar",
+        "name": "beat_56_bar",
         "ok": true,
         "detail": "got bar index 8"
       },
       {
-        "name": "beat_60_duration",
+        "name": "beat_56_duration",
         "ok": true,
         "detail": "got 8"
       },
       {
-        "name": "beat_60_rest_flag",
+        "name": "beat_56_rest_flag",
         "ok": true,
         "detail": "got true"
       },
       {
-        "name": "beat_60_rest_has_no_notes",
+        "name": "beat_56_rest_has_no_notes",
         "ok": true,
         "detail": "got 0"
       },
       {
         "name": "note_attack_count",
         "ok": true,
-        "detail": "got 36, expected 36"
+        "detail": "got 35, expected 35"
       },
       {
         "name": "logical_note_count_declared",
@@ -2469,23 +2349,23 @@
       4
     ],
     "bar_count": 9,
-    "notated_beat_count": 60,
-    "note_attack_count": 36,
-    "tied_note_beat_count": 18,
-    "pitch_string_fret_checks": 54,
-    "logical_note_count": 36,
-    "source_note_count": 39,
+    "notated_beat_count": 56,
+    "note_attack_count": 35,
+    "tied_note_beat_count": 17,
+    "pitch_string_fret_checks": 52,
+    "logical_note_count": 35,
+    "source_note_count": 38,
     "track_name": "四弦贝斯 · 原贝斯转录",
     "title": "Music2Bass · 原贝斯转录",
     "alphatab_version": "1.9.0",
-    "file_bytes": 4028,
+    "file_bytes": 3958,
     "zip_header": [
       80,
       75,
       3,
       4
     ],
-    "alpha_tex": "\\title \"Music2Bass · 原贝斯转录\"\n\\subtitle \"demo_band.wav\"\n\\tempo 100\n\\ts 4 4\n\\tuning G2 D2 A1 E1\n\\staff{score tabs}\n\\clef bass\n.\n:4 r :4 3.3 :8 -.3 :16 3.3 :16 r :4 3.3 | :8 -.3 :8 3.3 :4 0.3 :8 -.3 :8 0.3 :4 0.3 | :8 -.3 :16 0.3 :16 1.4 :4 1.4 :16 -.4 :16 r :8 1.4 :4 1.4 | :8 -.4 :16 1.4 :16 3.4 :4 3.4 :8 -.4 :8 3.4 :4 3.4 | :8 -.4 :16 3.4 :4 3.3 :8 -.3 :16 -.3 :16 3.3 :16 3.3 :4 3.3 | :8 -.3 :16 3.3 :16 0.3 :4 0.3 :8 -.3 :8 0.3 :4 0.3 | :8 -.3 :8 0.3 :4 1.4 :16 -.4 :16 r :4 1.4 :8 -.4 | :8 -.4 :16 1.4 :16 3.4 :4 3.4 :8 -.4 :8 3.4 :4 3.4 | :8 -.4 :4 3.4 :2 r :8 r |\n"
+    "alpha_tex": "\\title \"Music2Bass · 原贝斯转录\"\n\\subtitle \"demo_band.wav\"\n\\tempo 100\n\\ts 4 4\n\\tuning G2 D2 A1 E1\n\\staff{score tabs}\n\\clef bass\n.\n:4 r :4 3.3 :8 -.3 :8 3.3 :4 3.3 | :8 -.3 :16 3.3 :16 3.3 :4 0.3 :8 -.3 :8 0.3 :4 0.3 | :8 -.3 :16 0.3 :16 1.4 :4 1.4 :8 -.4 :8 1.4 :4 1.4 | :8 -.4 :8 1.4 :4 3.4 :8 -.4 :8 3.4 :4 3.4 | :8 -.4 :16 3.4 :4 3.3 :8 -.3 :16 -.3 :8 3.3 :4 3.3 | :8 -.3 :8 3.3 :4 0.3 :8 -.3 :8 0.3 :4 0.3 | :8 -.3 :8 0.3 :4 1.4 :8 -.4 :8 1.4 :4 1.4 | :16 -.4 :16 1.4 :8 1.4 :4 3.4 :8 -.4 :16 3.4 :16 r :4 3.4 | :8 -.4 :4 3.4 :2 r :8 r |\n"
   },
   "container": {
     "valid": true,
@@ -2503,7 +2383,7 @@
     "gp_version": "8.1.3",
     "encoding": "GP8",
     "gpif_track_count": 1,
-    "gpif_bytes": 43587,
+    "gpif_bytes": 41936,
     "gpif_tuning_low_to_high": [
       28,
       33,
@@ -2513,5 +2393,5 @@
     "gpif_tuning_label": "Bass Standard Tuning",
     "gpif_instrument": "Bass"
   },
-  "checked_at": "2026-12-22T14:05:08.260Z"
+  "checked_at": "2026-12-23T11:23:42.140Z"
 }

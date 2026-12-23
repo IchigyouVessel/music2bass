@@ -108,6 +108,32 @@ def test_harmony_low_confidence_on_harmonically_ambiguous_noise_is_explicit_fail
     assert unreliable.value.code == "HARMONY_UNRELIABLE"
 
 
+def test_harmony_uses_non_bass_harmonic_chroma_with_original_beat_tracking():
+    clean = _triad_progression()
+    t = np.arange(len(clean), dtype=np.float64) / SR
+    # A loud, harmonically misleading old bass is present in the complete original mix.
+    misleading_old_bass = 0.22 * np.sin(2 * np.pi * 92.5 * t).astype(np.float32)  # F#2
+    original_mix = clean + misleading_old_bass
+    cfg = HarmonyConfig(sample_rate=SR, harmony_confidence_threshold=0.3, key_confidence_threshold=0.3)
+    analyzer = HarmonyAnalyzer(cfg)
+    result = analyzer.analyze(
+        original_mix, sample_rate=SR, duration_sec=len(clean) / SR,
+        chord_audio=clean, chord_sample_rate=SR,
+    )
+    assert result["analysis"]["chroma_source"] == "non_bass_harmonic_stems"
+    assert result["analysis"]["chroma_source_fallback"] is None
+    assert result["key"]["tonic"] == "C" and result["key"]["mode"] == "major"
+    symbols = [c["symbol"] for c in result["chords"] if c["end_sec"] - c["start_sec"] >= 0.6]
+    assert symbols[:4] == ["C", "Am", "F", "G"], result["chords"]
+    assert any("非贝斯" in a for a in result["assumptions"])
+
+    fallback = analyzer.analyze(
+        clean, sample_rate=SR, duration_sec=len(clean) / SR,
+        chord_audio=np.zeros(len(clean), dtype=np.float32), chord_sample_rate=SR,
+    )
+    assert fallback["analysis"]["chroma_source"] == "original_mix_fallback"
+
+
 def test_monophonize_prefers_bass_register_records_discarded_polyphony_and_resolves_overlaps():
     events = [
         {"start_sec": 0.0, "end_sec": 0.6, "midi": 64, "velocity": 100, "confidence": 0.99, "source": "t"},

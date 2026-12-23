@@ -5,17 +5,17 @@
   "health_status": "ok",
   "modes": {
     "stems": {
-      "job_id": "1099ce94-af3f-490e-b743-c9d56dad4b17",
+      "job_id": "bc286fe3-24b0-44e5-bf49-c6fe5ca273ba",
       "folder": "stems",
       "bpm": 100,
       "time_signature": "4/4",
-      "note_count": 36,
+      "note_count": 35,
       "timings_sec": {
-        "separating": 20.835,
-        "transcribing": 3.942,
-        "scoring": 0.001,
-        "exporting": 0.504,
-        "total_before_terminal": 26.772
+        "separating": 36.524,
+        "transcribing": 5.788,
+        "scoring": 0.002,
+        "exporting": 0.677,
+        "total_before_terminal": 45.372
       },
       "warnings": [
         "TRANSCRIPTION_FILTERED",
@@ -28,50 +28,50 @@
         "stems.zip": {
           "artifact_key": "stems_zip",
           "download_filename": "demo_band_stems.zip",
-          "size_bytes": 11615590,
-          "sha256": "532a790dee0bd92f184cf8bd50590e1aa5c5fbee077860a88de7c32f42333ad8"
+          "size_bytes": 11284599,
+          "sha256": "858cc8d848fa6058a1b1167537d456135f9b6244aaa9f398726c69f33179f70a"
         },
         "bass.gp": {
           "artifact_key": "bass_gp",
           "download_filename": "demo_band_bass.gp",
-          "size_bytes": 4028,
-          "sha256": "cc4e1c81d9a6fb2a68f90802b07ed4ba216c886092b71b40423faa32cd2a8c1f"
+          "size_bytes": 3958,
+          "sha256": "5322809cd873e066f85b7620bccdea474c8cfd7baad67fcfb69a9cb2bb2e4493"
         },
         "notes.json": {
           "artifact_key": "notes_json",
           "download_filename": "demo_band_notes.json",
-          "size_bytes": 18577,
-          "sha256": "03235e579538271e5f5d100f025102788682f4568acb46f063dee7ea8e626dfa"
+          "size_bytes": 20026,
+          "sha256": "55731b7ce400e9880514039b14b47d479a6a19f722f49b624bb7743e67a07bfb"
         },
         "score.json": {
           "artifact_key": "score_json",
           "download_filename": "demo_band_score.json",
-          "size_bytes": 68773,
-          "sha256": "c7a59248d1717b0fe88ef05a6859ce591d88d93a598627b6018f34c53aa71592"
+          "size_bytes": 66774,
+          "sha256": "3db616e86993e1d7ea02d5041d54f13c4ff619ad021d6ef566f087011c569ad4"
         },
         "gp_validation.json": {
           "artifact_key": "gp_validation_json",
           "download_filename": "demo_band_gp_validation.json",
-          "size_bytes": 57479,
-          "sha256": "7194cb1bb4585c7f81a5d6962e644c688d0bf96edf8c46c668228eae5c2d98c8"
+          "size_bytes": 54745,
+          "sha256": "17d6603953ba4cdb7f93454f8356c954a7004e48370b39506f5b98d792645088"
         }
       }
     },
     "bass_remix": {
-      "job_id": "3782ba2e-5fc4-4d3c-a65b-0df0c2c9af92",
+      "job_id": "368bba0d-62f6-4c1b-b013-480ba07f8b06",
       "folder": "bass_remix",
       "bpm": 100,
       "time_signature": "4/4",
       "note_count": 17,
       "timings_sec": {
-        "separating": 10.485,
-        "analyzing": 3.199,
-        "generating_bass": 0.0,
-        "synth_render": 0.09,
-        "mixing": 0.447,
+        "separating": 21.458,
+        "analyzing": 4.864,
+        "generating_bass": 0.001,
+        "synth_render": 0.134,
+        "mixing": 0.378,
         "scoring": 0.001,
-        "exporting": 0.428,
-        "total_before_terminal": 15.181
+        "exporting": 0.659,
+        "total_before_terminal": 28.261
       },
       "warnings": [
         "CONSTANT_TEMPO_TIME_ASSUMED"
@@ -81,19 +81,19 @@
           "artifact_key": "bass_version",
           "download_filename": "demo_band_bass_version.wav",
           "size_bytes": 3625064,
-          "sha256": "e1cd7e4c54451b0cb5f2974c71ff49a438d603cc36994184d775dac96ea9d507"
+          "sha256": "1f3a6fc27ea8485cf3d7f06bc15cc0215a306502ab2f4af50c4a97b1047d963a"
         },
         "generated_bass.wav": {
           "artifact_key": "generated_bass",
           "download_filename": "demo_band_bass.wav",
           "size_bytes": 3625064,
-          "sha256": "38bfe6b0fa528a4841b6c774295eae7e97e0d1e80a13dc4f8b50d220c8ff8bb3"
+          "sha256": "f5f1a14cc712434550f9a473719f9f7f805c78cfa88a547f8afc82ddad3c6bfb"
         },
         "accompaniment.wav": {
           "artifact_key": "accompaniment",
           "download_filename": "demo_band_accompaniment.wav",
           "size_bytes": 3625064,
-          "sha256": "dc9d81dbd660a2d95353efe0086a8a0390d0771c5fdba15a3964fab2ca6b6592"
+          "sha256": "10b7770477bbfe00bc97d4727013986c9a4a2b72190b67dafddfd07ab387bf62"
         },
         "bass.gp": {
           "artifact_key": "bass_gp",
@@ -104,32 +104,122 @@
         "notes.json": {
           "artifact_key": "notes_json",
           "download_filename": "demo_band_notes.json",
-          "size_bytes": 7850,
-          "sha256": "be10fcd30fa03e64e153aa52d874b30b0c15076d214732d01c25952fda73572a"
+          "size_bytes": 7818,
+          "sha256": "f2dbad79c93f8908f4dd35fcfcc498aec7d3464580c488643d5d833721c502f4"
         },
         "harmony.json": {
           "artifact_key": "harmony_json",
           "download_filename": "demo_band_harmony.json",
-          "size_bytes": 5801,
-          "sha256": "491c4745ee02ea191ee87a6c6a071966d4265af2202f743ef7b452116b25a008"
+          "size_bytes": 6080,
+          "sha256": "fea4dd69d89ca4c1b8647646dadff40c2e6f8defb5aa998d708ec68e70c9c9e8"
         },
         "score.json": {
           "artifact_key": "score_json",
           "download_filename": "demo_band_score.json",
-          "size_bytes": 48672,
-          "sha256": "6b1f082f1181adb843a67881f5474a4bd9931a6984ee85a2ded2690da5081842"
+          "size_bytes": 48576,
+          "sha256": "a94c790cc60d58c00de61f740bd2fb82f85ea195f498bcaaeb263686d4d34117"
         },
         "mix_report.json": {
           "artifact_key": "mix_report_json",
           "download_filename": "demo_band_mix_report.json",
-          "size_bytes": 2617,
-          "sha256": "515a52dcbe1a0bc81912885f986238fcb660ef6088b8b1e7f67846838d9346a1"
+          "size_bytes": 2615,
+          "sha256": "58b8bb72c51a958990ac332c00cc528e6c6f0b260e01c9d7022af515586105a2"
         },
         "gp_validation.json": {
           "artifact_key": "gp_validation_json",
           "download_filename": "demo_band_gp_validation.json",
           "size_bytes": 30865,
-          "sha256": "9136bc3bab4b1fb0a1c5d6029af7c3e10ea42dd47468c836d4e98ac5523dacab"
+          "sha256": "a4856f34e49d69de7c284aa94819c0f056fd86f5d4c84f3ffb49bf148ef6c9e8"
+        }
+      }
+    },
+    "melody_bass": {
+      "job_id": "0233ecee-eaec-48d0-bc94-d17385a13058",
+      "folder": "melody_bass",
+      "bpm": 100,
+      "time_signature": "4/4",
+      "note_count": 18,
+      "timings_sec": {
+        "separating": 21.705,
+        "analyzing": 0.42,
+        "transcribing": 2.37,
+        "arranging": 0.009,
+        "synth_render": 0.121,
+        "mixing": 0.391,
+        "scoring": 0.001,
+        "exporting": 0.687,
+        "total_before_terminal": 26.566
+      },
+      "warnings": [
+        "CONSTANT_TEMPO_TIME_ASSUMED",
+        "MELODY_BASS_ARRANGED"
+      ],
+      "files": {
+        "bass_version.wav": {
+          "artifact_key": "bass_version",
+          "download_filename": "demo_band_bass_version.wav",
+          "size_bytes": 3625064,
+          "sha256": "3393dcf268ffe4d432009d7d8a58093d9521eeec55b7c8549860631502c89ec8"
+        },
+        "generated_bass.wav": {
+          "artifact_key": "generated_bass",
+          "download_filename": "demo_band_bass.wav",
+          "size_bytes": 3625064,
+          "sha256": "a4e0f4c8f2b656acab3b38fa40acb893113e8c1dc408468557f679f66d7cb5d6"
+        },
+        "accompaniment.wav": {
+          "artifact_key": "accompaniment",
+          "download_filename": "demo_band_accompaniment.wav",
+          "size_bytes": 3625064,
+          "sha256": "58e5d956addeadb39ad457703c3876426e6ce58cb01a5de8e367f0953f8aa11f"
+        },
+        "bass.gp": {
+          "artifact_key": "bass_gp",
+          "download_filename": "demo_band_bass.gp",
+          "size_bytes": 3783,
+          "sha256": "28067602357ee2d2e8d789f0cfd18818511eed62ad12bcb295b1582529d85034"
+        },
+        "notes.json": {
+          "artifact_key": "notes_json",
+          "download_filename": "demo_band_notes.json",
+          "size_bytes": 13543,
+          "sha256": "ed4e9dc3880f5b510c1eee7dd58912c474b6150ceeabe95917b180de7c99cee4"
+        },
+        "harmony.json": {
+          "artifact_key": "harmony_json",
+          "download_filename": "demo_band_harmony.json",
+          "size_bytes": 6077,
+          "sha256": "ae28e34ac62b450988aa3bd7fc249fbd041bbcd9542a121b736dbcd23b010a0a"
+        },
+        "melody.json": {
+          "artifact_key": "melody_json",
+          "download_filename": "demo_band_melody.json",
+          "size_bytes": 4565,
+          "sha256": "89985c30c85f3e625cc114fb071c293722163b4ef07b5d284a04f11e0b8b5dab"
+        },
+        "arrangement.json": {
+          "artifact_key": "arrangement_json",
+          "download_filename": "demo_band_arrangement.json",
+          "size_bytes": 5700,
+          "sha256": "619c4988dc963b2c41a8c259eba8064dac8f0339b0af84a60d17857a4cf4b59a"
+        },
+        "score.json": {
+          "artifact_key": "score_json",
+          "download_filename": "demo_band_score.json",
+          "size_bytes": 62005,
+          "sha256": "046ff95466cc01a43d52a4f74bbb25ecf6f6f21166f63c15d23d1e8bc4216342"
+        },
+        "mix_report.json": {
+          "artifact_key": "mix_report_json",
+          "download_filename": "demo_band_mix_report.json",
+          "size_bytes": 2614,
+          "sha256": "fae89d26a90a548ff163cf36716229e0fcea0c722e51c7f34fdcd1696c166c12"
+        },
+        "gp_validation.json": {
+          "artifact_key": "gp_validation_json",
+          "download_filename": "demo_band_gp_validation.json",
+          "size_bytes": 43111,
+          "sha256": "0998443fc58692974b1787508a628efbc6c8b92c949ed693ba03121315c01bb3"
         }
       }
     }

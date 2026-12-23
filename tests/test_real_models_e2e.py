@@ -60,8 +60,8 @@ def _fetch_audio(client: TestClient, job_id: str, artifact_key: str):
     return response.content
 
 
-@pytest.mark.timeout(600)
-def test_real_models_complete_both_modes_through_api_and_separate_worker_persistent_queue(tmp_path, workspace_root):
+@pytest.mark.timeout(900)
+def test_real_models_complete_all_modes_through_api_and_separate_worker_persistent_queue(tmp_path, workspace_root):
     sample = workspace_root / "samples" / "demo_band.wav"
     assert sample.is_file() and sample.stat().st_size > 1_000_000
     settings = Settings.from_env(data_dir=tmp_path / "real-data")
@@ -157,6 +157,9 @@ def test_real_models_complete_both_modes_through_api_and_separate_worker_persist
             assert second["start_sec"] >= first["start_sec"]
         proc_a = result_a["processing"]
         assert proc_a["separation"]["model"] == "htdemucs_6s"
+        assert proc_a["separation"]["shifts"] == 2 and proc_a["separation"]["overlap"] == 0.25
+        assert proc_a["separation"]["quality_profile"] == "enhanced_shift_ensemble"
+        assert proc_a["separation"]["shift_ensemble_seed"] == 0
         assert proc_a["separation"]["inference_seconds"] > 0
         assert "Basic Pitch" in proc_a["transcription"]["model"]
         assert proc_a["transcription"]["filters"]["raw_note_events"] > len(notes_a["notes"])
@@ -177,6 +180,9 @@ def test_real_models_complete_both_modes_through_api_and_separate_worker_persist
             "separation": {
                 "model": proc_a["separation"]["model"],
                 "device": proc_a["separation"]["device"],
+                "shifts": proc_a["separation"]["shifts"],
+                "overlap": proc_a["separation"]["overlap"],
+                "quality_profile": proc_a["separation"]["quality_profile"],
                 "inference_seconds": proc_a["separation"]["inference_seconds"],
                 "stems": {s["name"]: {"rms": s["rms"], "peak": s["peak"], "silent": s["silent"]} for s in proc_a["separation"]["stems"]},
             },
@@ -313,8 +319,10 @@ def test_real_models_complete_both_modes_through_api_and_separate_worker_persist
             assert sum(e["duration_ticks"] for e in bar["events"]) == bar["length_ticks"]
         proc_b = result_b["processing"]
         assert proc_b["separation"]["model"] == "htdemucs_6s"
+        assert proc_b["separation"]["shifts"] == 2 and proc_b["separation"]["quality_profile"] == "enhanced_shift_ensemble"
         assert proc_b["harmony"]["key_estimate"] == "C major"
         assert proc_b["harmony"]["conservative_mode"] is False
+        assert proc_b["harmony"]["chroma_source"] == "non_bass_harmonic_stems"
         assert "BasslineGenerator" in proc_b["generation"]["generator"]
         assert "deterministic" in proc_b["generation"]["randomness"]
         assert "additive" in proc_b["synthesis"]["synth"]
@@ -328,6 +336,7 @@ def test_real_models_complete_both_modes_through_api_and_separate_worker_persist
             "key_estimate": result_b["key_estimate"],
             "harmony_confidence": result_b["harmony_confidence"],
             "key_confidence": result_b["key_confidence"],
+            "harmony_chroma_source": proc_b["harmony"]["chroma_source"],
             "conservative_mode": result_b["conservative_mode"],
             "chords": [
                 {"symbol": c["symbol"], "start_sec": c["start_sec"], "end_sec": c["end_sec"], "confidence": c["confidence"]}
@@ -365,8 +374,115 @@ def test_real_models_complete_both_modes_through_api_and_separate_worker_persist
             },
         }
         assert result_b["processing"].get("transcription") is None
+
+        # ---------------- Mode C: real separation -> melody candidates -> bass arrangement -> mix -> GP ----------------
+        upload_c = _upload(client, sample, "melody_bass")
+        assert upload_c.status_code == 202
+        job_c = upload_c.json()
+        assert job_c["status"] == "queued" and job_c["mode"] == "melody_bass"
+        worker_c = _run_real_worker_once(workspace_root, settings)
+        assert worker_c.returncode == 0, worker_c.stderr[-2000:]
+        final_c = client.get(f"/api/jobs/{job_c['id']}").json()
+        assert final_c["status"] == "succeeded", (final_c.get("error"), final_c.get("stage_history"))
+        assert final_c["error"] is None and final_c["progress"] == 100
+        assert [h["stage"] for h in final_c["stage_history"]] == [
+            "queued", "separating", "analyzing", "transcribing", "arranging",
+            "mixing", "scoring", "exporting", "succeeded",
+        ]
+        result_c_resp = client.get(f"/api/jobs/{job_c['id']}/result")
+        assert result_c_resp.status_code == 200
+        result_c = result_c_resp.json()
+        assert result_c["mode"] == "melody_bass" and result_c["mode_label"] == "主旋律改成贝斯"
+        assert result_c["bpm"] == 100 and result_c["time_signature"] == "4/4"
+        assert result_c["key_estimate"] == "C major" and result_c["harmony_confidence"] >= 0.5
+        assert "主旋律自动改编初稿，可试听后下载" in result_c["auto_arrangement_notice"]
+        assert "不是原曲贝斯转录" in result_c["score_notice"]
+        assert [g["key"] for g in result_c["groups"]] == ["original", "remix", "score", "data"]
+        assert result_c["preview_info"]["audio_keys_present"] == ["original", "bass_version", "generated_bass", "accompaniment"]
+        assert result_c["preview_info"]["ab_comparison"] is True
+        art_c = {a["key"]: a for a in result_c["artifacts"]}
+        assert art_c["original"]["filename"] == "demo_band_original.wav"
+        assert art_c["bass_version"]["filename"] == "demo_band_bass_version.wav"
+        assert art_c["generated_bass"]["filename"] == "demo_band_bass.wav"
+        assert art_c["accompaniment"]["filename"] == "demo_band_accompaniment.wav"
+        assert art_c["bass_gp"]["filename"] == "demo_band_bass.gp"
+        assert art_c["melody_json"]["filename"] == "demo_band_melody.json"
+        assert art_c["arrangement_json"]["filename"] == "demo_band_arrangement.json"
+        melody_c = json.loads((settings.job_dir(job_c["id"]) / "melody.json").read_text(encoding="utf-8"))
+        arrangement_c = json.loads((settings.job_dir(job_c["id"]) / "arrangement.json").read_text(encoding="utf-8"))
+        notes_c = json.loads((settings.job_dir(job_c["id"]) / "notes.json").read_text(encoding="utf-8"))
+        score_c = json.loads((settings.job_dir(job_c["id"]) / "score.json").read_text(encoding="utf-8"))
+        proc_c = result_c["processing"]
+        assert proc_c["separation"]["shifts"] == 2 and proc_c["separation"]["quality_profile"] == "enhanced_shift_ensemble"
+        assert proc_c["harmony"]["chroma_source"] == "non_bass_harmonic_stems"
+        assert melody_c["source_stem"] in ("vocals", "piano", "guitar", "other")
+        assert result_c["arrangement"]["source_stem"] == arrangement_c["source_stem"] == melody_c["source_stem"]
+        assert len(melody_c["selected_notes"]) == arrangement_c["source_melody_count"] >= 1
+        assert result_c["note_count"] == score_c["logical_note_count"] == len(notes_c["notes"]) == arrangement_c["output_note_count"]
+        assert all(n["role"] == "melody" and n["source"] == "MelodyBassArranger" for n in notes_c["notes"])
+        assert all(28 <= int(n["midi"]) <= 55 for n in notes_c["notes"])
+        mapping_c = arrangement_c["mapping"]
+        if mapping_c["global_octave_shift_semitones"] is not None:
+            shift_c = int(mapping_c["global_octave_shift_semitones"])
+            assert all(int(n["midi"]) == int(n["melody_source_midi"]) + shift_c for n in notes_c["notes"])
+        else:
+            assert mapping_c["per_note_octave_folded"] == len(notes_c["notes"])
+        assert all(seg.get("role") == "melody" for seg in score_c["notes"])
+        assert any(w["code"] == "MELODY_BASS_ARRANGED" for w in result_c["warnings"])
+        for key in ("bass_version", "generated_bass", "accompaniment"):
+            content = _fetch_audio(client, job_c["id"], key)
+            info, audio = _sf_info_from_bytes(content)
+            assert info.subtype == "PCM_16" and info.samplerate == 44100 and info.channels == 2
+            assert info.frames == int(round(final_c["duration_sec"] * 44100))
+            assert float(np.max(np.abs(audio))) < 0.999 and float(np.sqrt(np.mean(audio.astype(np.float64) ** 2))) > 0.01
+        mix_report_c = json.loads((settings.job_dir(job_c["id"]) / "mix_report.json").read_text(encoding="utf-8"))
+        assert mix_report_c["original_bass_included"] is False
+        assert mix_report_c["non_bass_stems_used"] == ["vocals", "drums", "guitar", "piano", "other"]
+        assert mix_report_c["all_non_bass_stems_present"] is True
+        gp_c_path = settings.job_dir(job_c["id"]) / "bass.gp"
+        container_c = inspect_gpif_container(gp_c_path)
+        assert container_c["gp_version"].startswith("8.") and container_c["gpif_track_count"] == 1
+        assert container_c["gpif_tuning_low_to_high"] == [28, 33, 38, 43]
+        validation_c = json.loads((settings.job_dir(job_c["id"]) / "gp_validation.json").read_text(encoding="utf-8"))
+        assert validation_c["validated"] is True
+        assert validation_c["node"]["note_attack_count"] == len(notes_c["notes"])
+        assert validation_c["node"]["tuning_low_to_high"] == [28, 33, 38, 43]
+        assert validation_c["node"]["show_tablature"] is True and validation_c["node"]["track_count"] == 1
+        report["modes"]["melody_bass"] = {
+            "job_id": job_c["id"],
+            "result_status": result_c["status"],
+            "stage_history": [h["stage"] for h in final_c["stage_history"]],
+            "timings_sec": proc_c["timings_sec"],
+            "bpm": result_c["bpm"],
+            "time_signature": result_c["time_signature"],
+            "key_estimate": result_c["key_estimate"],
+            "harmony_confidence": result_c["harmony_confidence"],
+            "harmony_chroma_source": proc_c["harmony"]["chroma_source"],
+            "note_count": result_c["note_count"],
+            "source_stem": melody_c["source_stem"],
+            "source_melody_count": arrangement_c["source_melody_count"],
+            "source_midi_low_high": mapping_c["source_midi_low_high"],
+            "bass_midi_low_high": mapping_c["bass_midi_low_high"],
+            "mapping": mapping_c,
+            "candidate_scores": arrangement_c["candidate_scores"],
+            "selected_melody_notes": melody_c["selected_notes"],
+            "arranged_bass_notes": arrangement_c["notes"],
+            "warnings": [w["code"] for w in result_c["warnings"]],
+            "gp": {
+                "checks_count": validation_c["node"]["checks_count"],
+                "gp_version": container_c["gp_version"],
+                "tuning_high_to_low": validation_c["node"]["tuning_high_to_low"],
+                "tuning_low_to_high": validation_c["node"]["tuning_low_to_high"],
+                "note_attack_count": validation_c["node"]["note_attack_count"],
+            },
+            "artifact_files": {
+                k: {"size_bytes": art_c[k]["size_bytes"], "filename": art_c[k]["filename"]}
+                for k in art_c
+            },
+        }
+        assert proc_c.get("generation") is None
     with TestClient(create_app(settings)) as restarted:
-        for job_id, mode in ((job_a["id"], "stems"), (job_b["id"], "bass_remix")):
+        for job_id, mode in ((job_a["id"], "stems"), (job_b["id"], "bass_remix"), (job_c["id"], "melody_bass")):
             job = restarted.get(f"/api/jobs/{job_id}").json()
             assert job["status"] == "succeeded" and job["mode"] == mode
             result = restarted.get(f"/api/jobs/{job_id}/result")

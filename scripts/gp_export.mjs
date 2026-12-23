@@ -92,7 +92,7 @@ export function buildAlphaTex(score) {
   if (JSON.stringify(score.open_midi) !== JSON.stringify(OPEN_MIDI)) {
     fail(`score must use standard four-string bass tuning, got ${JSON.stringify(score.open_midi)}`);
   }
-  if (!['stems', 'bass_remix'].includes(score.mode)) fail(`unsupported mode ${score.mode}`);
+ if (!['stems', 'bass_remix', 'melody_bass'].includes(score.mode)) fail(`unsupported mode ${score.mode}`);
   if (!Array.isArray(score.bars) || score.bars.length === 0) fail('score has no bars');
   if (score.bars.length !== score.bar_count) fail('bar_count mismatch');
 

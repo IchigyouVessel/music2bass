@@ -25,7 +25,7 @@ from music2bass.database import (
     list_artifacts,
 )
 from music2bass.gp_export import inspect_gpif_container
-from music2bass.pipeline import artifact_download_filename, process_job
+from music2bass.pipeline import artifact_download_filename, process_job, rescore_job
 from tests.helpers import (
     FAKE_DURATION,
     SR,
@@ -168,6 +168,75 @@ def test_fake_mode_b_pipeline_state_sequence_artifacts_mix_and_harmony(base_sett
     assert result["processing"]["timings_sec"]["separating"] >= 0
 
 
+def test_fake_mode_c_melody_to_bass_pipeline_artifacts_and_arrangement_contract(base_settings, monkeypatch):
+    install_fake_pipeline(monkeypatch)
+    job_id = run_fake_job(base_settings, "melody_bass")
+    job = get_job(base_settings, job_id)
+    assert job["status"] == "succeeded" and job["stage"] == "succeeded"
+    assert [h["stage"] for h in job["meta"]["stage_history"]] == [
+        "queued", "separating", "analyzing", "transcribing", "arranging", "mixing",
+        "scoring", "exporting", "succeeded",
+    ]
+    job_dir = base_settings.job_dir(job_id)
+    artifact_rows = list_artifacts(base_settings, job_id)
+    artifacts = {a["name"] for a in artifact_rows}
+    expected = {
+        "original", "bass_version", "generated_bass", "accompaniment", "bass_gp",
+        "notes_json", "harmony_json", "melody_json", "arrangement_json",
+        "score_json", "mix_report_json", "gp_validation_json",
+    }
+    assert artifacts == expected
+    assert not any(name.startswith("stem_") for name in artifacts)
+    files = {a["name"]: a["filename"] for a in artifact_rows}
+    assert files["melody_json"] == "pipeline-test_melody.json"
+    assert files["arrangement_json"] == "pipeline-test_arrangement.json"
+    assert files["bass_gp"] == "pipeline-test_bass.gp"
+    notes = json.loads((job_dir / "notes.json").read_text(encoding="utf-8"))
+    assert notes["mode"] == "melody_bass" and notes["source"] == "MelodyBassArranger"
+    assert len(notes["notes"]) == 5
+    assert [n["midi"] for n in notes["notes"]] == [33, 40, 36, 38, 40]
+    assert [n["melody_source_midi"] for n in notes["notes"]] == [69, 76, 72, 74, 76]
+    assert all(n["role"] == "melody" and n["source"] == "MelodyBassArranger" for n in notes["notes"])
+    assert all(n["melody_source_stem"] == "vocals" and n["melody_octave_shift"] == -36 for n in notes["notes"])
+    assert notes["notes"][0]["chord_symbol"] == "C" and notes["notes"][1]["chord_symbol"] == "C"
+    melody = json.loads((job_dir / "melody.json").read_text(encoding="utf-8"))
+    assert melody["source_stem"] == "vocals" and melody["format"] == "music2bass-melody-v1"
+    assert [n["midi"] for n in melody["selected_notes"]] == [69, 76, 72, 74, 76]
+    arrangement = json.loads((job_dir / "arrangement.json").read_text(encoding="utf-8"))
+    assert arrangement["source_stem"] == "vocals"
+    assert arrangement["source_melody_count"] == 5 and arrangement["output_note_count"] == 5
+    assert arrangement["mapping"]["mode"] == "global_octave_shift"
+    assert arrangement["mapping"]["global_octave_shift_semitones"] == -36
+    assert arrangement["mapping"]["bass_midi_low_high"] == [33, 40]
+    score = json.loads((job_dir / "score.json").read_text(encoding="utf-8"))
+    assert score["mode"] == "melody_bass" and score["logical_note_count"] == 5
+    assert score["notes"][0]["role"] == "melody" and score["notes"][0]["melody_source_midi"] == 69
+    validation = json.loads((job_dir / "gp_validation.json").read_text(encoding="utf-8"))
+    assert validation["validated"] is True and validation["node"]["note_attack_count"] == 5
+    assert validation["node"]["tuning_low_to_high"] == [28, 33, 38, 43]
+    result = build_result(base_settings, job)
+    assert [g["key"] for g in result["groups"]] == ["original", "remix", "score", "data"]
+    assert result["mode_label"] == "主旋律改成贝斯"
+    assert result["arrangement"]["source_stem"] == "vocals"
+    assert result["arrangement"]["source_melody_count"] == 5
+    assert "主旋律自动改编初稿，可试听后下载" in result["auto_arrangement_notice"]
+    assert "八度折叠" in result["score_notice"] and "不是原曲贝斯转录" in result["score_notice"]
+    assert result["preview_info"]["ab_comparison"] is True
+    assert result["preview_info"]["audio_keys_present"] == ["original", "bass_version", "generated_bass", "accompaniment"]
+    assert result["processing"]["harmony"]["chroma_source"] == "non_bass_harmonic_stems"
+    assert any(w["code"] == "MELODY_BASS_ARRANGED" for w in job["warnings"])
+    assert result["processing"]["timings_sec"]["arranging"] >= 0
+    notes_before_rescore = (job_dir / "notes.json").read_bytes()
+    updated = rescore_job(base_settings, job_id, bpm=120, time_signature="3/4", max_fret=24, octave_up=False)
+    assert updated["score_revision"] == 2 and updated["bpm"] == 120 and updated["time_signature"] == "3/4"
+    assert (job_dir / "notes.json").read_bytes() == notes_before_rescore
+    rescored = json.loads((job_dir / "score.json").read_text(encoding="utf-8"))
+    assert rescored["mode"] == "melody_bass" and rescored["logical_note_count"] == 5
+    assert rescored["notes"][0]["role"] == "melody"
+    rescored_validation = json.loads((job_dir / "gp_validation.json").read_text(encoding="utf-8"))
+    assert rescored_validation["validated"] is True and rescored_validation["node"]["note_attack_count"] == 5
+
+
 def test_mode_a_no_bass_detected_fails_clearly_without_empty_gp(base_settings, monkeypatch):
     install_fake_pipeline(monkeypatch, silent_bass=True)
     job_id = run_fake_job(base_settings, "stems")
@@ -285,7 +354,10 @@ def test_artifact_whitelist_range_requests_restart_persistence_and_rescore(base_
 
     # A brand-new app instance simulates an API process restart against the same SQLite/files.
     with TestClient(create_app(base_settings)) as client:
-        assert client.get("/health").json()["status"] == "ok"
+        health = client.get("/health").json()
+        assert health["status"] == "ok"
+        assert health["modes"] == {"stems": True, "bass_remix": True, "melody_bass": True}
+        assert health["ready"]["melody_bass"] is True
         job = client.get(f"/api/jobs/{job_id}").json()
         assert job["status"] == "succeeded" and job["note_count"] == 4
         result = client.get(f"/api/jobs/{job_id}/result")
@@ -479,3 +551,78 @@ def test_download_names_are_uploaded_stem_plus_instrument_with_unicode_headers(t
     assert not any(ch in cleaned for ch in '<>:"/\\|?*')
     long_name = artifact_download_filename("x" * 300 + ".wav", "bass_gp")
     assert len(long_name) <= 120 and long_name.endswith("_bass.gp")
+
+
+def test_legacy_two_mode_database_is_migrated_without_losing_jobs_or_artifacts(tmp_path):
+    settings = Settings.from_env(data_dir=tmp_path / "legacy-data")
+    settings.data_dir.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(settings.db_path)
+    conn.executescript(
+        """
+        CREATE TABLE jobs (
+            id TEXT PRIMARY KEY,
+            mode TEXT NOT NULL CHECK (mode IN ('stems', 'bass_remix')),
+            original_filename TEXT NOT NULL,
+            input_ext TEXT NOT NULL,
+            duration_sec REAL NOT NULL,
+            status TEXT NOT NULL,
+            stage TEXT NOT NULL,
+            progress INTEGER NOT NULL DEFAULT 0,
+            error_code TEXT, error_stage TEXT, error_message TEXT, error_details_json TEXT,
+            warnings_json TEXT NOT NULL DEFAULT '[]',
+            bpm REAL, time_signature TEXT, key_estimate TEXT,
+            note_count INTEGER, stem_count INTEGER, worker_pid INTEGER,
+            meta_json TEXT NOT NULL DEFAULT '{}',
+            created_at TEXT NOT NULL, updated_at TEXT NOT NULL,
+            started_at TEXT, finished_at TEXT,
+            score_revision INTEGER NOT NULL DEFAULT 0
+        );
+        CREATE TABLE artifacts (
+            job_id TEXT NOT NULL, name TEXT NOT NULL, label TEXT NOT NULL,
+            type TEXT NOT NULL, format TEXT NOT NULL, group_name TEXT NOT NULL,
+            content_type TEXT NOT NULL, relative_path TEXT NOT NULL,
+            filename TEXT NOT NULL, description TEXT NOT NULL DEFAULT '',
+            size_bytes INTEGER NOT NULL DEFAULT 0, created_at TEXT NOT NULL,
+            PRIMARY KEY (job_id, name), FOREIGN KEY (job_id) REFERENCES jobs(id) ON DELETE CASCADE
+        );
+        INSERT INTO jobs (id, mode, original_filename, input_ext, duration_sec, status, stage, progress, bpm, note_count, meta_json, created_at, updated_at, score_revision)
+        VALUES ('legacy-job', 'bass_remix', 'legacy.wav', 'wav', 20.5, 'succeeded', 'succeeded', 100, 100, 17, '{"legacy": true}', '2026-12-22T00:00:00.000Z', '2026-12-22T00:00:01.000Z', 2);
+        INSERT INTO artifacts (job_id, name, label, type, format, group_name, content_type, relative_path, filename, created_at)
+        VALUES ('legacy-job', 'bass_gp', '谱面', 'score', 'gp', 'score', 'application/x-guitar-pro', 'bass.gp', 'legacy_bass.gp', '2026-12-22T00:00:01.000Z');
+        """
+    )
+    conn.commit()
+    conn.close()
+
+    init_db(settings)
+    preserved = get_job(settings, "legacy-job")
+    assert preserved is not None and preserved["mode"] == "bass_remix"
+    assert preserved["score_revision"] == 2 and preserved["meta"] == {"legacy": True}
+    assert [a["filename"] for a in list_artifacts(settings, "legacy-job")] == ["legacy_bass.gp"]
+    new_id = str(uuid.uuid4())
+    created = create_job(
+        settings,
+        job_id=new_id,
+        mode="melody_bass",
+        original_filename="new.wav",
+        input_ext="wav",
+        duration_sec=6.0,
+    )
+    assert created["mode"] == "melody_bass" and created["status"] == "queued"
+    conn = sqlite3.connect(settings.db_path)
+    try:
+        jobs_sql = conn.execute("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'jobs'").fetchone()[0]
+        assert "'melody_bass'" in jobs_sql
+        assert conn.execute("PRAGMA foreign_key_check").fetchall() == []
+    finally:
+        conn.close()
+
+
+def test_demucs_quality_defaults_to_two_shift_ensemble_and_remains_configurable(tmp_path, monkeypatch):
+    monkeypatch.delenv("M2B_DEMUCS_SHIFTS", raising=False)
+    settings = Settings.from_env(data_dir=tmp_path / "quality-default")
+    assert settings.demucs_shifts == 2
+    assert settings.demucs_overlap == 0.25
+    monkeypatch.setenv("M2B_DEMUCS_SHIFTS", "1")
+    fast = Settings.from_env(data_dir=tmp_path / "quality-fast")
+    assert fast.demucs_shifts == 1
